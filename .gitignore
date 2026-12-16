@@ -9,3 +9,7 @@ fuzz/artifacts/
 fuzz/coverage/
 mutants.out/
 mutants.out.old/
+deployments/latest.json
+deployments/testnet-*.json
+web/bindings/node_modules/
+web/bindings/dist/
