@@ -1,0 +1,100 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
+
+const latest = JSON.parse(readFileSync(new URL('../../deployments/latest.json', import.meta.url), 'utf8'));
+const scenesInRun = [...new Set((latest.txs || []).map((t: any) => t.scene))].sort() as string[];
+const ALLOWED = new Set(['127.0.0.1:4173', 'soroban-testnet.stellar.org', 'horizon-testnet.stellar.org', 'friendbot.stellar.org']);
+
+test('loads the latest demo run and shows one card per scene, with explorer links', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Load latest demo run' }).click();
+  await expect(page.getByRole('status')).toContainText(/Loaded \d+ payments?/);
+  await expect(page.getByLabel('Contract ID')).toHaveValue(latest.contractId);
+  for (const s of scenesInRun) await expect(page.getByRole('heading', { level: 3, name: new RegExp('Scene ' + s + ':') }).first()).toBeVisible();
+  const links = page.locator('ol.timeline a[href^="https://stellar.expert/explorer/testnet/tx/"]');
+  expect(await links.count()).toBeGreaterThan(5);
+  await expect(links.first()).toHaveAttribute('rel', 'noopener noreferrer');
+});
+
+test('keyboard only: skip link, type a contract ID, Enter loads it', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Contract ID')).toBeFocused();
+  await page.keyboard.type(latest.contractId);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toContainText(/Loaded \d+ payments?/);
+});
+
+test('an invalid contract ID is announced and focus returns to the field', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Contract ID').fill('not-a-contract');
+  await page.getByRole('button', { name: 'Load contract' }).click();
+  await expect(page.getByRole('status')).toContainText('not a contract ID');
+  await expect(page.getByLabel('Contract ID')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Contract ID')).toBeFocused();
+});
+
+test('axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading', async ({ page }) => {
+  await page.goto('/');
+  const before = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(before.violations.map((v) => v.id + ': ' + v.nodes.length)).toEqual([]);
+  await page.getByRole('button', { name: 'Load latest demo run' }).click();
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  const after = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(after.violations.map((v) => v.id + ': ' + v.nodes.length)).toEqual([]);
+});
+
+test('privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage', async ({ page, context }) => {
+  const hosts = new Set<string>();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Load latest demo run' }).click();
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  for (const h of hosts) expect(ALLOWED.has(h), 'unexpected host ' + h).toBe(true);
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(csp).toContain("default-src 'self'");
+  expect(await context.cookies()).toEqual([]);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+});
+
+test('demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void against the loaded contract', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Load latest demo run' }).click();
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  await page.getByRole('button', { name: 'Run demo payment' }).click();
+  const log = page.getByRole('list', { name: 'Demo progress' });
+  await expect(log).toContainText('Done. Reloading', { timeout: 200_000 });
+  await expect(log).not.toContainText('Demo stopped');
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  const card = page.locator('article.card').filter({ hasText: 'Captured 2.00' }).filter({ hasText: 'Voided to payer: 3.00' }).last();
+  await expect(card).toContainText('captured, rest voided');
+});
+
+test('every enabled control is reachable with Tab and has an accessible name', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Load latest demo run' }).click();
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  const controls = await page.locator('a[href], button:not([disabled]), input:not([disabled])').evaluateAll((els) =>
+    els.filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => (e as HTMLElement).outerHTML.slice(0, 80)));
+  await page.locator('body').focus();
+  const seen = new Set<string>();
+  for (let i = 0; i < controls.length + 5; i++) {
+    await page.keyboard.press('Tab');
+    const html = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.outerHTML.slice(0, 80) || '');
+    seen.add(html);
+  }
+  const missing = controls.filter((c) => !seen.has(c));
+  expect(missing).toEqual([]);
+  for (const role of ['button', 'textbox', 'checkbox', 'link'] as const) {
+    for (const el of await page.getByRole(role).all()) {
+      const name = await el.evaluate((e) => (e as HTMLElement).getAttribute('aria-label') || (e as HTMLInputElement).labels?.[0]?.textContent || e.textContent || '');
+      expect(name.trim().length, role + ' without a name').toBeGreaterThan(0);
+    }
+  }
+});

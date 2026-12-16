@@ -1,0 +1,16 @@
+Playwright e2e evidence, 2026-12-16 23:33 +04 (UTC+0400), @playwright/test Version 1.66.0, chromium v1259 headless shell, against vite build + vite preview, live Stellar testnet
+
+Running 7 tests using 1 worker
+
+(node:1138027) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › e2e/explorer.spec.ts:9:1 › loads the latest demo run and shows one card per scene, with explorer links (1.6s)
+  ✓  2 [chromium] › e2e/explorer.spec.ts:20:1 › keyboard only: skip link, type a contract ID, Enter loads it (1.0s)
+  ✓  3 [chromium] › e2e/explorer.spec.ts:33:1 › an invalid contract ID is announced and focus returns to the field (202ms)
+  ✓  4 [chromium] › e2e/explorer.spec.ts:42:1 › axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading (2.1s)
+  ✓  5 [chromium] › e2e/explorer.spec.ts:52:1 › privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage (969ms)
+  ✓  6 [chromium] › e2e/explorer.spec.ts:65:1 › demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void against the loaded contract (30.3s)
+  ✓  7 [chromium] › e2e/explorer.spec.ts:79:1 › every enabled control is reachable with Tab and has an accessible name (1.8s)
+
+  7 passed (41.8s)
+exit=0

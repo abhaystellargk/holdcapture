@@ -18,7 +18,9 @@
     "wasm-check": "sh scripts/wasm-check.sh",
     "bindings": "sh scripts/gen-bindings.sh",
     "qa-long": "bash scripts/qa-long.sh",
-    "deploy-paths-check": "node scripts/deploy-paths-check.mjs"
+    "deploy-paths-check": "node scripts/deploy-paths-check.mjs",
+    "web:build": "cd web && npm ci --no-audit --no-fund && npm run build",
+    "web:e2e": "cd web && npx playwright test"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
