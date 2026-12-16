@@ -1,0 +1,64 @@
+# CI for HoldCapture. Status: configured, NOT YET RUN (the repo has not been pushed to GitHub). See docs/VERIFICATION.md #19.
+# Covers QA #1-3 (fmt, clippy, cargo test), #7 (Node tests), #11 (WASM rebuild + sha256 vs wasm/SHA256SUMS),
+# #14 (bindings build), #15 (frontend build), #22 (secret scan) and the offline demo. No secrets are used.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup target add wasm32v1-none --toolchain stable
+      - name: fmt (QA #1)
+        run: cargo fmt --all -- --check
+      - name: clippy (QA #2)
+        run: cargo clippy --all-targets -- -D warnings -W clippy::pedantic -A clippy::needless_pass_by_value
+      - name: cargo test (QA #3)
+        run: cargo test
+      - name: stellar CLI 30.0.1
+        run: cargo install --locked stellar-cli --version 30.0.1
+      - name: Rebuild WASM and compare hash (QA #11)
+        run: sh scripts/wasm-check.sh
+
+  node:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Node tests (QA #7)
+        run: npm test
+      - name: Secret scan (QA #22)
+        run: node scripts/secret-scan.mjs
+      - name: Offline demo
+        run: DEMO_OFFLINE=1 node demo.mjs
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Bindings install and build (QA #14)
+        working-directory: web/bindings
+        run: npm ci && npm run build
+      - name: Frontend build (QA #15)
+        working-directory: web
+        run: npm ci && npm run build
