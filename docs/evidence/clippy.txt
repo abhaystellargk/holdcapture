@@ -1,7 +1,20 @@
-# cargo clippy --all-targets -- -D warnings
-# run at 2026-12-16 22:03:05 +04 on the build box; commit e4797a9 + working tree
-# rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+# cargo clippy --all-targets -- -D warnings -W clippy::pedantic -A clippy::needless_pass_by_value (QA_PLAN row 2)
+# run at 2026-12-16 22:11:04 +04; commit 1ed5c43 + working tree; rustc 1.100.1 (20ddd0171 2026-11-25)
 
     Checking hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+exit 0
+
+# same, with --features wasm-budget
+# run at 2026-12-16 22:11:04 +04; commit 1ed5c43 + working tree; rustc 1.100.1 (20ddd0171 2026-11-25)
+
+    Checking hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+exit 0
+
+# cargo clippy --all-targets -- -D warnings (default)
+# run at 2026-12-16 22:11:05 +04; commit 1ed5c43 + working tree; rustc 1.100.1 (20ddd0171 2026-11-25)
+
+    Checking hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.34s
 exit 0

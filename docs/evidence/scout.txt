@@ -1,0 +1,223 @@
+2026-12-16 22:02:08 +04
+[INFO] Validating CLI arguments...
+[INFO] Getting detector names...
+[INFO] Compiling detectors...
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/home/box/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release --no-default-features
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling version_check v0.9.5
+   Compiling heapless v0.9.4
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.9
+   Compiling autocfg v1.5.1
+   Compiling schemars v0.8.22
+   Compiling byteorder v1.5.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling dyn-clone v1.0.20
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling data-encoding v2.11.1
+   Compiling ethnum v1.5.3
+   Compiling hash32 v0.3.1
+   Compiling escape-bytes v0.1.1
+   Compiling semver v1.0.28
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling num-traits v0.2.19
+   Compiling either v1.19.0
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling thiserror v1.0.69
+   Compiling itertools v0.13.0
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling indexmap v2.15.0
+   Compiling prettyplease v0.2.37
+   Compiling fnv v1.0.7
+   Compiling base64 v0.22.1
+   Compiling num-integer v0.1.47
+   Compiling rustc_version v0.4.1
+   Compiling wasmparser v0.116.1
+   Compiling static_assertions v1.1.0
+   Compiling num-bigint v0.4.8
+   Compiling heck v0.5.0
+   Compiling soroban-spec v30.0.0
+   Compiling darling_core v0.20.11
+   Compiling macro-string v0.1.4
+   Compiling darling_core v0.24.1
+   Compiling serde_derive v1.0.230
+   Compiling zeroize_derive v1.5.0
+   Compiling cfg_eval v0.1.2
+   Compiling thiserror-impl v1.0.69
+   Compiling num-derive v0.4.2
+   Compiling visibility v0.1.1
+   Compiling zeroize v1.9.2
+   Compiling bytes-lit v0.0.6
+   Compiling darling_macro v0.20.11
+   Compiling darling v0.20.11
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling crate-git-revision v0.0.9
+   Compiling hex v0.4.3
+   Compiling stellar-strkey v1.0.0
+   Compiling stellar-xdr v30.0.0
+   Compiling soroban-env-common v30.0.1
+   Compiling soroban-sdk v30.0.0
+   Compiling serde_with v3.25.0
+   Compiling soroban-meta v30.0.0
+   Compiling soroban-spec-rust v30.0.0
+   Compiling soroban-env-macros v30.0.1
+   Compiling soroban-env-guest v30.0.1
+   Compiling soroban-sdk-macros v30.0.0
+   Compiling hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+warning: Failed to load vulnerability database: parse error: error parsing /home/box/.cargo/advisory-db/crates/wasmtime-wasi/RUSTSEC-2026-0323.md: parse error: TOML parse error at line 10, column 8
+            |
+         10 | cvss = "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+            |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         unsupported CVSS version: 4.0
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:419:5
+    |
+419 |     pub fn capture(env: Env, info: PaymentInfo, amount: i128, fee_bps: u32) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+    = note: `#[warn(storage_change_events)]` on by default
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:400:5
+    |
+400 |     pub fn authorize(env: Env, info: PaymentInfo, amount: i128) -> Result<BytesN<32>, Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:439:5
+    |
+439 |     pub fn refund(env: Env, info: PaymentInfo, amount: i128, source: Address) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:426:5
+    |
+426 |     pub fn void_hold(env: Env, info: PaymentInfo) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:406:5
+    |
+406 | /     pub fn charge(
+407 | |         env: Env,
+408 | |         info: PaymentInfo,
+409 | |         amount: i128,
+410 | |         fee_bps: u32,
+411 | |     ) -> Result<BytesN<32>, Error> {
+    | |__________________________________^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:432:5
+    |
+432 |     pub fn reclaim(env: Env, info: PaymentInfo) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: `hold_capture` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 36.89s
+ℹ️  Build Summary:
+    Wasm File: /workspace/stellar-hack/target/scout-stellar/wasm32v1-none/release/hold_capture.wasm (16992 bytes)
+    Wasm Hash: 46c98749d260a5ae6e734824906dd6635eef7bd3ca139ece094db64b5997357c
+    Wasm Size: 16992 bytes
+    Exported Functions: 8 found
+      • authorize
+      • capture
+      • charge
+      • get_state
+      • payment_id
+      • reclaim
+      • refund
+      • void_hold
+✅ Build Complete
+
+warning: [ENHANCEMENT] Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:419:5
+    |
+419 |     pub fn capture(env: Env, info: PaymentInfo, amount: i128, fee_bps: u32) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+    = note: `#[warn(storage_change_events)]` on by default
+
+warning: [ENHANCEMENT] Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:400:5
+    |
+400 |     pub fn authorize(env: Env, info: PaymentInfo, amount: i128) -> Result<BytesN<32>, Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: [ENHANCEMENT] Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:439:5
+    |
+439 |     pub fn refund(env: Env, info: PaymentInfo, amount: i128, source: Address) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: [ENHANCEMENT] Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:426:5
+    |
+426 |     pub fn void_hold(env: Env, info: PaymentInfo) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: [ENHANCEMENT] Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:406:5
+    |
+406 | /     pub fn charge(
+407 | |         env: Env,
+408 | |         info: PaymentInfo,
+409 | |         amount: i128,
+410 | |         fee_bps: u32,
+411 | |     ) -> Result<BytesN<32>, Error> {
+    | |__________________________________^
+    |
+    = help: 
+
+warning: [ENHANCEMENT] Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:432:5
+    |
+432 |     pub fn reclaim(env: Env, info: PaymentInfo) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+Summary:
++--------------+----------+----------+--------+-------+-------------+
+| Crate        | Status   | Critical | Medium | Minor | Enhancement | 
++--------------+----------+----------+--------+-------+-------------+
+| hold_capture | Analyzed | 0        | 0      | 0     | 6           | 
++--------------+----------+----------+--------+-------+-------------+
+/tmp/scout-report.md successfully generated.
+EXIT 0

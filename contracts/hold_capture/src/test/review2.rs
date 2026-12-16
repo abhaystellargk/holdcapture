@@ -403,7 +403,7 @@ fn t1_ttl_sweep_1_to_120_days_live_settings() {
     std::println!(
         "T1 min={min} max={max} worst margin over 5 s/ledger = {worst} ledgers; violations={bad:?}"
     );
-    assert!(bad.is_empty());
+    assert_eq!(bad.len(), 0, "violations: {bad:?}");
 }
 
 /// T2: entry alive at refund_expiry around the extension boundaries.

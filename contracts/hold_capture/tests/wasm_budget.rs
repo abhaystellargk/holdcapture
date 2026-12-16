@@ -1,5 +1,5 @@
 //! Per-operation CPU / memory of the optimised release WASM (not native code), run with
-//!   stellar contract build && cargo test --features wasm-budget --test wasm_budget -- --nocapture
+//!   (stellar contract build, then cargo test with the wasm-budget feature and --nocapture)
 #![cfg(feature = "wasm-budget")]
 mod wasm {
     soroban_sdk::contractimport!(file = "../../target/wasm32v1-none/release/hold_capture.wasm");

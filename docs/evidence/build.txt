@@ -1,0 +1,21 @@
+2026-12-16 22:01:58 +04
+stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/home/box/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=contracts/hold_capture/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.26s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/hold_capture.wasm (13968 bytes optimized (original size was 16865 bytes))
+    Wasm Hash: 3cc31b2a66265acb90e7ca4d6497d7b5e9d1997b7c7dfe35defebf8786e5e402
+    Wasm Size: 13968 bytes optimized (original size was 16865 bytes)
+    Exported Functions: 8 found
+      • authorize
+      • capture
+      • charge
+      • get_state
+      • payment_id
+      • reclaim
+      • refund
+      • void_hold
+✅ Build Complete
+
+3cc31b2a66265acb90e7ca4d6497d7b5e9d1997b7c7dfe35defebf8786e5e402  target/wasm32v1-none/release/hold_capture.wasm
+bytes=13968

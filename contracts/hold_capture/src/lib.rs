@@ -1,4 +1,9 @@
 #![no_std]
+// Pedantic clippy (QA_PLAN row 2) allows, each justified:
+// - doc_markdown: error doc lines become JS error messages and wallet-visible text, so markdown
+//   backticks would show literally; docs are kept plain everywhere for consistency.
+// - missing_errors_doc: every error is documented once, on the Error enum (the contract spec).
+#![allow(clippy::doc_markdown, clippy::missing_errors_doc)]
 //! HoldCapture: card-style authorize / capture holds for SEP-41 tokens on Soroban.
 //!
 //! A payer authorises up to max_amount. The operator captures what is owed (one or more partial
@@ -391,6 +396,7 @@ fn release(env: &Env, info: &PaymentInfo, by_payer: bool) -> Result<(), Error> {
 #[contractimpl]
 impl HoldCapture {
     /// Deterministic id of a payment: sha256(contract address XDR || PaymentInfo XDR).
+    #[must_use]
     pub fn payment_id(env: Env, info: PaymentInfo) -> BytesN<32> {
         pid(&env, &info)
     }
@@ -463,6 +469,7 @@ impl HoldCapture {
     }
 
     /// Live state of a payment, or None if it was never authorized.
+    #[must_use]
     pub fn get_state(env: Env, id: BytesN<32>) -> Option<PaymentState> {
         env.storage().persistent().get(&DataKey::Payment(id))
     }

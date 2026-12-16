@@ -1,5 +1,7 @@
 //! Contract tests. Numbering follows SPEC §7 (t01..t35); reviewer tests r1-r9 live in test/review.rs,
 //! re-review tests A1-A8, T1-T2 in test/review2.rs, property tests in test/props.rs.
+// Fixtures keep the reviewer's one-letter names (a..e) so re-typed tests stay comparable.
+#![allow(clippy::many_single_char_names)]
 extern crate std;
 
 use super::*;

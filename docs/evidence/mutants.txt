@@ -1,0 +1,50 @@
+# cargo mutants --timeout 400 -j 3   (cargo-mutants 27.1.0)
+start 2026-12-16 22:01:39 +04
+Found 34 mutants to test
+ok       Unmutated baseline in 54s build + 52s test
+34 mutants tested in 8m: 27 caught, 7 unviable
+EXIT 0
+end 2026-12-16 22:09:34 +04
+
+## caught
+contracts/hold_capture/src/lib.rs:156:38: replace * with +
+contracts/hold_capture/src/lib.rs:156:38: replace * with /
+contracts/hold_capture/src/lib.rs:184:5: replace wanted_ttl -> u32 with 0
+contracts/hold_capture/src/lib.rs:184:5: replace wanted_ttl -> u32 with 1
+contracts/hold_capture/src/lib.rs:185:24: replace / with % in wanted_ttl
+contracts/hold_capture/src/lib.rs:185:24: replace / with * in wanted_ttl
+contracts/hold_capture/src/lib.rs:192:5: replace extend_entry with ()
+contracts/hold_capture/src/lib.rs:201:5: replace bump_instance with ()
+contracts/hold_capture/src/lib.rs:203:33: replace * with + in bump_instance
+contracts/hold_capture/src/lib.rs:203:33: replace * with / in bump_instance
+contracts/hold_capture/src/lib.rs:214:5: replace save with ()
+contracts/hold_capture/src/lib.rs:222:5: replace send -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:222:15: replace > with == in send
+contracts/hold_capture/src/lib.rs:222:15: replace > with < in send
+contracts/hold_capture/src/lib.rs:203:51: replace * with + in bump_instance
+contracts/hold_capture/src/lib.rs:203:51: replace * with / in bump_instance
+contracts/hold_capture/src/lib.rs:222:15: replace > with >= in send
+contracts/hold_capture/src/lib.rs:238:5: replace auth_both with ()
+contracts/hold_capture/src/lib.rs:245:5: replace validate -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:319:5: replace take -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:368:5: replace release -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:420:9: replace HoldCapture::capture -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:238:22: replace != with == in auth_both
+contracts/hold_capture/src/lib.rs:427:9: replace HoldCapture::void_hold -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:433:9: replace HoldCapture::reclaim -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:440:9: replace HoldCapture::refund -> Result<(), Error> with Ok(())
+contracts/hold_capture/src/lib.rs:467:9: replace HoldCapture::get_state -> Option<PaymentState> with None
+
+## unviable (do not compile; not counted)
+contracts/hold_capture/src/lib.rs:175:5: replace pid -> BytesN<32> with Default::default()
+contracts/hold_capture/src/lib.rs:207:5: replace load -> Result<PaymentState, Error> with Ok(Default::default())
+contracts/hold_capture/src/lib.rs:276:5: replace hold -> Result<BytesN<32>, Error> with Ok(Default::default())
+contracts/hold_capture/src/lib.rs:395:9: replace HoldCapture::payment_id -> BytesN<32> with Default::default()
+contracts/hold_capture/src/lib.rs:401:9: replace HoldCapture::authorize -> Result<BytesN<32>, Error> with Ok(Default::default())
+contracts/hold_capture/src/lib.rs:412:9: replace HoldCapture::charge -> Result<BytesN<32>, Error> with Ok(Default::default())
+contracts/hold_capture/src/lib.rs:467:9: replace HoldCapture::get_state -> Option<PaymentState> with Some(Default::default())
+
+## missed
+(none)
+## timeout
+(none)

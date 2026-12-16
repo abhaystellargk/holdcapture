@@ -1,0 +1,20 @@
+2026-12-16 22:01:59 +04
+   Compiling hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.58s
+     Running tests/wasm_budget.rs (target/debug/build/hold_capture/601aa3d4a033c91f/out/wasm_budget-601aa3d4a033c91f)
+
+running 1 test
+authorize: cpu_insns=949321 mem_bytes=1438189
+capture: cpu_insns=1324045 mem_bytes=1505145
+void_hold: cpu_insns=949806 mem_bytes=1424956
+refund: cpu_insns=842057 mem_bytes=1409308
+charge: cpu_insns=1744794 mem_bytes=1585636
+authorize#2: cpu_insns=994551 mem_bytes=1444760
+reclaim: cpu_insns=961978 mem_bytes=1431076
+payment_id: cpu_insns=508168 mem_bytes=1304843
+get_state: cpu_insns=458380 mem_bytes=1293224
+Writing test snapshot file for test "wasm_budget_per_op" to "test_snapshots/wasm_budget_per_op.1.json".
+test wasm_budget_per_op ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

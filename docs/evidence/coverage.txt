@@ -1,0 +1,87 @@
+# cargo llvm-cov --summary-only --fail-under-lines 95
+# run at 2026-12-16 22:01:23 +04 (file time = end of run)
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.95s
+     Running unittests src/lib.rs (target/llvm-cov-target/debug/build/hold_capture/170f47b6f95274a0/out/hold_capture-170f47b6f95274a0)
+
+running 67 tests
+test test::e05_not_yet_expired ... ok
+test test::e01_already_collected ... ok
+test test::e04_authorization_expired ... ok
+test test::e07_invalid_amount ... ok
+test test::e06_refund_expired ... ok
+test test::e02_not_found_including_tampered_receiver ... ok
+test test::e08_exceeds_max ... ok
+test test::e03_pre_approval_expired ... ok
+test test::e12_fee_receiver_missing ... ok
+test test::e13_bad_deadlines ... ok
+test test::e19_window_too_long ... ok
+test test::e15_invalid_refund_source ... ok
+test test::e21_invalid_party_self_address ... ok
+test test::e14_bad_fee_bounds ... ok
+test test::e10_exceeds_refundable ... ok
+test test::e16_nothing_to_release ... ok
+test test::e09_exceeds_capturable ... ok
+test test::e_validation_order_matches_spec ... ok
+test test::e11_fee_out_of_bounds ... ok
+test test::review2::a6_self_address_all_paths ... ok
+test test::review2::a4_outbound_fee_token_breaks_conservation_between_holds ... ok
+test test::review2::a2_evil_token_reentry_is_blocked ... ok
+test test::review2::a1_control_with_all_auths_mocked ... ok
+test test::review2::a1_evil_token_cannot_drain_real_token_pool ... ok
+test test::review2::a3_lying_token_isolated_from_real_pool ... ok
+test test::review::r2_receiver_is_contract_rejected ... ok
+test test::review::r1_ttl_covers_10_day_window_with_network_settings ... ok
+test test::review2::a7_charge_is_atomic ... ok
+test test::review2::a8_payer_equals_operator_supported ... ok
+test test::review::r3_fee_receiver_is_contract_rejected ... ok
+test test::review::r4_payer_is_contract_cannot_hold ... ok
+test test::review::r6_role_separation ... ok
+test test::review::r9_fuzz_setup_still_valid ... ok
+test test::review::r7_boundary_race_and_post_reclaim_state ... ok
+test test::review::r8_overflow_safe ... ok
+test test::t01_authorize_moves_funds_into_escrow ... ok
+test test::t03_two_captures_then_void ... ok
+test test::review2::t2_entry_alive_at_refund_expiry_boundaries ... ok
+test test::t04_charge_is_authorize_plus_full_capture ... ok
+test test::t02_partial_capture_hotel_example ... ok
+test test::review::r5_min_fee_not_evadable_by_tiny_captures ... ok
+test test::t05_refund_from_receiver ... ok
+test test::t06_refund_from_operator ... ok
+test test::t10_payment_id_deterministic_and_field_sensitive ... ok
+test test::t25_authorize_without_payer_auth_fails ... ok
+test test::t07_refunds_sum_to_refundable_then_stop ... ok
+test test::t09_zero_fee_without_fee_receiver ... ok
+test test::t08_reclaim_at_exactly_the_deadline ... ok
+test test::t26_authorize_without_operator_auth_fails ... ok
+test test::review2::a5_fee_cap_not_exceeded_by_splitting ... ok
+test test::t26b_precise_auths_succeed_and_payer_tree_must_include_transfer ... ok
+test test::t28_operator_cannot_reclaim ... ok
+test test::t27_non_operator_cannot_capture_or_void ... ok
+test test::t34a_fee_on_receipt_token_rejected ... ok
+test test::t29_payer_auth_tree_is_call_args_plus_transfer ... ok
+test test::t34c_capture_extends_instance_ttl_after_17_idle_days ... ok
+test test::t34b_sender_fee_token_rejected_on_every_payout ... ok
+test test::t34f_fuzz_harness_registers_contract_with_unit_args ... ok
+test test::t34e_payer_equals_operator_with_one_auth ... ok
+test test::t34d_every_state_change_extends_instance_ttl ... ok
+test test::t32_events_exact_and_released_distinguishes_void_and_reclaim ... ok
+test test::t36_get_state_unknown_is_none_and_wanted_ttl_caps ... ok
+test test::t35_zero_fee_capture_makes_no_zero_value_transfer ... ok
+test test::t33_cumulative_floor_fee ... ok
+test test::review2::t1_ttl_sweep_1_to_120_days_live_settings ... ok
+test test::t31_ttl_covers_refund_window_1_to_120_days_and_late_capture ... ok
+test test::props::props_invariants_hold_after_every_op ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 56.48s
+
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+lib.rs                            307                13    95.77%          24                 4    83.33%         240                 4    98.33%           0                 0         -
+test.rs                          1669                 2    99.88%         139                 0   100.00%        1188                 1    99.92%           0                 0         -
+test/props.rs                     102                 1    99.02%          12                 1    91.67%          68                 1    98.53%           0                 0         -
+test/review.rs                    245                14    94.29%          13                 0   100.00%         191                 5    97.38%           0                 0         -
+test/review2.rs                   507                 5    99.01%          27                 0   100.00%         364                 2    99.45%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                            2830                35    98.76%         215                 5    97.67%        2051                13    99.37%           0                 0         -
+EXIT 0

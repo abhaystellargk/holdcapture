@@ -1,0 +1,100 @@
+# cargo +nightly fuzz run ops -- -max_total_time=600 (harness: fuzz/fuzz_targets/ops.rs; build: cargo +nightly fuzz build ops ok)
+# rustc 1.102.0-nightly (cb1dc3302 2026-12-11)
+start 2026-12-16 21:59:30 +04
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.12s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.09s
+     Running `target/x86_64-unknown-linux-gnu/release/ops -artifact_prefix=/workspace/stellar-hack/fuzz/artifacts/ops/ -max_total_time=600 -print_final_stats=1 /workspace/stellar-hack/fuzz/corpus/ops`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 2376577143
+INFO: Loaded 1 modules   (272489 inline 8-bit counters): 272489 [0x55c0bc5374d0, 0x55c0bc579d39), 
+INFO: Loaded 1 PC tables (272489 PCs): 272489 [0x55c0bc579d40,0x55c0bc9a23d0), 
+INFO:        0 files found in /workspace/stellar-hack/fuzz/corpus/ops
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED exec/s: 0 rss: 46Mb
+WARNING: no interesting inputs were found so far. Is the code instrumented for coverage?
+This may also happen if the target rejected all inputs we tried so far
+	NEW_FUNC[1/809]: 0x55c0bb58e610  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0x989610) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/809]: 0x55c0bb591430  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0x98c430) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/71]: 0x55c0bb596d10  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0x991d10) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/71]: 0x55c0bb6cb7c0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xac67c0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+#2048	pulse  cov: 7542 ft: 9483 corp: 24/379b lim: 17 exec/s: 256 rss: 388Mb
+	NEW_FUNC[1/5]: 0x55c0bb6d89b0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad39b0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/5]: 0x55c0bb6dccd0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad7cd0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/4]: 0x55c0bb6da5f0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad55f0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/4]: 0x55c0bb6de9f0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad99f0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+#4096	pulse  cov: 7617 ft: 10311 corp: 47/813b lim: 21 exec/s: 124 rss: 462Mb
+	NEW_FUNC[1/3]: 0x55c0bb6d9540  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad4540) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/3]: 0x55c0bb6e1de0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xadcde0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/4]: 0x55c0bb6d83d0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad33d0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/4]: 0x55c0bb6e09d0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xadb9d0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/5]: 0x55c0bb6d8fe0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad3fe0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/5]: 0x55c0bb6ddd50  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad8d50) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/49]: 0x55c0bb6cd290  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xac8290) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/49]: 0x55c0bb6d7a30  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad2a30) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/6]: 0x55c0bb6ccfd0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xac7fd0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/6]: 0x55c0bb6dd830  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xad8830) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/8]: 0x55c0bb77c8c0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xb778c0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/8]: 0x55c0bb77d030  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xb78030) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+#8192	pulse  cov: 8328 ft: 15116 corp: 133/2836b lim: 29 exec/s: 92 rss: 472Mb
+#16384	pulse  cov: 8340 ft: 15970 corp: 238/5912b lim: 33 exec/s: 70 rss: 481Mb
+	NEW_FUNC[1/3]: 0x55c0bb8d3ca0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xcceca0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[2/3]: 0x55c0bba689f0  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0xe639f0) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+	NEW_FUNC[1/1]: 0x55c0bb596b30  (/workspace/stellar-hack/fuzz/target/x86_64-unknown-linux-gnu/release/ops+0x991b30) (BuildId: f6e838a9fc9830a3b60c79d2d9efc741a829a062)
+#32768	pulse  cov: 8368 ft: 18135 corp: 381/11304b lim: 43 exec/s: 57 rss: 493Mb
+#33986	DONE   cov: 8368 ft: 18146 corp: 386/11504b lim: 43 exec/s: 56 rss: 493Mb
+###### Recommended dictionary. ######
+"\357\001\000\000" # Uses: 154
+"max_fee_bp" # Uses: 122
+"\001\000\000\000\000\000\000\200" # Uses: 107
+"\001\345" # Uses: 135
+"name" # Uses: 115
+"set_aut" # Uses: 102
+"\375\377\377\377" # Uses: 99
+"\001\346" # Uses: 110
+"authorize" # Uses: 95
+"\001\000\000\000\000\000\000\004" # Uses: 91
+"mint" # Uses: 102
+"AlphaN" # Uses: 79
+"reclai" # Uses: 93
+"refund_e" # Uses: 69
+"\023\000\000\000\000\000\000\200" # Uses: 82
+"\037\000\000\000\000\000\000\200" # Uses: 77
+"\377\365\350\2065{\000\000" # Uses: 67
+"__" # Uses: 65
+"__constru" # Uses: 59
+"A\000\000\000\000\000\000\000" # Uses: 46
+"init_ass" # Uses: 55
+"\361\001" # Uses: 66
+"\000\000\000\000\000\000\000\004" # Uses: 58
+"authoriz" # Uses: 42
+"\001\000\000h" # Uses: 45
+"init_asse" # Uses: 36
+"pre_appr" # Uses: 25
+"\374\377\377\377" # Uses: 28
+"max_fee_bps" # Uses: 25
+"\002\000" # Uses: 42
+"\017\377" # Uses: 30
+"\200\000\000\000\000\000\000\023" # Uses: 28
+"\363\001" # Uses: 29
+"\377\377\377\377\377\377\377\377" # Uses: 29
+"charge" # Uses: 25
+"\371\377\377\377" # Uses: 30
+"burn_from" # Uses: 25
+"\377\377\377\377" # Uses: 25
+"\376\377\377\377\377\377\377\377" # Uses: 24
+"\000\000\000\000" # Uses: 15
+"\354\001\000\000" # Uses: 5
+"\000\362" # Uses: 2
+"void_hold" # Uses: 2
+###### End of recommended dictionary. ######
+Done 33986 runs in 601 second(s)
+stat::number_of_executed_units: 33986
+stat::average_exec_per_sec:     56
+stat::new_units_added:          419
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              493
+EXIT 0
+end 2026-12-16 22:09:31 +04
+
+# artifacts (crash files) in fuzz/artifacts/ops: 0
