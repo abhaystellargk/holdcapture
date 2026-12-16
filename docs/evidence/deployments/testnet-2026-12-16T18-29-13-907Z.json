@@ -1,0 +1,101 @@
+{
+  "network": "testnet",
+  "at": "2026-12-16T18:29:13.907Z",
+  "wasmSha256": "3cc31b2a66265acb90e7ca4d6497d7b5e9d1997b7c7dfe35defebf8786e5e402",
+  "contractId": "CBSGE34NVM2ETADJ3KMULWBRUVUC7RNHDFCBZRWQ7A6WHUPQNPZZXFM2",
+  "tokenId": "CAQN4PZFC4I5SA35HBODFOMGEHAFXZ46MLO7SCLHMD2MVPCWR5VGYZ3J",
+  "accounts": {
+    "issuer": "GBPULY2X73DY2WOFAUU7GGOYSAPCHR2QC2PDSUCVUDL7Q5IMH4BH2NPI",
+    "payer": "GDC5ZNPLHKNSNAWHREPS6X564ENVCFINHTMIHKLRQP4V5CXRD7VFE6I6",
+    "operator": "GD5B22J4ITOXEKFVIC6QS5XQXWW2XXLRS5DMLJML7TY3VTQPP6BQ7KYO",
+    "receiver": "GD2JQ5TEGZIZGV5ICT7G64BNA7QRH7TRTOZ5C46WSH636FDU5FD5CYH4",
+    "fee receiver": "GBML2RXFAN67LZYKHBACFKJPYKNTJ7SFC6OKPEVYGIRQ3OL6UDDW5MXK"
+  },
+  "deployTxs": [
+    {
+      "label": "upload wasm",
+      "hash": "0ed93638d1f27f0ec3f21556f19f01576dcd8b6256cef2c5d9f8546440cd9c33",
+      "fee": "35784"
+    },
+    {
+      "label": "create contract",
+      "hash": "5d8bf6d718d4ce9f6d252e8b16e19c91f443888779afd26603d572abf48238f9",
+      "fee": "52701"
+    },
+    {
+      "label": "extend code+instance TTL to 535680 ledgers",
+      "hash": "838bcbea4602e62e6d27e70be2369c6bc1b675cc0efb0a267bcaddda6d62d92a",
+      "fee": "6724345"
+    }
+  ],
+  "tokenTxs": [
+    {
+      "label": "deploy TUSDC SAC",
+      "hash": "44952f59bcbf43ce07d6c8954d8d25d58715927313de7b54399650959904c7aa",
+      "fee": "229011"
+    },
+    {
+      "label": "trustlines + mint 500 TUSDC",
+      "hash": "ba912eaaeca7f5c8caf412bda37b46649187d62f3d75254fa776045b66bc2ba2",
+      "fee": "400"
+    }
+  ],
+  "txs": [
+    {
+      "op": "authorize",
+      "hash": "e9feec6365c4c92f557cb67b1c90829793b3bbc2fe31a4b6f6743a07067d4953",
+      "fee": "1009932"
+    },
+    {
+      "op": "capture",
+      "hash": "c69562633b4a96dbe872026411bb469ca7c1c2166fa8a2682689b5e0f2cd8c6b",
+      "fee": "523550"
+    },
+    {
+      "op": "void_hold",
+      "hash": "dc2427afd3919ef74e0df2cfa8cbecd74604a90528748802cbc0278fb64d3955",
+      "fee": "10968"
+    },
+    {
+      "op": "charge",
+      "hash": "fe513d549b791b539975d30ea82e052cc3ef8690f9a4eabd1e226adede10fe26",
+      "fee": "1081599"
+    },
+    {
+      "op": "refund",
+      "hash": "fc6d60b8e03da614ffa5cce47d13d9f4c09785b59dbf63c0acec40e4ea0a2c80",
+      "fee": "16627"
+    },
+    {
+      "op": "authorize",
+      "hash": "e28900e7e1e50a504bc50f3faaa4e561e0940744ef5b6261bde2c00337bb9b2f",
+      "fee": "117997"
+    },
+    {
+      "op": "reclaim",
+      "hash": "6ed2bd00c8f26bf812455bb79137cc1e4f950a5c33de5dfbc35d5edb23250761",
+      "fee": "15414"
+    }
+  ],
+  "attacks": [
+    {
+      "attempt": "refund 50.00 more than is left refundable (43.20)",
+      "expected": "#10",
+      "got": "ExceedsRefundable (10)",
+      "ok": true
+    },
+    {
+      "attempt": "payer reclaims before the deadline",
+      "expected": "#5",
+      "got": "NotYetExpired (5)",
+      "ok": true
+    },
+    {
+      "attempt": "operator captures after the deadline",
+      "expected": "#4",
+      "got": "AuthorizationExpired (4)",
+      "ok": true
+    }
+  ],
+  "failures": 1
+}

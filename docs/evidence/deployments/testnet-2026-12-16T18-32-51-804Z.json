@@ -1,0 +1,199 @@
+{
+  "network": "testnet",
+  "at": "2026-12-16T18:32:51.804Z",
+  "wasmSha256": "3cc31b2a66265acb90e7ca4d6497d7b5e9d1997b7c7dfe35defebf8786e5e402",
+  "contractId": "CAZY5FVDMHPXOLRE6LMT5QO6EV4PEEUJ3STHGCTASYU7FQOT6GLOBRRV",
+  "tokenId": "CAIEFXSV6BCMRLHOIN652NE6KK64X2VS2ILEKDHYP2KJKSOZ7CHBIZVF",
+  "accounts": {
+    "issuer": "GB535LRUVMJXPR2YSGVCTXVSNT5QF6TNHSY7ZLHEWLMZ6DAQI3TTP3KU",
+    "payer": "GBFCYOXWKSALC2FYBN3ESL6K6DWP3DPAA2SYSRMSM7OJNGPEOJU7JD43",
+    "operator": "GAY4NAKUICJV4OR2S4C3VVKA3LN4E5DMC6NVZ6JLV43EBQ7PULYWYFX2",
+    "receiver": "GBHBFCB5JBTN7HAHZXLS5PFUUCGAG4XZRTHJJR6JDDN6YPXOJPXSHLFR",
+    "fee receiver": "GDKUUV67YZ25RYRQ5RA42SPCOB462J4BKNMZYVDMOFVD7ITHN7JMEJEB"
+  },
+  "deployTxs": [
+    {
+      "label": "upload wasm",
+      "hash": "598775579170bbf14313816279d5614ae345eb7cab458b1ca53876302aeb8088",
+      "fee": "35784",
+      "rent": "0"
+    },
+    {
+      "label": "create contract",
+      "hash": "38dd033b99de25dde207bf0eff71b41406ef73286f1bdad46fb61bf942fa882b",
+      "fee": "52721",
+      "rent": "49188"
+    },
+    {
+      "label": "extend code+instance TTL to 535680 ledgers",
+      "hash": "d4e722ba62ec95c25b8946e2b8c126435074d9d5235561929f2bdc83962174ff",
+      "fee": "181058",
+      "rent": "179726"
+    }
+  ],
+  "tokenTxs": [
+    {
+      "label": "deploy TUSDC SAC",
+      "hash": "e2956a00c63979ef76d879930bdf45a3fff2a045a79d80ecd0b8f6ef83b57162",
+      "fee": "229106",
+      "rent": "0"
+    },
+    {
+      "label": "trustlines + mint 500 TUSDC",
+      "hash": "1dda7ab13f53993d6a820c9a911cae070e2c27ca1027b69bf42af2f8a82d0a9f",
+      "fee": "400",
+      "rent": "0"
+    }
+  ],
+  "txs": [
+    {
+      "op": "authorize",
+      "hash": "70668081fa3ba39d92adbb3aaf36d0b130bd3c449a47962d3fcb9db6b18d7a54",
+      "fee": "1010350",
+      "rent": "993579",
+      "scene": "A",
+      "note": "payer authorizes 100.00 (payer signs only its own entry; operator submits and pays)"
+    },
+    {
+      "op": "capture",
+      "hash": "54efb20c81e378d85a8e063d60d9583f73845673da150f73f03bba28989b42e2",
+      "fee": "523764",
+      "rent": "508080",
+      "scene": "A",
+      "note": "operator captures 63.20 at 100 bps"
+    },
+    {
+      "op": "void_hold",
+      "hash": "cf8630a52e8fc4da8b83589b5877591ca8c943f98a0f05a662fdfd4276a14965",
+      "fee": "10968",
+      "rent": "0",
+      "scene": "A",
+      "note": "operator voids: 36.80 back to the payer"
+    },
+    {
+      "op": "charge",
+      "hash": "bcc04d70cbe279d67060b67454ccd094974ae4d28fd1e882f9c5fc9549cb36e6",
+      "fee": "1082044",
+      "rent": "1058076",
+      "scene": "A",
+      "note": "one-shot charge 1.00 at 1% (authorize + capture in one call)"
+    },
+    {
+      "op": "refund",
+      "hash": "1a961f56c2268bdbb76359f14f0556abfe897f80d9c2f46a67d7c8170c7f1660",
+      "fee": "16627",
+      "rent": "1376",
+      "scene": "B",
+      "note": "receiver refunds 20.00 (receiver signs its own entry)"
+    },
+    {
+      "op": "authorize",
+      "hash": "6ffe860f2ae97292a44cbb68ad7ca321437e91d04e9c5a084b44fa7208d019bc",
+      "fee": "118039",
+      "rent": "102165",
+      "scene": "C",
+      "note": "payer authorizes 50.00"
+    },
+    {
+      "op": "reclaim",
+      "hash": "0d051bcafc5aad2e7490507d99801b257fa67b9ac45358da45ce7fcbbe49a9a7",
+      "fee": "15414",
+      "rent": "1376",
+      "scene": "C",
+      "note": "payer reclaims 50.00 with no operator action"
+    },
+    {
+      "op": "authorize",
+      "hash": "13848ec6ad210e7ae8f1fdfc924ff6721ecb7ae8b234ec6d3d67c643253456d5",
+      "fee": "118039",
+      "rent": "102165",
+      "scene": "D",
+      "note": "setup: payer authorizes 100.00"
+    },
+    {
+      "op": "capture",
+      "hash": "40eebbad6bbd2dff258ef6d1ce620e77e89ca07386051eabd7e717407c162725",
+      "fee": "109103",
+      "rent": "93419",
+      "scene": "D",
+      "note": "setup: operator captures 10.00 at 1%"
+    },
+    {
+      "op": "void_hold",
+      "hash": "93ffaa275911c044cb8e2da8e2270c2c1f7b8ac6376f659e10ccefdf091a960f",
+      "fee": "10968",
+      "rent": "0",
+      "scene": "D",
+      "note": "cleanup: operator voids the remaining 90.00"
+    }
+  ],
+  "attacks": [
+    {
+      "attempt": "refund 50.00 more than is left refundable (43.20)",
+      "expected": "#10",
+      "got": "ExceedsRefundable (10)",
+      "ok": true
+    },
+    {
+      "attempt": "payer reclaims before the deadline",
+      "expected": "#5",
+      "got": "NotYetExpired (5)",
+      "ok": true
+    },
+    {
+      "attempt": "operator captures after the deadline",
+      "expected": "#4",
+      "got": "AuthorizationExpired (4)",
+      "ok": true
+    },
+    {
+      "attempt": "operator captures to a different receiver",
+      "expected": "#2",
+      "got": "NotFound (2)",
+      "ok": true
+    },
+    {
+      "attempt": "capture 120.00 on a 100.00 hold",
+      "expected": "#9",
+      "got": "ExceedsCapturable (9)",
+      "ok": true
+    },
+    {
+      "attempt": "literal replay of the identical signed authorization",
+      "expected": "HostAuthError",
+      "got": "HostAuthError: Error(Auth, ExistingValue)",
+      "ok": true
+    },
+    {
+      "attempt": "payer signs a NEW authorization for the same payment",
+      "expected": "#1",
+      "got": "AlreadyCollected (1)",
+      "ok": true
+    },
+    {
+      "attempt": "hold that names the contract itself as receiver",
+      "expected": "#21",
+      "got": "InvalidParty (21)",
+      "ok": true
+    },
+    {
+      "attempt": "refund 10.01 when 10.00 was captured",
+      "expected": "#10",
+      "got": "ExceedsRefundable (10)",
+      "ok": true
+    },
+    {
+      "attempt": "payer reclaims before the deadline",
+      "expected": "#5",
+      "got": "NotYetExpired (5)",
+      "ok": true
+    },
+    {
+      "attempt": "fee of 5% when the payer allowed at most 1%",
+      "expected": "#11",
+      "got": "FeeOutOfBounds (11)",
+      "ok": true
+    }
+  ],
+  "failures": 0
+}
