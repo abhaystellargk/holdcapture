@@ -1,0 +1,7 @@
+# Pinned toolchain: the committed wasm/hold_capture.wasm was built with Rust 1.100.1 (stellar CLI 30.0.1, wasm32v1-none).
+# A newer "stable" could change the WASM bytes and fail scripts/wasm-check.sh, so local builds and CI use exactly this version.
+[toolchain]
+channel = "1.100.1"
+targets = ["wasm32v1-none"]
+components = ["rustfmt", "clippy"]
+profile = "minimal"

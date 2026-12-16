@@ -1,0 +1,25 @@
+# wasm-check with rust-toolchain.toml pin (no RUSTUP_TOOLCHAIN set), 2026-12-17 00:09:59 +0400
+active toolchain: 1.100.1-x86_64-unknown-linux-gnu (overridden by '/workspace/stellar-hack/rust-toolchain.toml')
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+stellar: stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/home/box/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=contracts/hold_capture/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+    Finished `release` profile [optimized] target(s) in 0.16s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/hold_capture.wasm (14432 bytes optimized (original size was 17260 bytes))
+    Wasm Hash: 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624
+    Wasm Size: 14432 bytes optimized (original size was 17260 bytes)
+    Exported Functions: 8 found
+      • authorize
+      • capture
+      • charge
+      • get_state
+      • payment_id
+      • reclaim
+      • refund
+      • void_hold
+✅ Build Complete
+
+built     7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624
+committed 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624
+wasm-check: identical
+exit 0

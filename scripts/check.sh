@@ -2,7 +2,7 @@
 # Full local check: Rust fmt + clippy + tests, Node tests, secret scan. Rust part needs cargo (stable).
 set -e
 cd "$(dirname "$0")/.."
-[ -z "$RUSTUP_TOOLCHAIN" ] && export RUSTUP_TOOLCHAIN=stable
+# Toolchain: rust-toolchain.toml (pinned 1.100.1) unless RUSTUP_TOOLCHAIN is set by the caller.
 if command -v cargo >/dev/null 2>&1; then
   cargo fmt --all -- --check
   cargo clippy --all-targets -- -D warnings -W clippy::pedantic -A clippy::needless_pass_by_value

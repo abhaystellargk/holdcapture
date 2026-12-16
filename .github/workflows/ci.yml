@@ -15,14 +15,16 @@ concurrency:
 jobs:
   rust:
     runs-on: ubuntu-24.04
-    env:
-      RUSTUP_TOOLCHAIN: stable
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so the secret scan checks every commit
       - name: Rust toolchain
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup target add wasm32v1-none --toolchain stable
+          # rust-toolchain.toml pins 1.100.1 with wasm32v1-none, rustfmt and clippy; rustup installs it on first use.
+          rustup show active-toolchain || rustup toolchain install 1.100.1
+          rustc --version
+          rustup target list --installed
       - name: fmt (QA #1)
         run: cargo fmt --all -- --check
       - name: clippy (QA #2)
@@ -38,6 +40,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so the secret scan checks every commit
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -53,6 +57,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so the secret scan checks every commit
       - uses: actions/setup-node@v4
         with:
           node-version: 24

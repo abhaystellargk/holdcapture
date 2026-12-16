@@ -3,7 +3,7 @@
 # Reproducibility is best effort and is reported, not assumed.
 set -e
 cd "$(dirname "$0")/.."
-[ -z "$RUSTUP_TOOLCHAIN" ] && export RUSTUP_TOOLCHAIN=stable
+# Toolchain: rust-toolchain.toml (pinned 1.100.1) unless RUSTUP_TOOLCHAIN is set by the caller.
 stellar contract build
 built=$(sha256sum target/wasm32v1-none/release/hold_capture.wasm | cut -d' ' -f1)
 want=$(cut -d' ' -f1 wasm/SHA256SUMS)

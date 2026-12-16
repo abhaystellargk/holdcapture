@@ -4,12 +4,14 @@
 set -u
 set -o pipefail
 cd "$(dirname "$0")/.."
-[ -z "$RUSTUP_TOOLCHAIN" ] && export RUSTUP_TOOLCHAIN=stable
+# Mutants use rust-toolchain.toml (pinned 1.100.1) unless RUSTUP_TOOLCHAIN is set; fuzz uses nightly (below).
 S=$1
+# dirty prints "" if the working tree is clean, else " (+ uncommitted changes)"
+if [ -z "$(git status --porcelain)" ]; then dirty() { :; }; else dirty() { echo " (+ uncommitted changes)"; }; fi
 E=docs/evidence
 C=$(git rev-parse --short HEAD)
 {
-  echo "# cargo +nightly fuzz run ops -- -max_total_time=600 ; commit $C (+ working tree)"
+  echo "# cargo +nightly fuzz run ops -- -max_total_time=600 ; commit $C$(dirty)"
   echo "# $(rustc +nightly --version)"
   echo "start $(date '+%Y-%m-%d %H:%M:%S %Z')"
   (cd fuzz && RUSTUP_TOOLCHAIN=nightly cargo fuzz run ops -- -max_total_time=600 2>&1 | grep -vE '^#[0-9]+ +(NEW|REDUCE|pulse)' | tail -40)
@@ -19,7 +21,7 @@ C=$(git rev-parse --short HEAD)
   echo "end $(date '+%Y-%m-%d %H:%M:%S %Z')"
 } > "$E/fuzz-$S.txt" 2>&1
 {
-  echo "# cargo mutants --timeout 400 -j 3 (cargo-mutants $(cargo mutants --version | cut -d' ' -f2)); commit $C (+ working tree)"
+  echo "# cargo mutants --timeout 400 -j 3 (cargo-mutants $(cargo mutants --version | cut -d' ' -f2)); commit $C$(dirty)"
   echo "start $(date '+%Y-%m-%d %H:%M:%S %Z')"
   cargo mutants --timeout 400 -j 3 2>&1 | tail -60
   rc=$?
