@@ -1,0 +1,42 @@
+// Agent (x402 client): asks for a metered job, gets 402 + PAYMENT-REQUIRED, signs ONLY its own Soroban auth entry for
+// authorize(info, hold) -> token.transfer(payer, contract, hold), and retries with PAYMENT-SIGNATURE. Never pays fees.
+import { randomBytes } from 'node:crypto';
+import { authorizeEntry } from '@stellar/stellar-sdk';
+import { HEADERS, SCHEME, NETWORK, X402_VERSION, encodeHeader, decodeHeader, infoToJson } from './encoding.mjs';
+import { addressEntries } from '../client/sign.mjs';
+
+/** Builds the payment payload for one requirements object. hold is a HoldClient whose invoker is the operator. */
+export async function signPayment({ chain, hold, payer, requirements }) {
+  if (requirements.scheme !== SCHEME || requirements.network !== NETWORK) throw new Error('agent: unsupported scheme/network');
+  const ex = requirements.extra;
+  const amount = BigInt(requirements.amount);
+  const info = {
+    operator: ex.operator, payer: payer.publicKey(), receiver: requirements.payTo, token: requirements.asset,
+    max_amount: amount, pre_approval_expiry: BigInt(ex.preApprovalDeadline), authorization_expiry: BigInt(ex.captureDeadline),
+    refund_expiry: BigInt(ex.refundDeadline), min_fee_bps: ex.minFeeBps, max_fee_bps: ex.maxFeeBps,
+    fee_receiver: ex.feeReceiver ?? undefined, salt: BigInt('0x' + randomBytes(6).toString('hex')),
+  };
+  const tx = await hold.client.authorize({ info, amount }); // simulation only, to get the exact auth tree
+  if (tx.result && typeof tx.result.isErr === 'function' && tx.result.isErr()) throw new Error('agent: authorize would fail: ' + tx.result.unwrapErr().message);
+  const mine = addressEntries(tx);
+  if (mine.length !== 1) throw new Error('agent: expected exactly one entry for the payer, got ' + mine.length);
+  const latest = (await chain.server.getLatestLedger()).sequence;
+  const signed = await authorizeEntry(mine[0], payer, latest + 60, chain.passphrase);
+  return {
+    x402Version: X402_VERSION, accepted: requirements,
+    payload: { paymentInfo: infoToJson(info), amount: amount.toString(), authorizationEntry: signed.toXDR('base64') },
+  };
+}
+
+/** Full client flow against the meter API. Returns { status, body, paymentResponse, payloadHeader, requirements }. */
+export async function payForJob({ chain, hold, payer, url }) {
+  const first = await fetch(url);
+  if (first.status !== 402) throw new Error('agent: expected 402, got ' + first.status);
+  const required = decodeHeader(first.headers.get(HEADERS.required));
+  const requirements = required.accepts.find((a) => a.scheme === SCHEME && a.network === NETWORK);
+  const payload = await signPayment({ chain, hold, payer, requirements });
+  const payloadHeader = encodeHeader(payload);
+  const second = await fetch(url, { headers: { [HEADERS.signature]: payloadHeader } });
+  const pr = second.headers.get(HEADERS.response);
+  return { status: second.status, body: await second.json(), paymentResponse: pr ? decodeHeader(pr) : null, payloadHeader, requirements, payload };
+}

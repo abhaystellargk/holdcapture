@@ -10,6 +10,7 @@ import { loadVerifiedWasm, deployContract, SpendCapError } from './deploy.mjs';
 import { issueTestToken, TOKEN_DECIMALS } from './token.mjs';
 import { HoldClient, addressEntries } from './ops.mjs';
 import { checkPayerEntry } from './sign.mjs';
+import { sceneE } from './scene-e.mjs';
 import { toUnits as U0, fromUnits as F0, xlm, txLink, contractLink, table } from './format.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -177,6 +178,17 @@ export async function main(argv = []) {
     attack('fee of 5% when the payer allowed at most 1%', 11, await hc.capture(D, U('1'), 500));
     mustOk('D', 'cleanup: operator voids the remaining 90.00', await hc.voidHold(D), 'void_hold');
     expected.contract -= U('90'); expected.payer += U('90');
+
+    // ---------------------------------------------------------------- Scene E
+    if (!argv.includes('--no-agent')) {
+      log('\n== Scene E: x402 auth-capture (agent holds 0.50, metered job costs 0.137, rest voided)');
+      await sceneE({
+        chain, wasm, hc, C, tok, payer, operator, receiver, feeRecv, U, F, log, expected, checkBalances,
+        mustRow: (scene, what, ok, detail = '', tx = null, op = null) => record(scene, what, !!ok, detail, tx && tx.hash ? tx : null, op),
+        txRow: (scene, what, hash, fee, op, rent = 0n) => record(scene, what, !!hash, '', { hash, fee, rent }, op),
+        attackRow: (attempt, exp, got, ok) => { attacks.push({ attempt, expected: exp, got, ok }); if (!ok) failures++; log('  ' + (ok ? 'ok  ' : 'FAIL') + ' attack: ' + attempt + ' -> ' + got); },
+      });
+    }
   } catch (e) {
     if (!(e instanceof AssertionFailure)) throw e;
     log('\nSTOPPED: ' + e.message);
