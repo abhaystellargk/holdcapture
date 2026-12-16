@@ -1,6 +1,7 @@
 # x402 "auth-capture" scheme: Stellar (Soroban) binding (DRAFT)
 
 > **Status: unofficial draft.** It has not been reviewed by the x402 maintainers and has not been interop-tested with any other implementation.
+> There is **no standalone server or CLI**: the modules in `x402/` are libraries, started and exercised only inside Scene E of `node demo.mjs`.
 > It mirrors the EVM auth-capture binding's flow. The reference code in this repo is `x402/` (facilitator, meter API, agent), and it is exercised by Scene E of `node demo.mjs` on testnet.
 
 ## 1. Flow

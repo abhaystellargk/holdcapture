@@ -91,7 +91,7 @@ The demo uses the committed `wasm/hold_capture.wasm` and refuses to run if its s
 npm run web:build && (cd web && npm run preview)     # http://localhost:4173
 ```
 The explorer is a read-only page in Vite and plain TypeScript. It reads contract events and `get_state` from testnet and shows scenes A–E
-of the last demo run, or of any contract ID you enter. Demo mode runs authorize 5 → capture 2 → void with throwaway keys
+of the last demo run after you click **Load latest demo run**, or of any contract ID you enter. Demo mode runs authorize 5 → capture 2 → void with throwaway keys
 created in the tab; Freighter is optional. The page has a content security policy that allows only this origin and the Stellar testnet
 endpoints. It uses no cookies, no storage, no trackers and no analytics.
 Evidence:
@@ -105,12 +105,12 @@ Evidence:
 | Working product | `node demo.mjs` from a clean clone with only Node; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-*.txt, independent-run*.md; e2e-run-1.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; a **draft Stellar binding** of the x402 `auth-capture` scheme. Upstream has only an EVM binding (Stellar file 404 on 16 Dec 2026). | docs/x402-auth-capture-stellar.md; Scene E in demo output; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | The same pattern runs Shopify's USDC checkout on Base (Commerce Payments Protocol); card-style holds; agent metering | docs/evidence/prior-art-check.md (sources) |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 32 Node tests, property tests, fuzzing, coverage, mutants, Scout, budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-v3.txt, coverage-v2.txt, mutants-v3.txt, scout-report-v2.md, budget-v2.txt, node-test.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 32 Node tests, property tests, fuzzing, coverage, mutants, Scout, budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-v3.txt, coverage-v2.txt, mutants-v3.txt, scout-report-v2.md, budget-v2.txt; 32 Node tests: check-v3.txt, offline-v3.txt |
 
 ## Fees
 The operator pays every fee and the payer pays none: the demo checks that the payer's XLM balance is unchanged.
 A Soroban fee is execution plus **storage rent**.
-- **Execution:** about 0.0011–0.0022 XLM per operation. The demo fails if it goes over 0.01 XLM (authorize) or 0.005 XLM (any other operation).
+- **Execution:** about 0.0011–0.0023 XLM per operation (charge is the highest, 0.00224). The demo fails if it goes over 0.01 XLM (authorize) or 0.005 XLM (any other operation).
 - **Rent:** set by the network. Each new ledger entry prepays at least 7 days, and a hold is kept until its refund deadline plus one day.
   - An authorize with a 30-day refund window costs about 0.12 XLM in total; a short one about 0.015 XLM.
   - Captures, voids, refunds and reclaims create no new entry and cost about 0.0011–0.0017 XLM.
@@ -146,7 +146,7 @@ More checks:
 - **Conservation invariants:** for each token, the contract's balance always equals the sum of what is still capturable (I1), and no payment goes above its signed maximum (I2).
   These are checked by property tests and fuzzing (VERIFICATION #5, #6).
 - **Mutation testing:** 0 missed mutants (#8).
-- **Scout static analysis:** 0 critical/medium/minor findings (#9).
+- **Scout static analysis:** 0 critical, 0 medium and 0 minor findings, plus 6 `enhancement` notes that were triaged as false positives (#9, docs/evidence/scout-report-v2.md).
 - **Secret scan:** 0 hits across all commits (#22). No keys are committed: testnet keys are generated per run.
 
 ## Prior art (no claim of being first)
@@ -169,10 +169,15 @@ Sources and the date checked: [docs/evidence/prior-art-check.md](docs/evidence/p
 
 ## Limitations
 - Testnet only and unaudited. Stellar merchant demand is unproven; the market evidence above is from EVM.
+- The x402 modules (`x402/`) are libraries with no standalone server or CLI. They are started and exercised only inside demo Scene E (`node demo.mjs`).
 - The x402 binding is an unofficial draft. It follows the v1.0 fee style and has not been checked against the upstream v1.1 update.
   The facilitator is local, not a hosted service.
 - The payer needs an XLM minimum balance and a token trustline even though the operator pays the fees.
 - An issuer freeze, clawback or trustline removal can block payouts.
+- The generated TypeScript bindings (`web/bindings/package.json`) depend on `@stellar/stellar-sdk` ^16.0.1, while the client and explorer use 17.5.0.
+  The bindings build and the explorer work with this mix (web-build.txt, e2e-run-1.txt), but the versions were not aligned.
+- The explorer's JavaScript bundle is about 680 kB (145 kB gzipped), mostly the Stellar SDK. Vite warns about this; it was not code-split.
+- The explorer's content security policy is a `<meta>` tag, so `frame-ancestors` cannot be enforced there.
 - `cargo audit` reports two advisories (crypto-bigint 0.5.5, curve25519-dalek 4.1.3) and two "unmaintained" warnings.
   All of them are in the local Soroban **test host** only, not in the deployed WASM's dependency tree.
   Triage: [docs/evidence/audit.md](docs/evidence/audit.md). `npm audit` is clean.
@@ -196,7 +201,7 @@ npm run wasm-check       # rebuild with stellar CLI 30.0.1 and compare with wasm
 npm run qa-long -- v4    # 600 s fuzz + cargo-mutants, exit codes recorded in docs/evidence/
 npm run web:e2e          # Playwright against the built explorer (needs Playwright's Chromium)
 ```
-Toolchain used: Rust stable 1.100.1, target wasm32v1-none, stellar CLI 30.0.1, Node 24.
+Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-none, stellar CLI 30.0.1, Node 24.
 
 ## What is here
 | Path | What |
@@ -205,7 +210,7 @@ Toolchain used: Rust stable 1.100.1, target wasm32v1-none, stellar CLI 30.0.1, N
 | `contracts/hold_capture/src/test*.rs` | unit, auth, invariant, adversarial-review and property tests |
 | `wasm/` | prebuilt contract and its SHA256SUMS |
 | `client/` | Node client: payer signs only its own auth entry, operator submits and pays; deploy (live/archived/missing code, spending cap); demo; Node tests |
-| `x402/` | x402 headers and encoding, local facilitator, metered API, agent |
+| `x402/` | x402 headers and encoding, local facilitator, metered API, agent. These are library modules with no standalone server; they run inside demo Scene E |
 | `web/` | read-only explorer and demo mode (Vite + TS), Playwright e2e, generated TS bindings in `web/bindings/` |
 | `fuzz/` | cargo-fuzz harness (nightly) asserting the conservation invariants |
 | `scripts/` | check, wasm-check, bindings, qa-long, deploy-paths and archive-restore checks, secret scan |
@@ -214,7 +219,26 @@ Toolchain used: Rust stable 1.100.1, target wasm32v1-none, stellar CLI 30.0.1, N
 ## Disclosure
 - **AI assistance:** this entry was built with substantial help from an AI coding assistant (Grok Bot), directed and reviewed by Abhay R.
   The assistant wrote most of the code, tests and docs to his specification. The evidence files record what was actually run.
-- Design research and throwaway feasibility spikes were done before 14 Dec and are not part of this repo;
-  all repository code was written during the submission period.
+- **Pre-window work and reuse.** Design research, throwaway feasibility spikes and an independent review of the spike
+  were done before 14 Dec 2026 and are not part of this repo. All files in this repo were typed during the submission period.
+  However, some of that typing **ported or adapted pre-window code**, and that code was re-typed and adapted rather than written from scratch:
+  - `contracts/hold_capture/src/lib.rs`: the contract skeleton (error codes, events, `PaymentInfo`, storage helpers and checks).
+    106 of its 468 lines are identical to the spike's `lib.rs` in order (similarity 0.29).
+  - `contracts/hold_capture/src/test/review.rs` (reviewer tests r1–r9): 95 of 247 lines identical in order to the pre-window review tests (similarity 0.48).
+  - `contracts/hold_capture/src/test/review2.rs` (reviewer tests A1–A8, T1–T2, including the mock malicious-token contracts):
+    105 of 444 lines identical in order (similarity 0.30).
+  - `test.rs`, `props.rs`, `wasm_budget.rs` and the fuzz harness are largely new but reuse some test scaffolding.
+  - The Node client and demo, deploy logic, x402 modules, explorer, e2e tests, scripts and docs are wholly new in the window,
+    as are in-window contract changes such as merging the fee accumulator into the payment state.
+  - Measurement and method: [docs/evidence/prewindow-overlap.md](docs/evidence/prewindow-overlap.md).
+
+## Development timeline
+- The specification (SPEC), QA plan and build guide were written **before** the submission window, together with the spikes above.
+- The build itself was done in **AI-assisted sessions** (see the AI-assistance note above), working from that spec and QA plan.
+  That is why the history is compressed: all commits so far are from 16 Dec 2026, 21:42 to 17 Dec 00:10 MUT,
+  and large pieces such as the 1,430-line test suite landed within minutes of the scaffold.
+- The commits were made as the work happened, with real timestamps. Nothing was backdated, amended or squashed.
+- The dated evidence files in [docs/evidence/](docs/evidence/) (each records its run time in MUT) and
+  [docs/evidence/commit-dates.txt](docs/evidence/commit-dates.txt) show when each check ran.
 
 License: MIT (see LICENSE and NOTICE).

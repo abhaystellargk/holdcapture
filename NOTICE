@@ -1,7 +1,7 @@
 HoldCapture
 Copyright (c) 2026 Abhay R. Licensed under the MIT License (see LICENSE).
 
-Design references (no code copied):
+Design references:
 - Base / Coinbase Commerce Payments Protocol (AuthCaptureEscrow), MIT licence:
   the authorize / capture / void / reclaim / refund lifecycle.
 - x402 "auth-capture" scheme for EVM (scheme_auth_capture_evm.md): fee_bps style.
@@ -11,6 +11,10 @@ Third-party dependencies keep their own licences:
 - soroban-sdk (Apache-2.0), proptest (MIT OR Apache-2.0),
   @stellar/stellar-sdk (Apache-2.0).
 
-Design research and throwaway feasibility spikes were done before 14 Dec 2026
-and are not part of this repo; all repository code was written during the
-submission period.
+Design research, throwaway feasibility spikes and an independent review of
+the spike were done before 14 Dec 2026 and are not part of this repo. All
+files here were typed during the submission period, but the contract skeleton
+(contracts/hold_capture/src/lib.rs) and the reviewer tests
+(src/test/review.rs, src/test/review2.rs) were ported or adapted from that
+pre-window code: re-typed and adapted during the window, not written from
+scratch. See README "Disclosure" and docs/evidence/prewindow-overlap.md.

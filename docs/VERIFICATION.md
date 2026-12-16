@@ -3,6 +3,7 @@
 Every quality layer from the QA plan, with the evidence that it ran **in this repo**. Pass bars follow SPEC §16.
 Evidence files live in `docs/evidence/`. Times are Mauritius time (MUT, UTC+4). A blank or "pending" row has not
 been run on this repo yet; nothing here is copied from the pre-window spike.
+About reuse of pre-window code in the contract and reviewer tests, see README "Disclosure" and evidence/prewindow-overlap.md.
 
 | # | Layer | Command | Pass bar | Result | Evidence | Run at (MUT) |
 |---|---|---|---|---|---|---|
