@@ -1,0 +1,18 @@
+{
+  "purpose": "real archived-restore test of client/deploy.mjs (QA: deploy paths)",
+  "marker": "HoldCapture archive-restore probe, uploaded 2026-12-16, never extended",
+  "wasmFile": "scripts/archive-probe/archive-probe.wasm",
+  "wasmSha256": "a5b7d47776d08b7f10a0f1f667e52be386a76df0508b62334259a7000f2242f9",
+  "bytes": 14518,
+  "uploader": "GAYAHRIFX2DC4FBOZOORDQOXJUCLKFZUF4JD36HCAAUZC7MNBW5IWSZI",
+  "uploadTx": "5164673e1da5e79d85fb7fc701e297f1d3b5d261571e08e94c8a62bac2e74845",
+  "uploadFeeStroops": "45823400",
+  "uploadRentStroops": "45778933",
+  "uploadedAtLedger": 6285231,
+  "liveUntilLedger": 6406190,
+  "firstArchivedLedger": 6406191,
+  "avgLedgerSeconds": 5,
+  "estimatedArchiveUnix": 1798054613,
+  "estimatedArchive": "2026-12-23 23:36 MUT (UTC+4)",
+  "recordedAt": "2026-12-16 23:36 MUT (UTC+4)"
+}
