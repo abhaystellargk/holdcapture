@@ -415,6 +415,22 @@
                   },
                   {
                     "key": {
+                      "symbol": "fee_num"
+                    },
+                    "val": {
+                      "i128": "0"
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "fee_paid"
+                    },
+                    "val": {
+                      "i128": "0"
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "refundable"
                     },
                     "val": {

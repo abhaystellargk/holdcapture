@@ -262,6 +262,8 @@ impl<'a> Tracker<'a> {
             let st = st.unwrap_or(PaymentState {
                 capturable: 0,
                 refundable: 0,
+                fee_num: 0,
+                fee_paid: 0,
             });
             // I2
             assert_eq!(
@@ -306,7 +308,9 @@ fn t01_authorize_moves_funds_into_escrow() {
         w.state(&w.info),
         Some(PaymentState {
             capturable: 100 * UNIT,
-            refundable: 0
+            refundable: 0,
+            fee_num: 0,
+            fee_paid: 0
         })
     );
 }
@@ -324,7 +328,9 @@ fn t02_partial_capture_hotel_example() {
         w.state(&w.info),
         Some(PaymentState {
             capturable: 368_000_000,
-            refundable: 632_000_000
+            refundable: 632_000_000,
+            fee_num: 63_200_000_000,
+            fee_paid: 6_320_000
         })
     );
 }
@@ -356,7 +362,9 @@ fn t04_charge_is_authorize_plus_full_capture() {
         w.state(&w.info),
         Some(PaymentState {
             capturable: 0,
-            refundable: 40 * UNIT
+            refundable: 40 * UNIT,
+            fee_num: 40_000_000_000,
+            fee_paid: 4_000_000
         })
     );
     assert_eq!(
@@ -1039,18 +1047,16 @@ fn t31_ttl_covers_refund_window_1_to_120_days_and_late_capture() {
                 ttl >= need && ttl <= max,
                 "days={days} start={start} ttl={ttl} need={need}"
             );
-            // late capture, just before authorization_expiry: both entries still cover the rest.
+            // late capture, just before authorization_expiry: the entry still covers the rest.
             w.advance(auth_days * 86_400 - 10);
             w.c.capture(&info, &UNIT, &100);
             let remaining = info.refund_expiry - w.env.ledger().timestamp();
             let need = u32::try_from(remaining / 5).unwrap();
-            for k in [key.clone(), DataKey::FeeAcc(id.clone())] {
-                let t = w.ttl(&k);
-                assert!(
-                    t >= need && t <= max,
-                    "late days={days} ttl={t} need={need}"
-                );
-            }
+            let t = w.ttl(&key);
+            assert!(
+                t >= need && t <= max,
+                "late days={days} ttl={t} need={need}"
+            );
         }
     }
 }
@@ -1153,20 +1159,8 @@ fn t33_cumulative_floor_fee() {
     w.c.capture(&d, &101, &99); // 32499 -> 3
     assert_eq!(w.bal(&fr4), 3);
     let did = w.c.payment_id(&d);
-    let fee_acc: FeeAcc = w.env.as_contract(&w.c.address, || {
-        w.env
-            .storage()
-            .persistent()
-            .get(&DataKey::FeeAcc(did.clone()))
-            .unwrap()
-    });
-    assert_eq!(
-        fee_acc,
-        FeeAcc {
-            num: 32_499,
-            paid: 3
-        }
-    );
+    let st = w.c.get_state(&did).unwrap();
+    assert_eq!((st.fee_num, st.fee_paid), (32_499, 3));
 }
 
 // ---- hostile tokens (34)
@@ -1337,7 +1331,9 @@ fn t34e_payer_equals_operator_with_one_auth() {
         w.c.get_state(&id).unwrap(),
         PaymentState {
             capturable: 0,
-            refundable: 40
+            refundable: 40,
+            fee_num: 0,
+            fee_paid: 0
         }
     );
     let info2 = w.with(|i| {

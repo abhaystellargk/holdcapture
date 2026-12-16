@@ -1,0 +1,5 @@
+# cargo clippy --all-targets -- -D warnings -W clippy::pedantic -A clippy::needless_pass_by_value
+# run at 2026-12-16 22:46:48 +04; after FeeAcc merge (working tree on 975f861); rustc 1.100.1 (20ddd0171 2026-11-25)
+    Checking hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.01s
+exit 0

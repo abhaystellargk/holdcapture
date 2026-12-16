@@ -489,50 +489,6 @@
               "key": {
                 "vec": [
                   {
-                    "symbol": "FeeAcc"
-                  },
-                  {
-                    "bytes": "8afaf3c3a9b9b7f4ce962af592f531ec938a556e09978623a47e439ced74100e"
-                  }
-                ]
-              },
-              "durability": "persistent",
-              "val": {
-                "map": [
-                  {
-                    "key": {
-                      "symbol": "num"
-                    },
-                    "val": {
-                      "i128": "0"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "paid"
-                    },
-                    "val": {
-                      "i128": "0"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 4095
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
-              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
-              "key": {
-                "vec": [
-                  {
                     "symbol": "Payment"
                   },
                   {
@@ -549,6 +505,22 @@
                     },
                     "val": {
                       "i128": "600"
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "fee_num"
+                    },
+                    "val": {
+                      "i128": "0"
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "fee_paid"
+                    },
+                    "val": {
+                      "i128": "0"
                     }
                   },
                   {

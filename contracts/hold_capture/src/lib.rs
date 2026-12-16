@@ -49,15 +49,10 @@ pub struct PaymentState {
     pub capturable: i128,
     /// Captured and not yet refunded.
     pub refundable: i128,
-}
-
-/// Cumulative fee accounting for one payment: num = sum of amount * fee_bps over its captures,
-/// paid = fees sent so far (= floor(num / 10 000) after each capture).
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct FeeAcc {
-    pub num: i128,
-    pub paid: i128,
+    /// Cumulative fee numerator: sum of amount * fee_bps over all captures of this payment.
+    pub fee_num: i128,
+    /// Fees sent so far; equals floor(fee_num / 10 000) after each capture.
+    pub fee_paid: i128,
 }
 
 /// Persistent storage keys (no instance data exists).
@@ -65,7 +60,6 @@ pub struct FeeAcc {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DataKey {
     Payment(BytesN<32>),
-    FeeAcc(BytesN<32>),
 }
 
 /// Contract errors. Numbers are stable and never reused; the doc line is the JS error message.
@@ -293,6 +287,8 @@ fn hold(env: &Env, info: &PaymentInfo, amount: i128) -> Result<BytesN<32>, Error
         &PaymentState {
             capturable: amount,
             refundable: 0,
+            fee_num: 0,
+            fee_paid: 0,
         },
     );
     bump_instance(env);
@@ -334,22 +330,15 @@ fn take(
     );
     // Cumulative floor: total fees paid = floor(sum(amount * fee_bps) / 10 000). Never above the
     // chosen bps (so never above the signed max), and tiny split captures cannot evade the fee.
-    let fkey = DataKey::FeeAcc(id.clone());
-    let mut acc: FeeAcc = env
-        .storage()
-        .persistent()
-        .get(&fkey)
-        .unwrap_or(FeeAcc { num: 0, paid: 0 });
+    // The accumulator lives in the payment entry itself, so a capture creates no new ledger entry.
     let share = amount
         .checked_mul(i128::from(fee_bps))
         .ok_or(Error::Overflow)?;
-    acc.num = acc.num.checked_add(share).ok_or(Error::Overflow)?;
-    let target = acc.num.checked_div(BPS).ok_or(Error::Overflow)?;
-    let fee = target.checked_sub(acc.paid).ok_or(Error::Overflow)?;
+    st.fee_num = st.fee_num.checked_add(share).ok_or(Error::Overflow)?;
+    let target = st.fee_num.checked_div(BPS).ok_or(Error::Overflow)?;
+    let fee = target.checked_sub(st.fee_paid).ok_or(Error::Overflow)?;
     ensure!(fee >= 0 && fee <= amount, Error::Overflow);
-    acc.paid = target;
-    env.storage().persistent().set(&fkey, &acc);
-    extend_entry(env, &fkey, info.refund_expiry);
+    st.fee_paid = target;
     st.capturable = st.capturable.checked_sub(amount).ok_or(Error::Overflow)?;
     st.refundable = st.refundable.checked_add(amount).ok_or(Error::Overflow)?;
     save(env, id, info, &st);

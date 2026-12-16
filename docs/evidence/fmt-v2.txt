@@ -1,0 +1,3 @@
+# cargo fmt --all -- --check
+# run at 2026-12-16 22:46:48 +04; after FeeAcc merge (working tree on 975f861); rustc 1.100.1 (20ddd0171 2026-11-25)
+exit 0
