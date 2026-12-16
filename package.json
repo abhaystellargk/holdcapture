@@ -1,0 +1,17 @@
+{
+  "name": "hold-capture",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Card-style authorize/capture holds for stablecoins on Stellar (Soroban)",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "day1-gate": "node client/day1-auth-gate.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
