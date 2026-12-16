@@ -1,0 +1,23 @@
+# stellar contract build (stellar CLI 30.0.1)
+# run at 2026-12-16 22:48:06 +04; commit 159ee7f (FeeAcc merged)
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/home/box/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=contracts/hold_capture/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release
+   Compiling hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `release` profile [optimized] target(s) in 1.71s
+ℹ️  Build Summary:
+    Wasm File: target/wasm32v1-none/release/hold_capture.wasm (14432 bytes optimized (original size was 17260 bytes))
+    Wasm Hash: 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624
+    Wasm Size: 14432 bytes optimized (original size was 17260 bytes)
+    Exported Functions: 8 found
+      • authorize
+      • capture
+      • charge
+      • get_state
+      • payment_id
+      • reclaim
+      • refund
+      • void_hold
+✅ Build Complete
+
+exit 0
+-rw-r--r-- 1 box box 14432 Dec 16 22:48 target/wasm32v1-none/release/hold_capture.wasm
+7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624  target/wasm32v1-none/release/hold_capture.wasm

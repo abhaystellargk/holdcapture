@@ -1,0 +1,3 @@
+# cargo +nightly fuzz run ops -- -max_total_time=600 ; commit 159ee7f
+# rustc 1.102.0-nightly (cb1dc3302 2026-12-11)
+start 2026-12-16 22:49:29 +04

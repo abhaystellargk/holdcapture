@@ -1,0 +1,22 @@
+# cargo test --features wasm-budget --test wasm_budget -- --nocapture (release WASM via contractimport!)
+# run at 2026-12-16 22:49:07 +04; commit 159ee7f (FeeAcc merged into PaymentState); rustc 1.100.1 (20ddd0171 2026-11-25)
+   Compiling hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.30s
+     Running tests/wasm_budget.rs (target/debug/build/hold_capture/601aa3d4a033c91f/out/wasm_budget-601aa3d4a033c91f)
+
+running 1 test
+authorize: cpu_insns=951763 mem_bytes=1443137
+capture: cpu_insns=1255480 mem_bytes=1490086
+void_hold: cpu_insns=960069 mem_bytes=1429787
+refund: cpu_insns=851119 mem_bytes=1414207
+charge: cpu_insns=1695219 mem_bytes=1567745
+authorize#2: cpu_insns=990870 mem_bytes=1447940
+reclaim: cpu_insns=969252 mem_bytes=1435295
+payment_id: cpu_insns=507457 mem_bytes=1305829
+get_state: cpu_insns=460062 mem_bytes=1297716
+Writing test snapshot file for test "wasm_budget_per_op" to "test_snapshots/wasm_budget_per_op.1.json".
+test wasm_budget_per_op ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+exit 0

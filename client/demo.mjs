@@ -201,15 +201,19 @@ export async function main(argv = []) {
   log(table(['deploy step', 'fee', 'of which rent', 'tx'], dep.txs.map((t) => [t.label, xlm(t.fee), xlm(t.rent || 0n), txLink(t.hash)])));
   const byOp = {};
   for (const f of fees) (byOp[f.op] = byOp[f.op] || []).push(f);
-  const bars = { authorize: U0('0.1', 7) };
   const mx = (l) => l.reduce((m, v) => (v > m ? v : m), 0n);
-  log('\nFee bars (authorize < 0.1 XLM, others < 0.01 XLM), worst case this run; informational, not a pass/fail check:');
+  log('\nFee bars on the EXECUTION fee (pass/fail): authorize < 0.01 XLM, every other operation < 0.005 XLM.');
+  log('Rent is set by the network: each new ledger entry prepays at least 7 days, and a hold is kept until its');
+  log('refund deadline + 1 day. It is reported, not barred. Totals = execution + rent.');
+  const barRows = [];
   for (const [op, list] of Object.entries(byOp)) {
-    const bar = bars[op] || U0('0.01', 7);
-    const tot = mx(list.map((f) => f.fee));
+    const bar = op === 'authorize' ? U0('0.01', 7) : U0('0.005', 7);
     const exe = mx(list.map((f) => f.fee - f.rent));
-    log('  ' + op.padEnd(10) + ' total ' + xlm(tot).padEnd(15) + (tot < bar ? 'within' : 'OVER ') + '  | execution only ' + xlm(exe).padEnd(15) + (exe < bar ? 'within' : 'OVER ') + '  (bar ' + xlm(bar) + ')');
+    const ok = exe < bar;
+    if (!ok) failures++;
+    barRows.push([op, xlm(exe), '< ' + xlm(bar), ok ? 'ok' : 'FAIL', xlm(mx(list.map((f) => f.rent))), xlm(mx(list.map((f) => f.fee)))]);
   }
+  log(table(['operation', 'max execution', 'bar', '', 'max rent', 'max total'], barRows));
 
   mkdirSync(join(ROOT, 'deployments'), { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -223,7 +227,7 @@ export async function main(argv = []) {
   writeFileSync(join(ROOT, 'deployments/latest.json'), json);
   writeFileSync(join(ROOT, 'deployments/testnet-' + stamp + '.json'), json);
   log('\nwrote deployments/latest.json');
-  log(failures === 0 ? '\nRESULT: PASS (all balances, attacks and invariants as expected)' : '\nRESULT: FAIL (' + failures + ' failed checks)');
+  log(failures === 0 ? '\nRESULT: PASS (all balances, attacks, fee bars and invariants as expected)' : '\nRESULT: FAIL (' + failures + ' failed checks)');
   return failures === 0 ? 0 : 1;
 }
 

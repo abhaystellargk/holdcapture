@@ -1,0 +1,40 @@
+# stellar contract bindings typescript (QA #14), re-run after FeeAcc merge  2026-12-16 22:50:57 +04
+stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)
+wasm 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624  hold_capture.wasm
+$ stellar contract bindings typescript --wasm wasm/hold_capture.wasm --output-dir web/bindings --overwrite
+⚠️  `stellar contract bindings typescript` is deprecated. Use the JavaScript Stellar SDK instead: https://github.com/stellar/js-stellar-sdk#cli
+ℹ️  Loading contract spec from file...
+✅ Generated!
+ℹ️  Run "npm install && npm run build" in "web/bindings" to build the JavaScript NPM package.
+exit 0
+$ npm ci && npm run build
+npm error Run "npm help ci" for more info
+npm error A complete log of this run can be found in: /home/box/.npm/_logs/2026-12-16T18_50_58_361Z-debug-0.log
+> tsc
+
+sh: 1: tsc: not found
+build exit 0
+ls: cannot access 'dist': No such file or directory
+grep: dist/index.d.ts: No such file or directory
+
+# note: --overwrite removes web/bindings/package-lock.json, so npm ci failed above (no lockfile). Re-run with npm install:
+$ npm install && npm run build
+
+added 44 packages in 3s
+> bindings@0.0.0 build
+> tsc
+
+build exit 0
+index.d.ts
+index.js
+export interface PaymentState {
+    /**
+   * Held by the contract and still capturable / releasable.
+   */
+    capturable: i128;
+    /**
+   * Cumulative fee numerator: sum of amount * fee_bps over all captures of this payment.
+$ npm ci (with the regenerated lockfile)
+added 44 packages in 958ms
+npm ci exit 0
+build exit 0

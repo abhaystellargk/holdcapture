@@ -1,0 +1,4 @@
+# npm run wasm-check  run 2026-12-16 22:48:09 +04
+built     7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624
+committed 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624
+wasm-check: identical

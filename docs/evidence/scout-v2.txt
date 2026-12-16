@@ -1,0 +1,146 @@
+# SCOUT_OFFLINE=1 cargo scout-audit --output-format md (cargo-scout-audit 0.3.19)
+# run at 2026-12-16 22:49:10 +04; commit 159ee7f (FeeAcc merged into PaymentState); rustc 1.100.1 (20ddd0171 2026-11-25)
+[INFO] Validating CLI arguments...
+[INFO] Getting detector names...
+[INFO] Compiling detectors...
+ℹ️  CARGO_BUILD_RUSTFLAGS=--remap-path-prefix=/home/box/.cargo/registry/src= SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 STELLAR_CLI_VERSION=30.0.1 cargo rustc --manifest-path=contracts/hold_capture/Cargo.toml --crate-type=cdylib --target=wasm32v1-none --release --no-default-features
+   Compiling hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+warning: Failed to load vulnerability database: parse error: error parsing /home/box/.cargo/advisory-db/crates/wasmtime-wasi/RUSTSEC-2026-0323.md: parse error: TOML parse error at line 10, column 8
+            |
+         10 | cvss = "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+            |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         unsupported CVSS version: 4.0
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:414:5
+    |
+414 |     pub fn capture(env: Env, info: PaymentInfo, amount: i128, fee_bps: u32) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+    = note: `#[warn(storage_change_events)]` on by default
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:421:5
+    |
+421 |     pub fn void_hold(env: Env, info: PaymentInfo) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:427:5
+    |
+427 |     pub fn reclaim(env: Env, info: PaymentInfo) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:395:5
+    |
+395 |     pub fn authorize(env: Env, info: PaymentInfo, amount: i128) -> Result<BytesN<32>, Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:401:5
+    |
+401 | /     pub fn charge(
+402 | |         env: Env,
+403 | |         info: PaymentInfo,
+404 | |         amount: i128,
+405 | |         fee_bps: u32,
+406 | |     ) -> Result<BytesN<32>, Error> {
+    | |__________________________________^
+    |
+    = help: 
+
+warning: Consider emiting an event when storage is modified
+   --> contracts/hold_capture/src/lib.rs:434:5
+    |
+434 |     pub fn refund(env: Env, info: PaymentInfo, amount: i128, source: Address) -> Result<(), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: 
+
+warning: `hold_capture` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 7.29s
+ℹ️  Build Summary:
+    Wasm File: target/scout-stellar/wasm32v1-none/release/hold_capture.wasm (17387 bytes)
+    Wasm Hash: 3593fdbe9a924f06199161f8e3f997acb698f5b48392ff0c6e1ddb2abb2cdc11
+    Wasm Size: 17387 bytes
+    Exported Functions: 8 found
+      • authorize
+      • capture
+      • charge
+      • get_state
+      • payment_id
+      • reclaim
+      • refund
+      • void_hold
+✅ Build Complete
+
+[0m[1m[33mwarning[0m[0m[1m: [ENHANCEMENT] Consider emiting an event when storage is modified[0m
+[0m   [0m[0m[1m[38;5;12m--> [0m[0mcontracts/hold_capture/src/lib.rs:414:5[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m[1m[38;5;12m414[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    pub fn capture(env: Env, info: PaymentInfo, amount: i128, fee_bps: u32) -> Result<(), Error> {[0m
+[0m    [0m[0m[1m[38;5;12m|[0m[0m     [0m[0m[1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m    [0m[0m[1m[38;5;12m= [0m[0m[1mhelp[0m[0m: [0m
+[0m    [0m[0m[1m[38;5;12m= [0m[0m[1mnote[0m[0m: `#[warn(storage_change_events)]` on by default[0m
+
+[0m[1m[33mwarning[0m[0m[1m: [ENHANCEMENT] Consider emiting an event when storage is modified[0m
+[0m   [0m[0m[1m[38;5;12m--> [0m[0mcontracts/hold_capture/src/lib.rs:421:5[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m[1m[38;5;12m421[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    pub fn void_hold(env: Env, info: PaymentInfo) -> Result<(), Error> {[0m
+[0m    [0m[0m[1m[38;5;12m|[0m[0m     [0m[0m[1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m    [0m[0m[1m[38;5;12m= [0m[0m[1mhelp[0m[0m: [0m
+
+[0m[1m[33mwarning[0m[0m[1m: [ENHANCEMENT] Consider emiting an event when storage is modified[0m
+[0m   [0m[0m[1m[38;5;12m--> [0m[0mcontracts/hold_capture/src/lib.rs:427:5[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m[1m[38;5;12m427[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    pub fn reclaim(env: Env, info: PaymentInfo) -> Result<(), Error> {[0m
+[0m    [0m[0m[1m[38;5;12m|[0m[0m     [0m[0m[1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m    [0m[0m[1m[38;5;12m= [0m[0m[1mhelp[0m[0m: [0m
+
+[0m[1m[33mwarning[0m[0m[1m: [ENHANCEMENT] Consider emiting an event when storage is modified[0m
+[0m   [0m[0m[1m[38;5;12m--> [0m[0mcontracts/hold_capture/src/lib.rs:395:5[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m[1m[38;5;12m395[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    pub fn authorize(env: Env, info: PaymentInfo, amount: i128) -> Result<BytesN<32>, Error> {[0m
+[0m    [0m[0m[1m[38;5;12m|[0m[0m     [0m[0m[1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m    [0m[0m[1m[38;5;12m= [0m[0m[1mhelp[0m[0m: [0m
+
+[0m[1m[33mwarning[0m[0m[1m: [ENHANCEMENT] Consider emiting an event when storage is modified[0m
+[0m   [0m[0m[1m[38;5;12m--> [0m[0mcontracts/hold_capture/src/lib.rs:401:5[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m[1m[38;5;12m401[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m[1m[33m/[0m[0m [0m[0m    pub fn charge([0m
+[0m[1m[38;5;12m402[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m[1m[33m|[0m[0m [0m[0m        env: Env,[0m
+[0m[1m[38;5;12m403[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m[1m[33m|[0m[0m [0m[0m        info: PaymentInfo,[0m
+[0m[1m[38;5;12m404[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m[1m[33m|[0m[0m [0m[0m        amount: i128,[0m
+[0m[1m[38;5;12m405[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m[1m[33m|[0m[0m [0m[0m        fee_bps: u32,[0m
+[0m[1m[38;5;12m406[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m[1m[33m|[0m[0m [0m[0m    ) -> Result<BytesN<32>, Error> {[0m
+[0m    [0m[0m[1m[38;5;12m|[0m[0m [0m[0m[1m[33m|__________________________________^[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m    [0m[0m[1m[38;5;12m= [0m[0m[1mhelp[0m[0m: [0m
+
+[0m[1m[33mwarning[0m[0m[1m: [ENHANCEMENT] Consider emiting an event when storage is modified[0m
+[0m   [0m[0m[1m[38;5;12m--> [0m[0mcontracts/hold_capture/src/lib.rs:434:5[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m[1m[38;5;12m434[0m[0m [0m[0m[1m[38;5;12m|[0m[0m [0m[0m    pub fn refund(env: Env, info: PaymentInfo, amount: i128, source: Address) -> Result<(), Error> {[0m
+[0m    [0m[0m[1m[38;5;12m|[0m[0m     [0m[0m[1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[0m    [0m[0m[1m[38;5;12m|[0m
+[0m    [0m[0m[1m[38;5;12m= [0m[0m[1mhelp[0m[0m: [0m
+
+Summary:
++--------------+----------+----------+--------+-------+-------------+
+| [32mCrate       [39;49m | [32mStatus  [39;49m | [32mCritical[39;49m | [32mMedium[39;49m | [32mMinor[39;49m | [32mEnhancement[39;49m | 
++--------------+----------+----------+--------+-------+-------------+
+| [mhold_capture[39;49m | [mAnalyzed[39;49m | [m0       [39;49m | [m0     [39;49m | [m0    [39;49m | [m6          [39;49m | 
++--------------+----------+----------+--------+-------+-------------+
+[32mreport.md successfully generated.[39;49m
+exit 0

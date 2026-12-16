@@ -39,3 +39,26 @@ would change SPEC §5 or §8, so it is left for review. The 12 Dec spike figure 
 that was already past the threshold. It is consistent with the steady-state numbers above.
 
 Evidence: docs/evidence/day1-auth-gate.txt (run A and run B logs).
+
+
+## Addendum, 16 Dec 2026 ~22:55 MUT: why Day 1 paid 14.6 XLM and the first stage-2 deploy paid 0.67 XLM
+Both transactions extended the **same** code entry (WASM 3cc31b2a…e402, code-entry key hash 3e77a86428). Their meta was pulled with
+getTransaction. The probe script is kept outside the repo as stellar-hack-prep/ttl-probe.mjs.
+
+| tx | ledger | code entry TTL (live-until) | code ledgers added | instance ledgers added | other entries | rent charged (stroops) |
+|---|---|---|---|---|---|---|
+| 795598ef…1067a (Day 1 authorize #1, 21:44 MUT) | 6,283,889 | 6,404,830 → 6,802,289 | **397,459** | 397,442 | new payment entry (to 6,802,289), new token balance entry (min TTL), temporary nonce | 146,177,662 |
+| 838bcbea…d92a (stage-2 deploy extend, ~22:28 MUT) | 6,284,408 | 6,802,289 → 6,820,088 | **17,799** | 414,722 | none | 6,723,013 |
+| d4e722ba…, 2d811cbc…, 339aab02…, 0725559c… (deploys of runs 1–4) | 6,284,443–6,284,582 | +35, +26, +48, +26 | 26–48 | 414,722 each | none | 176,410–184,747 |
+
+**Rent rates were the same; the extension length was different.**
+- Runs 1–4 give two equations each with the same instance extension. Run 2 vs run 1 (+9 code ledgers, +3,316 stroops) and run 3 vs run 4 (+22 ledgers, +8,117 stroops) give **≈ 368 stroops per ledger** for the code entry. The instance entry costs ≈ 0.40 stroops per ledger (166,842 stroops for 414,722 ledgers).
+- Check against the stage-2 deploy: 17,799 × 368 + 414,722 × 0.40 ≈ 6,716,700 stroops. The measured value is 6,723,013 (0.1% off).
+- Check against Day 1: 397,459 × 368 + 397,442 × 0.40 ≈ 146.42 M stroops. The measured value is 146.18 M including the new entries (0.2% off). Testnet rent rates drift slightly with state size; the margin is within that.
+
+**Finding:** Day 1 paid to take the code entry from about 7 days to 30 days. That extension had already been paid when the stage-2 deploy ran, so the deploy only topped it up from 30 to 31 days (17,799 ledgers). The ~22x price gap is the ~22x gap in ledgers extended (397,459 vs 17,799).
+
+**Consequence:** a **new** WASM hash pays the full code extension once, on its first deploy: about 368 × (535,680 − 120,960) ≈ 152.6 M stroops ≈ **15.3 XLM** for this WASM's size. Every later deploy of the same WASM inside the 31-day window pays only the top-up, ≈ 0.018 XLM. The FeeAcc merge changed the WASM (7dbd2d5e…4624), so the first stage-2 run after the merge pays this again (see fees.md).
+
+**Not explained here:** why the code entry costs ≈ 368 stroops per ledger while the instance costs ≈ 0.40. That is ~900x for a ~14 KB code entry. The likely reason is that protocol rent sizes code entries on their in-memory module cost rather than on file bytes. That has not been measured here.
+
