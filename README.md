@@ -16,7 +16,7 @@ accounts, no keys: every run makes new testnet accounts with Friendbot and deplo
 ```
 git clone <this repo> holdcapture && cd holdcapture
 npm ci
-node demo.mjs            # or ./demo.sh ; about 3-4 minutes
+node demo.mjs            # or ./demo.sh ; about 2 m 15 s (measured 2 m 10 s – 2 m 15 s)
 ```
 
 What you should see: setup (5 Friendbot accounts, a test dollar "TUSDC", deploy), then scenes
@@ -24,7 +24,7 @@ A (hotel hold: authorize 100, capture 63.20 at 1%, void the rest, plus a one-sho
 B (refund), C (abandoned hold: a 45-second countdown, late capture fails, payer reclaims) and
 D (attacks, each must fail). Every transaction prints a stellar.expert link. The run ends with an
 expected-vs-actual balance table, the attack table, the fees per operation and the one-off deploy cost,
-and `RESULT: PASS`.
+and `RESULT: PASS`. The run also fails (exit 1) if any operation's execution fee goes over its bar.
 
 Exit code: **0** all checks passed, **1** a balance or attack check failed, **2** setup or network problem.
 
@@ -50,11 +50,20 @@ last run go to `deployments/latest.json` (git-ignored).
 
 ## Fees in one paragraph
 The operator pays every fee; the payer pays none (the demo checks the payer's XLM balance is unchanged).
-A Soroban fee is execution plus **storage rent**. Rent keeps each hold record alive until its refund
-deadline (plus one day), so an authorize with a 30-day refund window costs about 0.1 XLM on testnet and one
-with a short window about 0.012 XLM; execution alone is about 0.002 XLM per operation. The deploy step also
-pays, once, the rent to keep the contract code and instance alive for 31 days; the demo shows that
-separately. Measured numbers: `docs/evidence/fees.md`.
+A Soroban fee is execution plus **storage rent**. Execution is about 0.0011–0.0022 XLM per operation, and the
+demo fails if it goes over 0.01 XLM (authorize) or 0.005 XLM (other operations). Rent is set by the network:
+each new ledger entry prepays at least 7 days, and a hold is kept until its refund deadline plus one day. An
+authorize with a 30-day refund window therefore costs about 0.12 XLM in total, and a short one about 0.015 XLM.
+Captures, voids, refunds and reclaims create no new entry and cost about 0.0011–0.0017 XLM. The deploy step pays,
+once, the rent to keep the contract code and instance alive for 31 days, and the demo shows it separately. That is
+about 0.027 XLM when runs follow each other, more after a gap, and about 20 XLM the first time a new WASM is
+deployed. Measured numbers: `docs/evidence/fees.md`.
+
+## Limitations
+- Testnet only and unaudited.
+- `cargo audit` reports two advisories (crypto-bigint 0.5.5, curve25519-dalek 4.1.3) and two "unmaintained" warnings. All of them are in the local Soroban **test host** only, not in the deployed WASM's dependency tree. Triage: [docs/evidence/audit.md](docs/evidence/audit.md). `npm audit` is clean.
+- The payer needs an XLM minimum balance and a token trustline even though the operator pays the fees.
+- An issuer freeze, clawback or trustline removal can block payouts.
 
 ## Optional checks (need Rust)
 ```

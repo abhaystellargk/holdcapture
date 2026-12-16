@@ -1,0 +1,7 @@
+# cargo mutants --timeout 400 -j 3 (cargo-mutants 27.1.0); commit 159ee7f
+start 2026-12-16 22:59:40 +04
+Found 34 mutants to test
+ok       Unmutated baseline in 48s build + 47s test
+34 mutants tested in 7m: 27 caught, 7 unviable
+exit status: not captured (the helper script wrote the variable literally); the summary line above is the cargo-mutants result.
+end 2026-12-16 23:07:05 +04

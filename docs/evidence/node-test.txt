@@ -1,17 +1,17 @@
-✔ committed WASM matches wasm/SHA256SUMS (1.718636ms)
-✔ a tampered WASM is refused (0.835919ms)
-✔ code ledger key is built from the hash (0.864817ms)
-✔ toUnits parses decimals exactly (no floats) (1.15957ms)
-✔ toUnits rejects bad input (0.315535ms)
-✔ fromUnits formats with at least two decimals (0.269294ms)
-✔ round trip (3.868499ms)
-✔ links and table (0.544415ms)
-✔ spec exposes every public function from SPEC section 5 (0.742411ms)
-✔ error table maps codes 1..21 to names and the doc messages the SDK returns (0.37239ms)
-✔ accepts exactly authorize -> token.transfer(payer, contract, amount) (3.965308ms)
-✔ flags a different amount, recipient, token, signer or extra call (3.420668ms)
-✔ signOwnEntries refuses when the required signer set differs from the offered keys (2.244999ms)
-✔ signOwnEntries signs only the offered address and checks nothing is left (1.190402ms)
+✔ committed WASM matches wasm/SHA256SUMS (1.827146ms)
+✔ a tampered WASM is refused (0.819419ms)
+✔ code ledger key is built from the hash (0.92695ms)
+✔ toUnits parses decimals exactly (no floats) (1.036431ms)
+✔ toUnits rejects bad input (0.316192ms)
+✔ fromUnits formats with at least two decimals (0.258291ms)
+✔ round trip (1.158837ms)
+✔ links and table (0.508091ms)
+✔ spec exposes every public function from SPEC section 5 (0.825034ms)
+✔ error table maps codes 1..21 to names and the doc messages the SDK returns (0.427383ms)
+✔ accepts exactly authorize -> token.transfer(payer, contract, amount) (5.870406ms)
+✔ flags a different amount, recipient, token, signer or extra call (4.903228ms)
+✔ signOwnEntries refuses when the required signer set differs from the offered keys (3.973072ms)
+✔ signOwnEntries signs only the offered address and checks nothing is left (1.925792ms)
 ℹ tests 14
 ℹ suites 0
 ℹ pass 14
@@ -19,4 +19,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 488.916043
+ℹ duration_ms 711.758039

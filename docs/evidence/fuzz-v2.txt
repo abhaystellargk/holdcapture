@@ -1,3 +1,42 @@
 # cargo +nightly fuzz run ops -- -max_total_time=600 ; commit 159ee7f
 # rustc 1.102.0-nightly (cb1dc3302 2026-12-11)
 start 2026-12-16 22:49:29 +04
+   Compiling hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+   Compiling hold_capture_fuzz v0.0.0 (/workspace/stellar-hack/fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 9.15s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.22s
+     Running `target/x86_64-unknown-linux-gnu/release/ops -artifact_prefix=/workspace/stellar-hack/fuzz/artifacts/ops/ -max_total_time=600 /workspace/stellar-hack/fuzz/corpus/ops`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 806085700
+INFO: Loaded 1 modules   (272443 inline 8-bit counters): 272443 [0x56010e2b4310, 0x56010e2f6b4b), 
+INFO: Loaded 1 PC tables (272443 PCs): 272443 [0x56010e2f6b50,0x56010e71ef00), 
+INFO:      385 files found in /workspace/stellar-hack/fuzz/corpus/ops
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 385 min: 15b max: 43b total: 11503b rss: 46Mb
+#387	INITED cov: 8362 ft: 18112 corp: 310/9280b exec/s: 27 rss: 460Mb
+#26438	DONE   cov: 8362 ft: 21885 corp: 521/20Kb lim: 68 exec/s: 43 rss: 483Mb
+###### Recommended dictionary. ######
+"authorize" # Uses: 283
+"set_a" # Uses: 262
+"set_autho" # Uses: 277
+"\000\000" # Uses: 234
+"set_adm" # Uses: 220
+"\003\000\000\000\000\000\000\000" # Uses: 165
+"admin" # Uses: 156
+"max_fee_bps" # Uses: 135
+"init_ass" # Uses: 102
+"\377\377" # Uses: 85
+"\371\377\377\377" # Uses: 73
+"\376\377\377\375" # Uses: 54
+"\000\000\000\000\000\000\000\027" # Uses: 45
+"\002\000\000\000\000\000\000\200" # Uses: 33
+"\000\000\000\000" # Uses: 27
+"\177\000\000\000\000\000\000\012" # Uses: 16
+"\001\000\000\000\000\000\000\000" # Uses: 18
+"\001\000\000\002" # Uses: 23
+"\200\000\000\000\000\000\000\000" # Uses: 10
+"\377\017" # Uses: 8
+###### End of recommended dictionary. ######
+Done 26438 runs in 601 second(s)
+exit status: not captured (the helper script wrote the variable literally). fuzz/artifacts/ops holds 0 files and libFuzzer printed "Done", which it prints only when no crash stopped the run.
+end 2026-12-16 22:59:40 +04
