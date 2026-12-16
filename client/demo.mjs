@@ -234,8 +234,20 @@ function offline() {
   const n = spawnSync(process.execPath, ['--test', ...tests], { stdio: 'inherit', cwd: ROOT });
   let code = n.status === 0 ? 0 : 1;
   if (hasCargo()) {
-    const r = spawnSync('cargo', ['test', '--offline'], { stdio: 'inherit', cwd: ROOT });
-    if (r.status !== 0) code = 1;
+    const r = spawnSync('cargo', ['test', '--offline'], { encoding: 'utf8', cwd: ROOT, maxBuffer: 67108864 });
+    const out = (r.stdout || '') + (r.stderr || '');
+    const missingDeps = /no matching package|failed to download|offline mode|unable to update|failed to load source/i.test(out) && !/test result:/.test(out);
+    if (r.status === 0) {
+      log(out.split('\n').filter((l) => l.startsWith('test result:')).join('\n'));
+      log('Rust tests: PASS');
+    } else if (missingDeps) {
+      log('Rust tests: SKIPPED. cargo is installed but the crates are not in the local cargo cache and offline mode');
+      log('cannot download them. Run "cargo fetch" once with network, or "npm run check".');
+    } else {
+      log(out.slice(-4000));
+      log('Rust tests: FAIL');
+      code = 1;
+    }
   }
   log(code === 0 ? 'OFFLINE RESULT: PASS' : 'OFFLINE RESULT: FAIL');
   return code;
