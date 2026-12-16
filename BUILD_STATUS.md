@@ -26,5 +26,5 @@
 4. Day 12: independent QA on a different machine (and Windows if available), a 1,800 s fuzz run, three consecutive green runs, and a commit-date check.
 
 ## Open points
-- The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 6.4 XLM per day without a deploy. Restoring an archived code entry (more than 31 days idle) is untested.
+- The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy. Restoring an archived code entry (more than 31 days idle) is untested.
 - The generated bindings pin stellar-sdk ^16, while the demo uses 17.5.0. The CLI bindings command is deprecated.

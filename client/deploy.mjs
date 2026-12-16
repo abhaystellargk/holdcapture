@@ -61,7 +61,7 @@ export class SpendCap {
       throw new SpendCapError(
         'deploy step "' + label + '" would bring deploy spending to about ' + fmt(this.spent + BigInt(estimate)) +
         ' XLM, above the cap of ' + fmt(this.max) + ' XLM. This happens when the shared WASM code entry is new, archived, ' +
-        'or has not been extended for many days (its rent is about 6.4 test XLM per day). Nothing was sent for this step. ' +
+        'or has not been extended for many days (its rent is about 0.64 test XLM per day). Nothing was sent for this step. ' +
         'To allow it, re-run with DEMO_MAX_DEPLOY_XLM=<higher value> (Friendbot gives the deployer 10,000 test XLM).',
       );
     }
