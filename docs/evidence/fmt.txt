@@ -1,5 +1,4 @@
 # cargo fmt --all --check
-# run at 2026-12-16 22:03:05 +04 on the build box; commit e4797a9 + working tree
-# rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+# run at 2026-12-16 22:11:35 +04; commit faa230f; rustc 1.100.1 (20ddd0171 2026-11-25)
 
 exit 0

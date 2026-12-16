@@ -45,11 +45,11 @@ Issues found:
 
 | ID  | Package | File Location |
 | --- | ------- | ------------- |
-| 0 | contracts | [lib.rs:419:5 - 419:97](contracts/hold_capture/src/lib.rs) |
-| 1 | contracts | [lib.rs:400:5 - 400:93](contracts/hold_capture/src/lib.rs) |
-| 2 | contracts | [lib.rs:439:5 - 439:99](contracts/hold_capture/src/lib.rs) |
-| 3 | contracts | [lib.rs:426:5 - 426:71](contracts/hold_capture/src/lib.rs) |
-| 4 | contracts | [lib.rs:406:5 - 411:35](contracts/hold_capture/src/lib.rs) |
-| 5 | contracts | [lib.rs:432:5 - 432:69](contracts/hold_capture/src/lib.rs) |
+| 0 | contracts | [lib.rs:406:5 - 406:93](contracts/hold_capture/src/lib.rs) |
+| 1 | contracts | [lib.rs:438:5 - 438:69](contracts/hold_capture/src/lib.rs) |
+| 2 | contracts | [lib.rs:432:5 - 432:71](contracts/hold_capture/src/lib.rs) |
+| 3 | contracts | [lib.rs:445:5 - 445:99](contracts/hold_capture/src/lib.rs) |
+| 4 | contracts | [lib.rs:412:5 - 417:35](contracts/hold_capture/src/lib.rs) |
+| 5 | contracts | [lib.rs:425:5 - 425:97](contracts/hold_capture/src/lib.rs) |
 
 
