@@ -1,0 +1,25 @@
+[package]
+name = "hold_capture_fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+arbitrary = { version = "1", features = ["derive"] }
+hold_capture = { path = "../contracts/hold_capture" }
+soroban-sdk = { version = "=30.0.0", features = ["testutils"] }
+
+[[bin]]
+name = "ops"
+path = "fuzz_targets/ops.rs"
+test = false
+doc = false
+bench = false
+
+# Separate from the contract workspace (nightly-only).
+[workspace]

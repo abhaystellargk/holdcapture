@@ -1,0 +1,7 @@
+# cargo clippy --all-targets -- -D warnings
+# run at 2026-12-16 22:03:05 +04 on the build box; commit e4797a9 + working tree
+# rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+
+    Checking hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+exit 0

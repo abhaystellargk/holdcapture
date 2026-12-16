@@ -89,7 +89,7 @@ proptest! {
     ))]
     #[test]
     fn props_invariants_hold_after_every_op(variant in 0u8..3, ops in prop::collection::vec(op(), 1..40)) {
-        let w = world();
+        let w = world_on(quiet_env());
         let mut t = Tracker::new(&w, infos(&w, variant));
         // receivers need balances to fund their own refunds; give them none: refunds come from captures.
         for o in ops {

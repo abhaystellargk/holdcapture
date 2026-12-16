@@ -108,7 +108,10 @@ struct W2 {
 }
 
 fn world2() -> W2 {
-    let env = Env::default();
+    world2_on(Env::default())
+}
+
+fn world2_on(env: Env) -> W2 {
     env.mock_all_auths();
     env.ledger().set_timestamp(1_000);
     let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
@@ -372,7 +375,7 @@ fn t1_ttl_sweep_1_to_120_days_live_settings() {
     let mut bad = std::vec::Vec::new();
     for days in 1u64..=120 {
         for start in [1_000u64, 1_800_000_000] {
-            let w = world2();
+            let w = world2_on(super::quiet_env());
             let env = &w.env;
             env.ledger().with_mut(|l| {
                 l.min_persistent_entry_ttl = min;
@@ -419,7 +422,7 @@ fn t2_entry_alive_at_refund_expiry_boundaries() {
         13 * 86_400,
         120 * 86_400,
     ] {
-        let w = world2();
+        let w = world2_on(super::quiet_env());
         let env = &w.env;
         env.ledger().with_mut(|l| {
             l.min_persistent_entry_ttl = min;

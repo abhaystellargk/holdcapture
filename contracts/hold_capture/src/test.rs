@@ -7,8 +7,8 @@ use soroban_sdk::{
     contract, contractimpl,
     testutils::{
         storage::{Instance as _, Persistent as _},
-        Address as _, AuthorizedFunction, AuthorizedInvocation, Events as _, Ledger, MockAuth,
-        MockAuthInvoke,
+        Address as _, AuthorizedFunction, AuthorizedInvocation, EnvTestConfig, Events as _, Ledger,
+        MockAuth, MockAuthInvoke,
     },
     token::{StellarAssetClient, TokenClient},
     Address, Env, Event as _, IntoVal, MuxedAddress, Symbol,
@@ -33,7 +33,17 @@ pub(crate) struct W {
 /// Fresh env at t = 1000 with a SAC token, a registered contract, a funded payer and a default
 /// PaymentInfo (max 100 units, deadlines 2000 / 3000 / 10000, fee 0..=100 bps).
 pub(crate) fn world() -> W {
-    let env = Env::default();
+    world_on(Env::default())
+}
+
+/// Env that writes no test snapshot (for loops and property tests, which would write hundreds).
+pub(crate) fn quiet_env() -> Env {
+    Env::new_with_config(EnvTestConfig {
+        capture_snapshot_at_drop: false,
+    })
+}
+
+pub(crate) fn world_on(env: Env) -> W {
     env.mock_all_auths();
     env.ledger().set_timestamp(1_000);
     let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
@@ -1008,7 +1018,7 @@ fn t29_payer_auth_tree_is_call_args_plus_transfer() {
 fn t31_ttl_covers_refund_window_1_to_120_days_and_late_capture() {
     for days in 1u64..=120 {
         for start in [1_000u64, 1_800_000_000] {
-            let w = world();
+            let w = world_on(quiet_env());
             w.realistic_ttl_settings();
             w.env.ledger().set_timestamp(start);
             let max = w.env.ledger().get().max_entry_ttl;
