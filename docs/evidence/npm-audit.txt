@@ -1,0 +1,6 @@
+# npm audit (root, run 2026-12-16 22:35:32 +04)
+found 0 vulnerabilities
+exit 0
+# npm audit (web/bindings)
+found 0 vulnerabilities
+exit 0

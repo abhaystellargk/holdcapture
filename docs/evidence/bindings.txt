@@ -1,0 +1,30 @@
+# stellar contract bindings typescript (QA #14)  run 2026-12-16 22:33:00 +04
+stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)
+$ stellar contract bindings typescript --wasm wasm/hold_capture.wasm --output-dir web/bindings --overwrite
+⚠️  `stellar contract bindings typescript` is deprecated. Use the JavaScript Stellar SDK instead: https://github.com/stellar/js-stellar-sdk#cli
+ℹ️  Loading contract spec from file...
+✅ Generated!
+ℹ️  Run "npm install && npm run build" in "web/bindings" to build the JavaScript NPM package.
+exit 0
+$ cd web/bindings && npm install && npm run build
+
+added 44 packages in 2s
+
+> bindings@0.0.0 build
+> tsc
+
+build exit 0
+index.d.ts
+index.js
+├── @stellar/stellar-sdk@16.4.1
+└── typescript@5.9.3
+
+8
+      8 authorize
+      9 capture
+      6 charge
+      3 get_state
+      3 payment_id
+      5 reclaim
+     14 refund
+      3 void_hold

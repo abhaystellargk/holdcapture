@@ -9,7 +9,13 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "day1-gate": "node client/day1-auth-gate.mjs"
+    "demo": "node demo.mjs",
+    "demo:offline": "DEMO_OFFLINE=1 node demo.mjs",
+    "test": "node --test client/*.test.mjs",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "check": "sh scripts/check.sh",
+    "day1-gate": "node client/day1-auth-gate.mjs",
+    "wasm-check": "sh scripts/wasm-check.sh"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
