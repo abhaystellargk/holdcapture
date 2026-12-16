@@ -1,0 +1,10 @@
+# sh scripts/gen-bindings.sh  run 2026-12-16 23:12:49 +04
+added 44 packages in 1s
+
+> bindings@0.0.0 build
+> tsc
+
+gen-bindings: ok (lockfile kept; npm ci + build passed)
+exit 0
+lockfile present: yes
+lockfile unchanged

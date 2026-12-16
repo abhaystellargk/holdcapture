@@ -1,5 +1,5 @@
 // Thin testnet helpers: RPC + Horizon + Friendbot, transaction building/submission, balances, ledger time.
-import { rpc, TransactionBuilder, Operation, Address, scValToNative, Networks } from '@stellar/stellar-sdk';
+import { rpc, TransactionBuilder, Operation, Address, scValToNative, Networks, SorobanDataBuilder } from '@stellar/stellar-sdk';
 
 export const TESTNET = {
   rpcUrl: process.env.RPC_URL || 'https://soroban-testnet.stellar.org',
@@ -73,6 +73,49 @@ export class Chain {
     const res = await this.waitTx(sent.hash);
     if (res.status !== 'SUCCESS') throw new Error(label + ': ' + res.status + ' ' + sent.hash);
     return { hash: sent.hash, fee: BigInt(res.resultXdr.feeCharged), rent: rentOf(res), res };
+  }
+
+  /** getLedgerEntries for a WASM code entry: { entry (or null), latestLedger }. */
+  async codeEntry(hashHex) {
+    const { codeKey } = await import('./deploy.mjs');
+    const r = await this.server.getLedgerEntries(codeKey(hashHex));
+    return { entry: r.entries && r.entries.length ? r.entries[0] : null, latestLedger: r.latestLedger };
+  }
+
+  /**
+   * Soroban with a spending check: build, simulate, check the estimate against cap (if given), assemble, submit.
+   * readOnly / readWrite set an explicit footprint (ExtendFootprintTTL / RestoreFootprint). If simulation says
+   * archived entries must be restored first, the restore preamble is sent (also cap-checked) and the call re-simulated.
+   */
+  async runSoroban(sourceKp, ops, label, { readOnly, readWrite, cap } = {}) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let tx = await this.build(sourceKp.publicKey(), ops);
+      if (readOnly || readWrite) {
+        const b = new SorobanDataBuilder();
+        if (readOnly) b.setReadOnly(readOnly);
+        if (readWrite) b.setReadWrite(readWrite);
+        tx = TransactionBuilder.cloneFrom(tx, { fee: tx.fee, sorobanData: b.build() }).build();
+      }
+      const sim = await this.server.simulateTransaction(tx);
+      if (rpc.Api.isSimulationError(sim)) throw new Error(label + ': simulation failed: ' + sim.error);
+      if (rpc.Api.isSimulationRestore(sim) && attempt === 0) {
+        const pre = sim.restorePreamble;
+        if (cap) cap.check(BigInt(pre.minResourceFee), label + ' (restore preamble)');
+        const rtx = TransactionBuilder.cloneFrom(await this.build(sourceKp.publicKey(), [Operation.restoreFootprint({})]), {
+          fee: String(BigInt(pre.minResourceFee) + 100_000n), sorobanData: pre.transactionData.build(),
+        }).build();
+        const rr = await this.submit(rtx, [sourceKp], label + ' (restore preamble)');
+        if (cap) cap.add(rr.fee);
+        continue;
+      }
+      const estimate = BigInt(sim.minResourceFee);
+      if (cap) cap.check(estimate, label);
+      const prepared = rpc.assembleTransaction(tx, sim).build();
+      const r = await this.submit(prepared, [sourceKp], label);
+      if (cap) cap.add(r.fee);
+      return { ...r, estimate };
+    }
+    throw new Error(label + ': still needs a restore after one restore attempt');
   }
 
   /** Soroban: simulate + assemble + submit. */

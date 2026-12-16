@@ -1,0 +1,28 @@
+# node scripts/deploy-paths-check.mjs  run 2026-12-16 23:11:34 +04
+variant wasm sha256 b0a55100942d19ae2a749356876ceca85a28afeafc76c0a62501daa825553281 (14461 bytes); deployer GCJDDGIYGG4BULKKJTGZXDBMAB4NL5MEMGE2MHBX3KAQ3D35JMUS4Y7G
+   code entry for b0a55100942d…: missing
+   deploy plan: upload -> create -> extend; spending cap 1.0000000 XLM
+ok   1. cap 1 XLM stopped before sending: deploy step "upload wasm" would bring deploy spending to about 5.2678064 XLM, above the cap of 1.0000000 XLM. …
+ok   1. nothing was uploaded (code entry still missing)
+   code entry for b0a55100942d…: missing
+   deploy plan: upload -> create -> extend; spending cap 100.0000000 XLM
+ok   2. missing -> upload, create, extend; contract CDANKCVM5FBKTA2Y7SN4UYQIX256ZZRPSZOY3CFW7PXKBPRBY46JABRP
+   upload wasm fee 4.5806526 XLM simulated 5.2678064 XLM tx 18a12676a510b2bc4150e4581e4ba3766997f8131193b3be942a317c3526bd24
+   create contract fee 0.0052873 XLM simulated 0.0064992 XLM tx 0967c4e12e58d214945a0f1e472da0974d726426aa355da333011186213549f1
+   extend code+instance TTL to 535680 ledgers fee 15.7064493 XLM simulated 18.0628234 XLM tx 047b75f6de23672cb633d2b75f0b832c79f9f0e212840c5ebb384557a13d1896
+   total 20.2923892 XLM
+   code entry for b0a55100942d…: live (live until ledger 6820612, latest 6284932, 31.0 days)
+   deploy plan: create -> extend; spending cap 100.0000000 XLM
+ok   3. live -> create, extend; contract CB7QWPALRHVWK5YRV34B5J52V4W4ID6PXZSRI7MHK3IDYTITBF2S7TFP
+   create contract fee 0.0052873 XLM simulated 0.0064992 XLM tx a2338272cf7c927dce35661663b50f2f450535d97f8dce1634f23b3d00b67ce6
+   extend code+instance TTL to 535680 ledgers fee 0.0169437 XLM simulated 0.0198920 XLM tx c1db593c57ce8d641bfc1d0c5176340bc5761c0deaf3c6ade1f003529dc00099
+   total 0.0222310 XLM
+   code entry for b0a55100942d…: archived (live until ledger 6820614, latest 6284934, 31.0 days)
+   deploy plan: restore -> create -> extend; spending cap 100.0000000 XLM
+ok   4. forced archived -> restore (no-op on a live entry), create, extend; contract CBXI727Y2GM3MFMQ3RHRTWPZIVJEPSKBPBEVII63E3IYBKHUVTKVK5JP
+   restore archived code entry fee 0.0001140 XLM simulated 0.0005844 XLM tx 644379c0832a24cf0ac21476f2562abc794aba8ba5e8d998a6dc31d7951d257b
+   create contract fee 0.0052873 XLM simulated 0.0064992 XLM tx 5e0dbf6e6f77158e6757e2b94cc750dc2dc5f1cbf02f4adefa517dc1f47bb2a0
+   extend code+instance TTL to 535680 ledgers fee 0.0169815 XLM simulated 0.0199355 XLM tx cf465060567696a5e9d90839bff1bfceb0b4b645c7d7c986d92be7f4e2f4fd81
+   total 0.0223828 XLM
+DEPLOY PATHS: PASS (archived restoration itself not exercised: no archived entry available)
+exit 0

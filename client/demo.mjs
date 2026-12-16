@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Keypair } from '@stellar/stellar-sdk';
 import { Chain, TESTNET, sleep } from './chain.mjs';
-import { loadVerifiedWasm, deployContract } from './deploy.mjs';
+import { loadVerifiedWasm, deployContract, SpendCapError } from './deploy.mjs';
 import { issueTestToken, TOKEN_DECIMALS } from './token.mjs';
 import { HoldClient, addressEntries } from './ops.mjs';
 import { checkPayerEntry } from './sign.mjs';
@@ -76,8 +76,16 @@ export async function main(argv = []) {
   log('  token ' + tok.tokenId);
 
   log('\n== Setup: deploy the committed WASM (JS SDK only)');
-  const dep = await deployContract(chain, operator, wasm);
-  for (const t of dep.txs) log('  ' + t.label + '  ' + txLink(t.hash) + '  fee ' + xlm(t.fee));
+  let dep;
+  try {
+    dep = await deployContract(chain, operator, wasm, { log: (m) => log('  ' + m) });
+  } catch (e) {
+    if (!(e instanceof SpendCapError)) throw e;
+    log('\nDEPLOY STOPPED (spending cap): ' + e.message);
+    return 2;
+  }
+  for (const t of dep.txs) log('  ' + t.label + '  ' + txLink(t.hash) + '  fee ' + xlm(t.fee) + ' (simulated ' + xlm(t.estimate || 0n) + ')');
+  log('  deploy cost: ' + xlm(dep.spent) + ' (code entry was ' + dep.codeState + '; reported separately from the payment fees)');
   log('  contract ' + dep.contractId + '  ' + contractLink(dep.contractId));
   const hc = await HoldClient.create(chain, operator, wasm, dep.contractId);
   const C = dep.contractId;
@@ -220,7 +228,7 @@ export async function main(argv = []) {
   const record_ = {
     network: 'testnet', at: new Date().toISOString(), wasmSha256: hash, contractId: C, tokenId: tok.tokenId,
     accounts: Object.fromEntries(Object.entries({ issuer, ...who }).map(([n, k]) => [n, k.publicKey()])),
-    deployTxs: dep.txs.map((t) => ({ ...t, fee: t.fee.toString(), rent: String(t.rent || 0n) })), tokenTxs: tok.txs.map((t) => ({ ...t, fee: t.fee.toString(), rent: String(t.rent || 0n) })),
+    codeState: dep.codeState, deployTxs: dep.txs.map((t) => ({ ...t, fee: t.fee.toString(), rent: String(t.rent || 0n), estimate: String(t.estimate || 0n) })), tokenTxs: tok.txs.map((t) => ({ ...t, fee: t.fee.toString(), rent: String(t.rent || 0n) })),
     txs: fees.map((f) => ({ ...f, fee: f.fee.toString(), rent: f.rent.toString() })), attacks, failures,
   };
   const json = JSON.stringify(record_, null, 2);

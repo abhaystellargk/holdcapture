@@ -15,7 +15,10 @@
     "secret-scan": "node scripts/secret-scan.mjs",
     "check": "sh scripts/check.sh",
     "day1-gate": "node client/day1-auth-gate.mjs",
-    "wasm-check": "sh scripts/wasm-check.sh"
+    "wasm-check": "sh scripts/wasm-check.sh",
+    "bindings": "sh scripts/gen-bindings.sh",
+    "qa-long": "bash scripts/qa-long.sh",
+    "deploy-paths-check": "node scripts/deploy-paths-check.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"
