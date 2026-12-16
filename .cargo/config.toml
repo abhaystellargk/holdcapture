@@ -1,0 +1,6 @@
+# Live Stellar testnet state-archival settings, read with
+#   stellar network settings --network testnet   (16 Dec 2026, saved in docs/evidence/network-settings.json)
+# Used by the TTL tests so they run against realistic values instead of the test-host defaults.
+[env]
+MIN_TTL = "120960"
+MAX_TTL = "3110400"

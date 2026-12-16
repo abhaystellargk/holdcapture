@@ -1,0 +1,16 @@
+HoldCapture
+Copyright (c) 2026 Abhay R. Licensed under the MIT License (see LICENSE).
+
+Design references (no code copied):
+- Base / Coinbase Commerce Payments Protocol (AuthCaptureEscrow), MIT licence:
+  the authorize / capture / void / reclaim / refund lifecycle.
+- x402 "auth-capture" scheme for EVM (scheme_auth_capture_evm.md): fee_bps style.
+- Circle Refund Protocol (EVM, Apache-2.0): refund-window idea only.
+
+Third-party dependencies keep their own licences:
+- soroban-sdk (Apache-2.0), proptest (MIT OR Apache-2.0),
+  @stellar/stellar-sdk (Apache-2.0).
+
+Design research and throwaway feasibility spikes were done before 14 Dec 2026
+and are not part of this repo; all repository code was written during the
+submission period.

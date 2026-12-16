@@ -1,0 +1,11 @@
+target/
+node_modules/
+.demo-keys/
+*.secret
+.env
+fuzz/target/
+fuzz/corpus/
+fuzz/artifacts/
+fuzz/coverage/
+mutants.out/
+mutants.out.old/
