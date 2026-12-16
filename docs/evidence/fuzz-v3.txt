@@ -1,0 +1,46 @@
+# cargo +nightly fuzz run ops -- -max_total_time=600 ; commit 85e4a24 (+ working tree)
+# rustc 1.102.0-nightly (cb1dc3302 2026-12-11)
+start 2026-12-16 23:37:16 +04
+#17836	NEW    cov: 8391 ft: 23364 corp: 629/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 80/80 MS: 1 InsertByte-
+#17887	NEW    cov: 8391 ft: 23365 corp: 630/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 75/80 MS: 1 CrossOver-
+#18066	NEW    cov: 8391 ft: 23366 corp: 631/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 77/80 MS: 4 EraseBytes-PersAutoDict-CrossOver-PersAutoDict- DE: "\377\377\377\377\377\377\377\001"-"\000\000\000\000"-
+#18210	NEW    cov: 8391 ft: 23380 corp: 632/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 80/80 MS: 4 CopyPart-CopyPart-PersAutoDict-CopyPart- DE: "\361\001"-
+#18643	NEW    cov: 8391 ft: 23429 corp: 633/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 51/80 MS: 3 ChangeASCIIInt-ChangeBit-CMP- DE: "\000\000\000\000\000\000\000\010"-
+#18784	NEW    cov: 8391 ft: 23431 corp: 634/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 78/80 MS: 1 CopyPart-
+#18909	NEW    cov: 8391 ft: 23432 corp: 635/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 79/80 MS: 5 ChangeBit-ChangeBinInt-ChangeByte-InsertRepeatedBytes-ChangeBinInt-
+#19053	NEW    cov: 8391 ft: 23437 corp: 636/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 79/80 MS: 4 CMP-ChangeBit-InsertRepeatedBytes-InsertRepeatedBytes- DE: "\023\000\000\000\000\000\000\200"-
+#19170	REDUCE cov: 8391 ft: 23437 corp: 636/28Kb lim: 80 exec/s: 35 rss: 486Mb L: 60/80 MS: 2 ChangeByte-EraseBytes-
+#19836	NEW    cov: 8391 ft: 23452 corp: 637/28Kb lim: 86 exec/s: 35 rss: 486Mb L: 84/84 MS: 1 InsertRepeatedBytes-
+#20317	NEW    cov: 8391 ft: 23454 corp: 638/28Kb lim: 86 exec/s: 35 rss: 487Mb L: 85/85 MS: 1 InsertRepeatedBytes-
+#20487	NEW    cov: 8391 ft: 23455 corp: 639/28Kb lim: 86 exec/s: 35 rss: 487Mb L: 76/85 MS: 5 ShuffleBytes-InsertByte-InsertByte-InsertByte-CrossOver-
+#20925	NEW    cov: 8391 ft: 23457 corp: 640/28Kb lim: 86 exec/s: 35 rss: 488Mb L: 46/85 MS: 3 ChangeBit-PersAutoDict-PersAutoDict- DE: "\253\252\252\252\252\252\252\012"-"\377\377\377\377\377\377\377\015"-
+#20957	NEW    cov: 8391 ft: 23459 corp: 641/28Kb lim: 86 exec/s: 35 rss: 488Mb L: 84/85 MS: 2 InsertByte-InsertRepeatedBytes-
+#21109	NEW    cov: 8391 ft: 23460 corp: 642/29Kb lim: 86 exec/s: 35 rss: 488Mb L: 86/86 MS: 2 InsertRepeatedBytes-ShuffleBytes-
+#21149	DONE   cov: 8391 ft: 23460 corp: 642/29Kb lim: 86 exec/s: 35 rss: 488Mb
+###### Recommended dictionary. ######
+"\001\000" # Uses: 174
+"\361\001" # Uses: 175
+"\001\000\000\000" # Uses: 153
+"__constru" # Uses: 155
+"\035\000\000\000\000\000\000\200" # Uses: 150
+"\000\000\000\000" # Uses: 146
+"receiver" # Uses: 123
+"toke" # Uses: 107
+"\366\377\377\377" # Uses: 129
+"balance" # Uses: 99
+"\253\252\252\252\252\252\252\012" # Uses: 75
+"__" # Uses: 73
+"\377\377\377\377\377\377\377\015" # Uses: 48
+"\377\203!\010B\020\204!" # Uses: 44
+"\001\000\000\000\000\000\000\000" # Uses: 38
+"refu" # Uses: 28
+"\377\377\377\377\377\377\377\001" # Uses: 29
+"\023\000\000\000\000\000\000\200" # Uses: 19
+"UUUUUUU\005" # Uses: 16
+"\360\001\000\000" # Uses: 17
+"\000\000\000\000\000\000\000\010" # Uses: 6
+###### End of recommended dictionary. ######
+Done 21149 runs in 601 second(s)
+exit 0
+crash artifacts: 0
+end 2026-12-16 23:47:19 +04

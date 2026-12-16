@@ -1,0 +1,42 @@
+DEMO_OFFLINE=1: no network. Running the Node tests (cargo not found, Rust tests skipped).
+✔ classifyCode: missing, live, archived, boundary (0.821309ms)
+✔ planDeploy orders the steps per state (0.874092ms)
+✔ live code entry: no upload, no restore; create then extend code + instance (3.608324ms)
+✔ archived code entry: RestoreFootprint on the code key first, then create and extend (0.916669ms)
+✔ missing code entry: upload first (0.720378ms)
+✔ spending cap stops before the step that would exceed it, with a clear message (1.166215ms)
+✔ capFromEnv parses XLM and rejects junk (0.31485ms)
+✔ committed WASM matches wasm/SHA256SUMS (1.958723ms)
+✔ a tampered WASM is refused (3.645447ms)
+✔ code ledger key is built from the hash (1.216465ms)
+✔ authorize -> capture part -> void rest gives "captured, rest voided" and zero capturable (4.556434ms)
+✔ payer reclaim after expiry is reported as reclaimed by payer (0.64682ms)
+✔ partial and full refunds (2.29018ms)
+✔ open holds and multiple payments are kept apart and ordered by first ledger (0.87533ms)
+✔ unknown event types are ignored (19.720654ms)
+✔ scenes: a payment touched by scenes A and B gets both names; unknown gets "Payment n" (1.372236ms)
+✔ units formatting and contract ID check (1.259227ms)
+✔ toUnits parses decimals exactly (no floats) (2.486263ms)
+✔ toUnits rejects bad input (0.76723ms)
+✔ fromUnits formats with at least two decimals (0.747608ms)
+✔ round trip (10.78819ms)
+✔ links and table (1.171918ms)
+✔ spec exposes every public function from SPEC section 5 (1.236897ms)
+✔ error table maps codes 1..21 to names and the doc messages the SDK returns (0.635971ms)
+✔ accepts exactly authorize -> token.transfer(payer, contract, amount) (3.898473ms)
+✔ flags a different amount, recipient, token, signer or extra call (2.940262ms)
+✔ signOwnEntries refuses when the required signer set differs from the offered keys (1.790266ms)
+✔ signOwnEntries signs only the offered address and checks nothing is left (1.002063ms)
+✔ header names follow x402 v2 transport (1.410924ms)
+✔ base64 JSON header round trip (0.465811ms)
+✔ PaymentInfo JSON round trip keeps bigints exact (0.429522ms)
+✔ infoFromJson rejects unknown fields, bad numbers and missing addresses (0.470276ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1398.837091
+OFFLINE RESULT: PASS

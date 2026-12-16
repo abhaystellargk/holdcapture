@@ -1,0 +1,266 @@
+{
+  "network": "testnet",
+  "at": "2026-12-16T19:50:42.480Z",
+  "wasmSha256": "7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624",
+  "contractId": "CA6YW2RLS6GEQRQ4IO5CL564TSQGXEIBEFMQ3MHURJL5POMFATENJ5ON",
+  "tokenId": "CAFMUWW2MG4QOWYLDEBSHRXKWRMEQBDNWZJLRF6UYKMZGLCPU6FM7Z6O",
+  "accounts": {
+    "issuer": "GBYMEK2B3VUZAPRNIG6TW5YEOYEIG3ID23XJCY7IRFELEN54ZP2ZWKOB",
+    "payer": "GBYPLHCZEY44HHDJ632X3F7MBDFOZ2XJFTV2Z7Z44AT57MVSIZZOMIMY",
+    "operator": "GCCEL2WF3TZ6UCSMULUYQSX3A3F5ZIHVSEYRLZ5HMUB6T4IYD7XFER7X",
+    "receiver": "GB4ARAWDFRRG5VSL3YKCOPNKWNKRXQ32TAGJODOEOZKSCPVMBR53OT7P",
+    "fee receiver": "GC7K6VBJ6PSN6BF3JUON46L3N2QMDY2YQ3EV4EDLLJDBXT74XKCORPTY"
+  },
+  "codeState": "live",
+  "deployTxs": [
+    {
+      "label": "create contract",
+      "hash": "6672cf8b7352e17ca4096d89e677316b3ba8388cb3bc7bdef00a6cfbc33c05e8",
+      "fee": "52863",
+      "rent": "49330",
+      "estimate": "64981"
+    },
+    {
+      "label": "extend code+instance TTL to 535680 ledgers",
+      "hash": "129499e9067652be17bcefaad8dd7d5ad896529102356504d46c8532cee2be12",
+      "fee": "196983",
+      "rent": "195651",
+      "estimate": "230601"
+    }
+  ],
+  "tokenTxs": [
+    {
+      "label": "deploy TUSDC SAC",
+      "hash": "d96d8ea007dd825617554c4b4d57f1525a650802516e9e6e5dd9edf9e995e3a2",
+      "fee": "229770",
+      "rent": "0"
+    },
+    {
+      "label": "trustlines + mint 500 TUSDC",
+      "hash": "f16427d123b2d1ca911039381755905f8442cadc8ea79d71845cb64d1b6a7e0f",
+      "fee": "400",
+      "rent": "0"
+    }
+  ],
+  "txs": [
+    {
+      "op": "authorize",
+      "hash": "a09f9d2ef83942af85652672c508eb5af1725770410a6445bd6320b1ad62d289",
+      "fee": "1196295",
+      "rent": "1179493",
+      "scene": "A",
+      "note": "payer authorizes 100.00 (payer signs only its own entry; operator submits and pays)"
+    },
+    {
+      "op": "capture",
+      "hash": "9dd5823617481786d768e534f75e75bc1fb2acfc472a991bf4397440e4c174a9",
+      "fee": "14113",
+      "rent": "0",
+      "scene": "A",
+      "note": "operator captures 63.20 at 100 bps"
+    },
+    {
+      "op": "void_hold",
+      "hash": "a7d81f0bee6d6bb86be125d58e70024156665d9f0103ac6660b25bd08a523468",
+      "fee": "11003",
+      "rent": "0",
+      "scene": "A",
+      "note": "operator voids: 36.80 back to the payer"
+    },
+    {
+      "op": "charge",
+      "hash": "b101182ea0d5b6453cf536bd8d5c79e019a1f6af8126b44934f1b9cd7a0cc17d",
+      "fee": "756999",
+      "rent": "734604",
+      "scene": "A",
+      "note": "one-shot charge 1.00 at 1% (authorize + capture in one call)"
+    },
+    {
+      "op": "refund",
+      "hash": "42ac62f11c49dc18950dd4eccf9794a87b78b5155434d321edbdd70e0e406de6",
+      "fee": "16663",
+      "rent": "1376",
+      "scene": "B",
+      "note": "receiver refunds 20.00 (receiver signs its own entry)"
+    },
+    {
+      "op": "authorize",
+      "hash": "1d242be5485c54da9c52634fee0dfdff3ef2393ef40b038fab0d8dd3fd773990",
+      "fee": "151635",
+      "rent": "135730",
+      "scene": "C",
+      "note": "payer authorizes 50.00"
+    },
+    {
+      "op": "reclaim",
+      "hash": "387bad6282281cc7a6310c0910dafc3e8c41dddc195165512aaf9ddd85b936d3",
+      "fee": "15449",
+      "rent": "1376",
+      "scene": "C",
+      "note": "payer reclaims 50.00 with no operator action"
+    },
+    {
+      "op": "authorize",
+      "hash": "3112d68e2d30eeebff25d9fb19ce0658fd64ca44438ae6de63cbbeaab433084c",
+      "fee": "151635",
+      "rent": "135730",
+      "scene": "D",
+      "note": "setup: payer authorizes 100.00"
+    },
+    {
+      "op": "capture",
+      "hash": "241426a53d5c255941c7b8711736b73dda64586cdabecd923b53987f2e1abc7d",
+      "fee": "14113",
+      "rent": "0",
+      "scene": "D",
+      "note": "setup: operator captures 10.00 at 1%"
+    },
+    {
+      "op": "void_hold",
+      "hash": "6968c83cd657ba2c203c9ea993d7d03a1e441e349c520ee0f309f08566746023",
+      "fee": "11003",
+      "rent": "0",
+      "scene": "D",
+      "note": "cleanup: operator voids the remaining 90.00"
+    },
+    {
+      "op": "authorize",
+      "hash": "07ec13449917b39945ae5e9b1891d67840d358d52377f507c61168c616c48dab",
+      "fee": "151637",
+      "rent": "135730",
+      "scene": "E",
+      "note": "agent: 402 + PAYMENT-REQUIRED, signs only its own entry, retries with PAYMENT-SIGNATURE -> 200 (hold 0.50)"
+    },
+    {
+      "op": "capture",
+      "hash": "4fe9aac6360d02f71832cde1e79674e23e77b04389e335e563896752f4ed4003",
+      "fee": "14113",
+      "rent": "0",
+      "scene": "E",
+      "note": "capture 0.137 (x402)"
+    },
+    {
+      "op": "void_hold",
+      "hash": "93d3afce90344162fe4a0948a03bd84da9ca371e17249eb15b52e1a47a6e4dfd",
+      "fee": "11003",
+      "rent": "0",
+      "scene": "E",
+      "note": "void 0.363 (x402)"
+    },
+    {
+      "op": "authorize",
+      "hash": "fae5c66210f446449d800a2ba0590f8757f8064bf8b93c2e78284868f73aa663",
+      "fee": "151637",
+      "rent": "135730",
+      "scene": "E",
+      "note": "setup: second 0.50 hold settled through the facilitator"
+    },
+    {
+      "op": "void_hold",
+      "hash": "cf9c87ef8f60d6ef715c707afbcc65584355ac373e4eb458a2ac584a6efef5d3",
+      "fee": "11003",
+      "rent": "0",
+      "scene": "E",
+      "note": "cleanup: void the second hold (0.50 back to the agent)"
+    }
+  ],
+  "attacks": [
+    {
+      "attempt": "refund 50.00 more than is left refundable (43.20)",
+      "expected": "#10",
+      "got": "ExceedsRefundable (10)",
+      "ok": true
+    },
+    {
+      "attempt": "payer reclaims before the deadline",
+      "expected": "#5",
+      "got": "NotYetExpired (5)",
+      "ok": true
+    },
+    {
+      "attempt": "operator captures after the deadline",
+      "expected": "#4",
+      "got": "AuthorizationExpired (4)",
+      "ok": true
+    },
+    {
+      "attempt": "operator captures to a different receiver",
+      "expected": "#2",
+      "got": "NotFound (2)",
+      "ok": true
+    },
+    {
+      "attempt": "capture 120.00 on a 100.00 hold",
+      "expected": "#9",
+      "got": "ExceedsCapturable (9)",
+      "ok": true
+    },
+    {
+      "attempt": "literal replay of the identical signed authorization",
+      "expected": "HostAuthError",
+      "got": "HostAuthError: Error(Auth, ExistingValue)",
+      "ok": true
+    },
+    {
+      "attempt": "payer signs a NEW authorization for the same payment",
+      "expected": "#1",
+      "got": "AlreadyCollected (1)",
+      "ok": true
+    },
+    {
+      "attempt": "hold that names the contract itself as receiver",
+      "expected": "#21",
+      "got": "InvalidParty (21)",
+      "ok": true
+    },
+    {
+      "attempt": "refund 10.01 when 10.00 was captured",
+      "expected": "#10",
+      "got": "ExceedsRefundable (10)",
+      "ok": true
+    },
+    {
+      "attempt": "payer reclaims before the deadline",
+      "expected": "#5",
+      "got": "NotYetExpired (5)",
+      "ok": true
+    },
+    {
+      "attempt": "fee of 5% when the payer allowed at most 1%",
+      "expected": "#11",
+      "got": "FeeOutOfBounds (11)",
+      "ok": true
+    },
+    {
+      "attempt": "tampered PAYMENT-SIGNATURE (paymentInfo changed after signing)",
+      "expected": "402, entry mismatch",
+      "got": "402 payment invalid: authorizationEntry does not authorize exactly authorize(paymentInfo, amount) with its token transfer (tampered payload?)",
+      "ok": true
+    },
+    {
+      "attempt": "tampered PAYMENT-SIGNATURE (receiver swapped)",
+      "expected": "402, receiver differs",
+      "got": "402 payment invalid: paymentInfo.receiver differs from payTo",
+      "ok": true
+    },
+    {
+      "attempt": "replay of the settled PAYMENT-SIGNATURE",
+      "expected": "402, rejected on chain",
+      "got": "402 payment invalid: authorize would fail: AlreadyCollected (1)",
+      "ok": true
+    },
+    {
+      "attempt": "job priced above the maximum hold (50 units = 0.685)",
+      "expected": "400 before any hold",
+      "got": "400",
+      "ok": true
+    },
+    {
+      "attempt": "capture 0.60 on a 0.50 hold (over cap)",
+      "expected": "ExceedsCapturable (9)",
+      "got": "ExceedsCapturable (9)",
+      "ok": true
+    }
+  ],
+  "failures": 0
+}

@@ -1,30 +1,32 @@
-# Build status (stage 2 done, 16 Dec 2026 ~23:10 MUT)
+# Build status (stage 3 done, 17 Dec 2026 ~00:00 MUT)
 
 ## Done
-- **Contract:** the full SPEC §5 contract. On 16 Dec the fee accumulator was folded into PaymentState (fee_num, fee_paid), so a capture creates no new ledger entry.
-  The WASM is 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624, and `npm run wasm-check` rebuilds it identically.
-- **Stage-1 QA re-run on the merged code:**
-  - fmt and pedantic clippy clean;
-  - 67/67 tests (incl. r1–r9, A1–A8, T1–T2);
-  - lib.rs line coverage 98.71%;
-  - fuzz 26,438 runs in 600 s, 0 crashes;
-  - mutants 27 caught, 7 unviable, 0 missed;
-  - Scout 0/0/0 with 6 enhancements;
-  - max charge 1,695,219 instructions.
-- **Node client (`client/`):** the payer signs only its own auth entry; the operator submits and pays. It covers all ops and reports contract errors by code and name. 14 Node tests.
-- **Deploy:** JS SDK only (upload, create, extend code + instance TTL to 31 days). The deploy cost is reported separately.
-- **Demo:** `node demo.mjs` / `./demo.sh` / `DEMO_OFFLINE=1` / `--fast`. Scenes A–D are asserted with balances, 11 attacks are asserted as failing, there is an explorer link per tx, and execution-fee bars are pass/fail.
-  8/8 testnet runs passed, 4 of them from clean clones with only node, npm and git on PATH. A run takes about 2 m 15 s.
-- **Bindings:** generated and built (web/bindings).
-- **Checks:** secret scan in `npm run check`. cargo audit findings are triaged as test-host only, and npm audit is clean.
-- **Docs:** fees.md, fee-investigation.md (incl. the Day 1 14.6 XLM vs 0.67 XLM explanation), and the README "How to run".
+- **Contract:** the full SPEC §5 contract. WASM 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (unchanged in stage 3).
+- **QA on that code:** fmt and clippy clean; 67/67 Rust tests; 98.71% lib.rs line coverage; Scout 0/0/0.
+  - The qa-long v3 run recorded its exit codes: fuzz 21,149 runs in 601 s, exit 0, 0 crashes; mutants 27 caught, 7 unviable, 0 missed, exit 0.
+- **Deploy (stage 3, item 1):** handles a live, archived (RestoreFootprint) or missing code entry, and has a rent spending cap (`DEMO_MAX_DEPLOY_XLM`, default 100). The deploy cost is printed.
+- **x402 (item 2):** draft Stellar binding of the auth-capture scheme (docs/x402-auth-capture-stellar.md), a local facilitator, a metered API and an agent. Scene E covers the flow plus 5 negative tests.
+- **Explorer (item 3):** web/ in Vite and plain TS, read-only. It has demo mode with throwaway keys, optional Freighter (untested), a CSP, and no trackers.
+- **E2E (item 4):** 7/7 Playwright tests, twice, including axe WCAG 2.1 AA and live demo mode. Accessibility checklist in docs/evidence/a11y.md.
+- **README (item 5):** full SPEC §11/§17 README with sources (docs/evidence/prior-art-check.md).
+- **CI (item 6):** .github/workflows/ci.yml is configured but has **never run**.
+- **Finish-up (item 7):**
+  - `npm run check` passes.
+  - The demo passed 4 more times with Scene E: runs 9–10 local and 11–12 from a clean clone with only node, npm and git on PATH.
+  - Offline: 32/32. Node tests: 32.
+- **Archived-restore probe:** uploaded without extension; it archives around **23 Dec 2026 23:36 MUT** (ledger 6,406,191).
 
-## Next step (SPEC §15, Day 8 onward)
-1. README criteria map, prior art and NOTICE polish (Day 8).
-2. x402 binding doc + facilitator /verify, /supported (Day 9), then /settle, meter API, agent and Scene E (Day 10).
-3. Read-only explorer (Day 11).
-4. Day 12: independent QA on a different machine (and Windows if available), a 1,800 s fuzz run, three consecutive green runs, and a commit-date check.
+## Next steps
+1. **On or after 24 Dec 2026, 00:30 MUT:**
+   - Run `node scripts/archive-restore-check.mjs | tee docs/evidence/archive-restore-result.txt`.
+   - Fill VERIFICATION row D5 and commit the result files.
+2. Abhay runs docs/freighter-manual-test.md (VERIFICATION #17).
+3. Push to GitHub (when Abhay decides). After that, CI #19 and a reproducible release #20.
+4. Independent review on a different machine, plus Windows or macOS (#21). Also a screen-reader pass and Firefox/Safari.
+5. The 1,800 s fuzz run (Day 12 plan).
 
 ## Open points
-- The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy. Restoring an archived code entry (more than 31 days idle) is untested.
+- The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy, up to about 20 XLM.
+- If RPC stops returning an archived code entry after eviction, the deploy takes the "missing" path and re-uploads. Whether that restores the entry automatically will be seen in the D5 check.
 - The generated bindings pin stellar-sdk ^16, while the demo uses 17.5.0. The CLI bindings command is deprecated.
+- The x402 draft follows the auth-capture v1.0 fee style. It has not been checked against upstream v1.1 (PR 3197).
