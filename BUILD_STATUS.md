@@ -1,4 +1,4 @@
-# Build status (stage 3 done, 17 Dec 2026 ~00:00 MUT)
+# Build status (stage 3 done; last updated 17 Dec 2026 00:33 MUT)
 
 ## Done
 - **Contract:** the full SPEC §5 contract. WASM 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (unchanged in stage 3).
@@ -15,6 +15,11 @@
   - The demo passed 4 more times with Scene E: runs 9–10 local and 11–12 from a clean clone with only node, npm and git on PATH.
   - Offline: 32/32. Node tests: 32.
 - **Archived-restore probe:** uploaded without extension; it archives around **23 Dec 2026 23:36 MUT** (ledger 6,406,191).
+
+## After the stage-4 review (17 Dec, about 00:08–00:33 MUT)
+- Review fixes committed: f7e5b7a (Rust 1.100.1 pinned, CI fetch-depth 0) and 85a226c (exact reuse disclosure, timeline, evidence links, nits).
+- qa-long v4 on the clean tree at f7e5b7a: fuzz 18,587 runs in 601 s, exit 0, 0 crashes; mutants 27 caught, 7 unviable, 0 missed, exit 0.
+- `npm run check` exit 0 (check-v4.txt); demo run 13 exit 0, PASS (demo-run-13.txt).
 
 ## Next steps
 1. **On or after 24 Dec 2026, 00:30 MUT:**

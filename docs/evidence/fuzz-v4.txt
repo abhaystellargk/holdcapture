@@ -1,0 +1,46 @@
+# cargo +nightly fuzz run ops -- -max_total_time=600 ; commit f7e5b7a
+# rustc 1.102.0-nightly (cb1dc3302 2026-12-11)
+start 2026-12-17 00:10:06 +04
+#15224	NEW    cov: 8394 ft: 24196 corp: 710/35Kb lim: 98 exec/s: 31 rss: 488Mb L: 96/98 MS: 2 ChangeBinInt-PersAutoDict- DE: "salt"-
+#15467	NEW    cov: 8394 ft: 24210 corp: 711/35Kb lim: 98 exec/s: 31 rss: 488Mb L: 92/98 MS: 3 CrossOver-ShuffleBytes-ShuffleBytes-
+#15501	NEW    cov: 8394 ft: 24211 corp: 712/35Kb lim: 98 exec/s: 31 rss: 488Mb L: 98/98 MS: 4 ChangeByte-ShuffleBytes-CopyPart-InsertRepeatedBytes-
+#15860	NEW    cov: 8394 ft: 24239 corp: 713/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 98/98 MS: 4 ChangeByte-InsertRepeatedBytes-InsertByte-CrossOver-
+#15881	NEW    cov: 8394 ft: 24254 corp: 714/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 95/98 MS: 1 CrossOver-
+#15983	NEW    cov: 8400 ft: 24293 corp: 715/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 94/98 MS: 2 ChangeBit-CMP- DE: "\000\233\342\261\021{\000\000"-
+#16018	NEW    cov: 8400 ft: 24297 corp: 716/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 61/98 MS: 5 ShuffleBytes-PersAutoDict-PersAutoDict-ChangeByte-CrossOver- DE: "__constru"-"get_st"-
+#16069	NEW    cov: 8400 ft: 24298 corp: 717/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 81/98 MS: 1 CopyPart-
+#16384	pulse  cov: 8400 ft: 24298 corp: 717/35Kb lim: 98 exec/s: 31 rss: 489Mb
+#16411	NEW    cov: 8400 ft: 24302 corp: 718/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 73/98 MS: 2 ChangeByte-CrossOver-
+#16467	NEW    cov: 8400 ft: 24303 corp: 719/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 88/98 MS: 1 InsertByte-
+#16633	NEW    cov: 8400 ft: 24313 corp: 720/35Kb lim: 98 exec/s: 31 rss: 489Mb L: 98/98 MS: 1 InsertRepeatedBytes-
+#17249	NEW    cov: 8400 ft: 24314 corp: 721/35Kb lim: 104 exec/s: 31 rss: 489Mb L: 80/98 MS: 1 PersAutoDict- DE: "\002\364"-
+#17300	NEW    cov: 8400 ft: 24317 corp: 722/36Kb lim: 104 exec/s: 31 rss: 489Mb L: 98/98 MS: 1 InsertRepeatedBytes-
+#17311	NEW    cov: 8400 ft: 24320 corp: 723/36Kb lim: 104 exec/s: 31 rss: 489Mb L: 93/98 MS: 1 InsertByte-
+#17923	NEW    cov: 8400 ft: 24322 corp: 724/36Kb lim: 110 exec/s: 31 rss: 489Mb L: 104/104 MS: 2 ShuffleBytes-InsertRepeatedBytes-
+#17926	NEW    cov: 8400 ft: 24323 corp: 725/36Kb lim: 110 exec/s: 31 rss: 489Mb L: 106/106 MS: 3 InsertByte-PersAutoDict-InsertRepeatedBytes- DE: "\000\233\342\261\021{\000\000"-
+#18172	NEW    cov: 8400 ft: 24325 corp: 726/36Kb lim: 110 exec/s: 30 rss: 490Mb L: 100/106 MS: 1 CMP- DE: "__"-
+#18355	NEW    cov: 8400 ft: 24326 corp: 727/36Kb lim: 110 exec/s: 30 rss: 490Mb L: 98/106 MS: 3 CMP-InsertByte-InsertRepeatedBytes- DE: "\200\000\000\000\000\000\000\036"-
+#18437	NEW    cov: 8400 ft: 24328 corp: 728/36Kb lim: 110 exec/s: 30 rss: 490Mb L: 101/106 MS: 2 CMP-CrossOver- DE: "set_aut"-
+#18587	DONE   cov: 8400 ft: 24328 corp: 728/36Kb lim: 110 exec/s: 30 rss: 490Mb
+###### Recommended dictionary. ######
+"\177\000\000\000\000\000\000\023" # Uses: 261
+"\031\000\000\000\000\000\000\000" # Uses: 146
+"salt" # Uses: 181
+"get_st" # Uses: 177
+"\357\001" # Uses: 166
+"VUUUUUU\001" # Uses: 136
+"refund_e" # Uses: 115
+"\264\000\000\000\000\000\000\000" # Uses: 110
+"\000\000\000\000\000\000\000\000" # Uses: 74
+"__constru" # Uses: 87
+"set_admin" # Uses: 57
+"\002\364" # Uses: 51
+"\000\233\342\261\021{\000\000" # Uses: 20
+"__" # Uses: 7
+"\200\000\000\000\000\000\000\036" # Uses: 1
+"set_aut" # Uses: 1
+###### End of recommended dictionary. ######
+Done 18587 runs in 601 second(s)
+exit 0
+crash artifacts: 0
+end 2026-12-17 00:20:07 +04

@@ -105,7 +105,7 @@ Evidence:
 | Working product | `node demo.mjs` from a clean clone with only Node; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-*.txt, independent-run*.md; e2e-run-1.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; a **draft Stellar binding** of the x402 `auth-capture` scheme. Upstream has only an EVM binding (Stellar file 404 on 16 Dec 2026). | docs/x402-auth-capture-stellar.md; Scene E in demo output; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | The same pattern runs Shopify's USDC checkout on Base (Commerce Payments Protocol); card-style holds; agent metering | docs/evidence/prior-art-check.md (sources) |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 32 Node tests, property tests, fuzzing, coverage, mutants, Scout, budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-v3.txt, coverage-v2.txt, mutants-v3.txt, scout-report-v2.md, budget-v2.txt; 32 Node tests: check-v3.txt, offline-v3.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 32 Node tests, property tests, fuzzing, coverage, mutants, Scout, budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-v4.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt; 32 Node tests: check-v3.txt, offline-v3.txt |
 
 ## Fees
 The operator pays every fee and the payer pays none: the demo checks that the payer's XLM balance is unchanged.
