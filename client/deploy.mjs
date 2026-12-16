@@ -6,7 +6,7 @@
 // Every step is simulated first and its fee estimate is checked against a spending cap before anything is sent.
 import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
-import { Operation, Address, Contract, xdr, scValToNative } from '@stellar/stellar-sdk';
+import { Operation, Address, Contract, scValToNative } from '@stellar/stellar-sdk';
 
 export const DAY_LEDGERS = 17_280;
 /** Matches the contract's instance rule (extend to 30 days) plus one day, so the first payment pays no instance/code rent. */
@@ -29,9 +29,8 @@ export function loadVerifiedWasm(wasmPath, sumsPath) {
   return { wasm, hash: actual };
 }
 
-export function codeKey(wasmHashHex) {
-  return xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(wasmHashHex, 'hex') }));
-}
+export { codeKey } from './chain.mjs';
+import { codeKey } from './chain.mjs';
 
 /** 'missing' | 'live' | 'archived' from a getLedgerEntries result (or null) and the latest ledger. */
 export function classifyCode(entry, latestLedger) {

@@ -1,10 +1,18 @@
 // Thin testnet helpers: RPC + Horizon + Friendbot, transaction building/submission, balances, ledger time.
-import { rpc, TransactionBuilder, Operation, Address, scValToNative, Networks, SorobanDataBuilder } from '@stellar/stellar-sdk';
+import { rpc, TransactionBuilder, Operation, Address, scValToNative, Networks, SorobanDataBuilder, xdr } from '@stellar/stellar-sdk';
+
+// Works in Node and in the browser (the explorer's demo mode reuses this module).
+const ENV = typeof process !== 'undefined' && process.env ? process.env : {};
+
+/** Ledger key of a WASM code entry. */
+export function codeKey(wasmHashHex) {
+  return xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(wasmHashHex, 'hex') }));
+}
 
 export const TESTNET = {
-  rpcUrl: process.env.RPC_URL || 'https://soroban-testnet.stellar.org',
-  horizonUrl: process.env.HORIZON_URL || 'https://horizon-testnet.stellar.org',
-  friendbotUrl: process.env.FRIENDBOT_URL || 'https://friendbot.stellar.org',
+  rpcUrl: ENV.RPC_URL || 'https://soroban-testnet.stellar.org',
+  horizonUrl: ENV.HORIZON_URL || 'https://horizon-testnet.stellar.org',
+  friendbotUrl: ENV.FRIENDBOT_URL || 'https://friendbot.stellar.org',
   passphrase: Networks.TESTNET,
 };
 
@@ -77,7 +85,6 @@ export class Chain {
 
   /** getLedgerEntries for a WASM code entry: { entry (or null), latestLedger }. */
   async codeEntry(hashHex) {
-    const { codeKey } = await import('./deploy.mjs');
     const r = await this.server.getLedgerEntries(codeKey(hashHex));
     return { entry: r.entries && r.entries.length ? r.entries[0] : null, latestLedger: r.latestLedger };
   }

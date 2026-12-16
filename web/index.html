@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>HoldCapture explorer (testnet)</title>
+    <link rel="stylesheet" href="/src/style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <h1>HoldCapture explorer</h1>
+      <p class="sub">Read-only view of card-style holds on Stellar <strong>testnet</strong>. No keys are stored; nothing is tracked.</p>
+    </header>
+    <main id="main" tabindex="-1">
+      <section aria-labelledby="load-h">
+        <h2 id="load-h">Choose a contract</h2>
+        <form id="load-form" novalidate>
+          <label for="contract-id">Contract ID</label>
+          <div class="row">
+            <input id="contract-id" name="contract-id" type="text" inputmode="latin" autocomplete="off" spellcheck="false"
+              placeholder="C… (56 characters)" aria-describedby="contract-help" size="58">
+            <button type="submit" id="load-btn">Load contract</button>
+            <button type="button" id="latest-btn">Load latest demo run</button>
+          </div>
+          <p id="contract-help" class="help">A HoldCapture contract on testnet, or the one from the last <code>node demo.mjs</code> run.</p>
+        </form>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="poll"> Refresh every 5 seconds</label>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+      <section aria-labelledby="sum-h" id="summary" hidden>
+        <h2 id="sum-h">Contract</h2>
+        <dl id="summary-dl"></dl>
+      </section>
+      <section aria-labelledby="pay-h">
+        <h2 id="pay-h">Payments</h2>
+        <p id="pay-empty" class="help">Load a contract to see its payments.</p>
+        <div id="payments"></div>
+      </section>
+      <section aria-labelledby="demo-h">
+        <h2 id="demo-h">Demo mode</h2>
+        <p class="help">Creates throwaway testnet accounts in this browser tab (Friendbot), a test token, and runs
+          authorize 5.00 → capture 2.00 → void against the loaded contract. Keys live only in memory and are discarded on reload.</p>
+        <div class="row">
+          <button type="button" id="demo-btn" disabled>Run demo payment</button>
+          <label class="check"><input type="checkbox" id="use-freighter" disabled> Use Freighter as the payer (optional)</label>
+        </div>
+        <p id="freighter-status" class="help"></p>
+        <ol id="demo-log" aria-live="polite" aria-label="Demo progress"></ol>
+      </section>
+    </main>
+    <footer><p>MIT licensed. Testnet only, unaudited. Links open stellar.expert.</p></footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

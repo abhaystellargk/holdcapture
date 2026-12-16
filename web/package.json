@@ -1,0 +1,24 @@
+{
+  "name": "holdcapture-explorer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "@stellar/freighter-api": "6.0.1",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "vite": "8.4.2",
+    "typescript": "5.9.3",
+    "@playwright/test": "1.66.0",
+    "@axe-core/playwright": "4.14.1"
+  }
+}
