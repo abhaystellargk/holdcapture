@@ -1,0 +1,50 @@
+# cargo +nightly fuzz run ops -- -max_total_time=1800 ; commit 707f904 (+ uncommitted changes)
+# rustc 1.102.0-nightly (781473635 2026-12-17); cargo-fuzz 0.13.2
+# git status --porcelain before start: 1 entries
+start 2026-12-18 22:48:30 +04
+#46274	NEW    cov: 8409 ft: 28917 corp: 933/61Kb lim: 165 exec/s: 26 rss: 507Mb L: 160/164 MS: 5 ChangeByte-CrossOver-EraseBytes-ChangeBinInt-CrossOver-
+#46319	NEW    cov: 8411 ft: 29376 corp: 934/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 86/164 MS: 5 ShuffleBytes-CMP-ChangeBit-ChangeBinInt-InsertByte- DE: "__"-
+#46330	NEW    cov: 8411 ft: 29397 corp: 935/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 152/164 MS: 1 InsertRepeatedBytes-
+#46342	REDUCE cov: 8413 ft: 29399 corp: 936/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 54/164 MS: 2 CrossOver-CMP- DE: "\253\252\252\252\252\252\252\002"-
+#46365	NEW    cov: 8413 ft: 29406 corp: 937/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 164/164 MS: 3 ChangeBit-PersAutoDict-InsertRepeatedBytes- DE: "\000\000\000\000\000\000\000\004"-
+#46540	REDUCE cov: 8413 ft: 29406 corp: 937/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 27/164 MS: 5 CopyPart-PersAutoDict-PersAutoDict-InsertByte-EraseBytes- DE: "\370\377\377\377"-"set_adm"-
+#46820	NEW    cov: 8413 ft: 29411 corp: 938/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 160/164 MS: 5 InsertByte-ChangeBit-PersAutoDict-InsertRepeatedBytes-InsertRepeatedBytes- DE: "authorize"-
+#47010	NEW    cov: 8413 ft: 29413 corp: 939/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 143/164 MS: 5 ShuffleBytes-CopyPart-InsertRepeatedBytes-InsertByte-CopyPart-
+#47141	NEW    cov: 8413 ft: 29415 corp: 940/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 165/165 MS: 1 CopyPart-
+#47199	NEW    cov: 8413 ft: 29428 corp: 941/62Kb lim: 165 exec/s: 26 rss: 507Mb L: 153/165 MS: 3 ChangeByte-ChangeBit-InsertByte-
+#47513	NEW    cov: 8413 ft: 29432 corp: 942/63Kb lim: 165 exec/s: 26 rss: 507Mb L: 121/165 MS: 4 ChangeBinInt-ChangeBit-PersAutoDict-EraseBytes- DE: "\005\000\000\000\000\000\000\000"-
+#47668	DONE   cov: 8413 ft: 29432 corp: 942/63Kb lim: 165 exec/s: 26 rss: 507Mb
+###### Recommended dictionary. ######
+"\000\000\000\000\000\000\000\001" # Uses: 761
+"\005\000\000\000\000\000\000\000" # Uses: 584
+"\370\377\377\377" # Uses: 333
+"authorize" # Uses: 273
+"__" # Uses: 201
+"\001\000" # Uses: 228
+"admin" # Uses: 175
+"\023\000\000\000\000\000\000\200" # Uses: 156
+"\011\000\000\000\000\000\000\000" # Uses: 145
+"\377\377\377\370" # Uses: 168
+"\377\377\377\372" # Uses: 163
+"\377\377\377\377" # Uses: 146
+"ba" # Uses: 132
+"\377\377\377\377\377\377\377\003" # Uses: 103
+"\177\000\000\000\000\000\000\023" # Uses: 109
+"ge" # Uses: 85
+"\000\000\000\000\000\000\000\004" # Uses: 80
+"\000\001" # Uses: 62
+"clawback" # Uses: 36
+"set_adm" # Uses: 63
+"charge" # Uses: 43
+"\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\016" # Uses: 27
+"init_ass" # Uses: 23
+"\001\000\001\345" # Uses: 16
+"\253\252\252\252\252\252\252\002" # Uses: 2
+###### End of recommended dictionary. ######
+Done 47668 runs in 1801 second(s)
+exit 0
+crash artifacts: 0
+corpus files: 1132
+end 2026-12-18 23:20:04 +04
+git status --porcelain at end: 1 entries
+# note (added after the run): git diff 707f904 and git diff --cached were both empty afterwards, so the "1 entries" counted above is only this untracked output file; the tracked tree was clean at 707f904.
