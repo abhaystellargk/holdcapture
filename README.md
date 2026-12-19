@@ -17,7 +17,7 @@ after a deadline. Held funds can only go to the payer, the receiver and the fee 
 - **Marketplace & service escrow:** platforms that need payer-signed immutable terms, bounded platform fees (`min_fee_bps..max_fee_bps`),
   post-capture refund windows, and a unilateral payer `reclaim` escape hatch if the operator disappears.
 - **Wallets & payment processors:** one payer signature covers both the payment intent and the token pull, while the operator submits every transaction and pays every fee.
-  Compatible with **Varial (formerly Freighter)** via `@stellar/freighter-api` (which continues to work unchanged after the 2026 Varial rebrand) and mobile wallets via WalletConnect / Stellar Wallets Kit (`WalletConnectModule` v2.3+).
+  Compatible with **Varial (formerly Freighter)** via `@stellar/freighter-api` (which continues to work unchanged after the 2026 Varial rebrand).
 
 ## Architecture
 ```mermaid
@@ -72,7 +72,7 @@ Every transaction prints a stellar.expert link. The run ends with:
 - the fees per operation and the one-off deploy cost;
 - `RESULT: PASS`.
 
-The demo has passed on 14 runs on testnet (runs 1–8 scenes A–D; runs 9–14 scenes A–E).
+The demo has passed on 15 runs on testnet (runs 1–8 scenes A–D; runs 9–15 scenes A–E, including the clean-clone run `demo-run-15-cleanclone.txt`).
 Logs: [docs/evidence/demo-run-*.txt](docs/evidence/).
 
 Exit code: **0** all checks passed; **1** a balance, attack or fee-bar check failed; **2** a setup or network problem,
@@ -101,7 +101,7 @@ The x402 facilitator and metered API run as standalone HTTP servers on Stellar t
 # Terminal 1: start the facilitator (bootstraps an ephemeral testnet operator + deploys verified WASM if env vars are omitted)
 npm run facilitator
 
-# Terminal 2: start the metered API (auto-discovers contractId & operator from GET /supported; defaults to testnet USDC SAC)
+# Terminal 2: start the metered API (auto-discovers contractId & operator from GET /supported; by default creates a fresh TUSDC test asset and funded PAY_TO + FEE_RECEIVER)
 FACILITATOR_URL=http://127.0.0.1:4021 npm run meter-api
 ```
 
@@ -112,7 +112,17 @@ curl -s http://127.0.0.1:4021/supported
 curl -i "http://127.0.0.1:4022/job?units=10"        # HTTP 402 + PAYMENT-REQUIRED (paymentFlow: "escrow")
 curl -i "http://127.0.0.1:4022/job?units=50"        # HTTP 400 (cost exceeds maxHold before any hold)
 ```
-Use `node x402/facilitator-server.mjs --help` and `node x402/meter-api-server.mjs --help` for all environment variables (`OPERATOR_SECRET`, `CONTRACT_ID`, `TOKEN_ID`, `PAY_TO`, `PRICE_PER_UNIT`, `MAX_HOLD`).
+
+Paid flow end to end with one command (starts both standalone servers itself with their default settings, creates a demo payer, then runs 3 consecutive paid requests, each hold -> capture -> void with HTTP 200, checks replay rejection and exact final balances):
+```bash
+npm run x402:check
+```
+
+Token modes for `npm run meter-api`:
+- **Default (`TOKEN_ID` unset or `TOKEN_ID=tusdc`): demo mode.** It creates a fresh TUSDC test asset, funds a fresh `PAY_TO` and `FEE_RECEIVER` with Friendbot and gives both a TUSDC trustline, so paid requests work out of the box. `POST /demo/fund {"account":"G..."}` mints 10 TUSDC to an existing account that already has a trustline for that TUSDC (the payer signs its own `ChangeTrust`).
+- **`TOKEN_ID=usdc` (official Stellar testnet USDC SAC) or `TOKEN_ID=C...`:** `PAY_TO` and `FEE_RECEIVER` are required. Both must be existing testnet accounts, and for a Stellar Asset Contract they must hold an authorized trustline for that asset. The server refuses to start otherwise, because capture would fail when paying the receiver.
+- Any other `TOKEN_ID` value is rejected.
+Use `node x402/facilitator-server.mjs --help` and `node x402/meter-api-server.mjs --help` for all environment variables (`OPERATOR_SECRET`, `CONTRACT_ID`, `TOKEN_ID`, `PAY_TO`, `FEE_RECEIVER`, `PRICE_PER_UNIT`, `MAX_HOLD`).
 
 ### Verify on testnet (latest verified run)
 From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/demo-run-14.txt), WASM sha256 `7dbd2d5e…4624`):
@@ -143,7 +153,7 @@ Evidence:
 |---|---|---|
 | Working product | `node demo.mjs` from a clean clone with only Node; standalone `npm run facilitator` + `npm run meter-api`; official testnet USDC SAC check; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-14.txt, x402-standalone-testnet.txt, testnet-usdc-check.txt, independent-run*.md; e2e-run-3.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; runnable Stellar x402 `auth-capture` services (`paymentFlow: "escrow"`), contrasted transparently against upstream open PR #4124, Rail402 `upto`, and Stellar `exact` | docs/x402-auth-capture-stellar.md; Scene E + standalone HTTP servers; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
-| Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) + Stellar Wallets Kit path | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
+| Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) integration via `@stellar/freighter-api` | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
 | Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 36 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
 
 ## Fees
@@ -209,7 +219,7 @@ More checks:
 | Post-capture refund window | Yes (operator or receiver) | Yes (separate `funder`) | No | No |
 | Unilateral payer `reclaim` | Yes (after capture deadline) | Yes (after capture deadline) | N/A | N/A |
 | Lifecycle auth model | Operator-only on capture/void | Operator + on-chain receiver consent entry | Settlement authority | Payer only |
-| Open-source contract + runnable demo | Yes (MIT, audited-style QA + standalone HTTP servers) | Spec PR open; contract repo private per PR #4124 | Yes (Apache-2.0) | Yes (upstream) |
+| Open-source contract + runnable demo | Yes (MIT, extensive QA + standalone HTTP servers) | Spec PR open; contract repo private per PR #4124 | Yes (Apache-2.0) | Yes (upstream) |
 
 Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prior-art-check.md).
 

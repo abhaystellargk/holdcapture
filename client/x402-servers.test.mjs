@@ -110,7 +110,24 @@ test('standalone facilitator + meter-api HTTP endpoints, paymentFlow=escrow, and
       paymentRequirements: authFlowReq,
     });
     assert.equal(vAuth.body.isValid, false);
-    assert.match(vAuth.body.invalidReason, /unsupported paymentFlow: authorization/);
+    assert.match(vAuth.body.invalidReason, /paymentFlow must be "escrow" \(got authorization\)/);
+
+    // paymentFlow is required: missing it in the requirements, or in accepted.extra, is rejected too
+    const noFlowExtra = { ...req.extra };
+    delete noFlowExtra.paymentFlow;
+    const noFlowReq = { ...req, extra: noFlowExtra };
+    const vNo = await postJson(fac.url + '/verify', {
+      paymentPayload: { x402Version: 2, accepted: noFlowReq, payload: {} },
+      paymentRequirements: noFlowReq,
+    });
+    assert.equal(vNo.body.isValid, false);
+    assert.match(vNo.body.invalidReason, /paymentFlow must be "escrow" \(got no paymentFlow\)/);
+    const vAcc = await postJson(fac.url + '/verify', {
+      paymentPayload: { x402Version: 2, accepted: noFlowReq, payload: {} },
+      paymentRequirements: req,
+    });
+    assert.equal(vAcc.body.isValid, false);
+    assert.match(vAcc.body.invalidReason, /accepted\.extra\.paymentFlow must be "escrow"/);
 
     // Extension /capture and /void endpoints work and enforce over-cap rejection
     const info = infoToJson({

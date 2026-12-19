@@ -1,39 +1,66 @@
-Standalone x402 facilitator + meter-api live testnet check (2026-12-19T03:47:02.317Z)
-Funding issuer, payer, receiver, feeRecv via Friendbot...
-Issued TUSDC token: CC3TMKSBJ7GEKSYW7PIZEI7UQ72ARIUDOULFNY7UK34WPFMFPX7PFBED
-[fac] HoldCapture facilitator starting (wasm sha256 7dbd2d5eab87...)
-[fac]   operator (ephemeral testnet): GBNDAU4APQ4FGXRJJ3TZ2JLUZMFBXGLNBT432WTH46AFB3PME55H7HKJ (funding via Friendbot...)
-[fac]   deploying verified HoldCapture WASM to testnet...
-[fac]   code entry for 7dbd2d5eab87…: live (live until ledger 6821547, latest 6325677, 28.7 days)
-[fac]   deploy plan: create -> extend; spending cap 100.0000000 XLM
-[fac]   contract deployed: CAUMXHQWZAWSNDXTAEV4672E6D2SUC52NEHL73N5DN25MBJJZ7B3FJHP (code was live)
-[fac] Facilitator listening on http://127.0.0.1:14021
-  GET  http://127.0.0.1:14021/health
-[fac]   GET  http://127.0.0.1:14021/supported
-  POST http://127.0.0.1:14021/verify  |  /settle  |  /capture  |  /void
-Next: in another terminal, start the metered API:
-  FACILITATOR_URL=http://127.0.0.1:14021 npm run meter-api
-Facilitator /health: {"ok":true,"scheme":"auth-capture","network":"stellar:testnet","contractId":"CAUMXHQWZAWSNDXTAEV4672E6D2SUC52NEHL73N5DN25MBJJZ7B3FJHP","operator":"GBNDAU4APQ4FGXRJJ3TZ2JLUZMFBXGLNBT432WTH46AFB3PME55H7HKJ"}
-Facilitator /supported: {"kinds":[{"x402Version":2,"scheme":"auth-capture","network":"stellar:testnet","extra":{"contractId":"CAUMXHQWZAWSNDXTAEV4672E6D2SUC52NEHL73N5DN25MBJJZ7B3FJHP","operator":"GBNDAU4APQ4FGXRJJ3TZ2JLUZMFBXGLNBT432WTH46AFB3PME55H7HKJ","paymentFlow":"escrow"}}]}
-[api] Metered API listening on http://127.0.0.1:14022
-  facilitator : http://127.0.0.1:14021
-[api]   contract    : CAUMXHQWZAWSNDXTAEV4672E6D2SUC52NEHL73N5DN25MBJJZ7B3FJHP
-  operator    : GBNDAU4APQ4FGXRJJ3TZ2JLUZMFBXGLNBT432WTH46AFB3PME55H7HKJ
-  token       : CC3TMKSBJ7GEKSYW7PIZEI7UQ72ARIUDOULFNY7UK34WPFMFPX7PFBED (custom SEP-41 token)
-  payTo       : GAFMNSI4XZJJNGJWMMA4ZFQ3KTKJXNPAZQJXGCDUJAEWRVMI55JASNPL
-  pricing     : 137000/unit, max hold 5000000, fee 100 bps
-Try it:
-  curl -i http://127.0.0.1:14022/job?units=10
-Meter API /health: {"ok":true,"facilitatorUrl":"http://127.0.0.1:14021","contractId":"CAUMXHQWZAWSNDXTAEV4672E6D2SUC52NEHL73N5DN25MBJJZ7B3FJHP","operator":"GBNDAU4APQ4FGXRJJ3TZ2JLUZMFBXGLNBT432WTH46AFB3PME55H7HKJ","tokenId":"CC3TMKSBJ7GEKSYW7PIZEI7UQ72ARIUDOULFNY7UK34WPFMFPX7PFBED","payTo":"GAFMNSI4XZJJNGJWMMA4ZFQ3KTKJXNPAZQJXGCDUJAEWRVMI55JASNPL","pricePerUnit":"137000","maxHold":"5000000"}
-Unpaid GET /job?units=10 -> HTTP 402 paymentFlow= escrow
-Paid GET /job?units=10 -> HTTP 200
-  settle tx  : 3a95302a39433ec5eca47a652d51c2239fcc680e5794d165e65de4e09ac2f42e
-  capture tx : 6ea40707e7df623b9ffd6caa8d3b9984927999d985409002034674a9228346b8
-  void tx    : d2b4214ca60654daa8db4aabff48681da9ca0943ddfbdfd9261fa1c167cb2e3c
-Balances (base units): payer=98630000 receiver=1356300 feeRecv=13700 contract=0
-Replay GET /job?units=10 -> HTTP 402 payment invalid: authorize would fail: AlreadyCollected (1)
-STANDALONE X402 TESTNET RESULT: PASS
-[api] 
-Received SIGTERM, shutting down metered API...
-[fac] 
-Received SIGTERM, shutting down facilitator...
+
+> hold-capture@0.1.0 x402:check
+> node scripts/x402-standalone-check.mjs
+
+Standalone x402 paid-flow check (npm run x402:check), Stellar testnet, 2026-12-19T04:33:49.704Z
+Servers are started with default settings: no TOKEN_ID, no PAY_TO, no FEE_RECEIVER.
+[facilitator] HoldCapture facilitator starting (wasm sha256 7dbd2d5eab87...)
+[facilitator]   operator (ephemeral testnet): GBM22PEWSRLWDUISPREUH6NJWYSX6BS4CEE5JLNAHXF3FMTEUFLLMSN2 (funding via Friendbot...)
+[facilitator]   deploying verified HoldCapture WASM to testnet...
+[facilitator]   code entry for 7dbd2d5eab87…: live (live until ledger 6861870, latest 6326236, 31.0 days)
+[facilitator]   deploy plan: create -> extend; spending cap 100.0000000 XLM
+[facilitator]   contract deployed: CAIEEFWWCGBSHLQALCAEWGUYWCBGLYWL53CNMUCRZ2H6NZZIJA2B7QNG (code was live)
+[facilitator] Facilitator listening on http://127.0.0.1:14021
+[facilitator]   GET  http://127.0.0.1:14021/health
+[facilitator]   GET  http://127.0.0.1:14021/supported
+[facilitator]   POST http://127.0.0.1:14021/verify  |  /settle  |  /capture  |  /void
+[facilitator] Next: in another terminal, start the metered API:
+[facilitator]   FACILITATOR_URL=http://127.0.0.1:14021 npm run meter-api
+Facilitator /health: {"ok":true,"scheme":"auth-capture","network":"stellar:testnet","contractId":"CAIEEFWWCGBSHLQALCAEWGUYWCBGLYWL53CNMUCRZ2H6NZZIJA2B7QNG","operator":"GBM22PEWSRLWDUISPREUH6NJWYSX6BS4CEE5JLNAHXF3FMTEUFLLMSN2"}
+[meter-api] Demo mode: creating a fresh TUSDC test asset and trustlines for PAY_TO and FEE_RECEIVER...
+[meter-api] Metered API listening on http://127.0.0.1:14022
+[meter-api]   facilitator : http://127.0.0.1:14021
+[meter-api]   contract    : CAIEEFWWCGBSHLQALCAEWGUYWCBGLYWL53CNMUCRZ2H6NZZIJA2B7QNG
+[meter-api]   operator    : GBM22PEWSRLWDUISPREUH6NJWYSX6BS4CEE5JLNAHXF3FMTEUFLLMSN2
+[meter-api]   token       : CDD7HJROHGP5J3FWQZGLL3JQMAU6K2A6C7EHDTYMDLARAG3HC6ZWVZYP (TUSDC (fresh test asset))
+[meter-api]   payTo       : GDIOCLMO7K2GFAYOXIYN54KPX63A4YYNGUQNCTTN24DB7636ZKADK6TV
+[meter-api]   feeReceiver : GDCYAZI6IBLQS5SS7Z7DHWDLKIHYWHRVIXWWSNLS7HCL2EKIXSIFIEIS
+[meter-api]   setup tx    : deploy demo TUSDC SAC 97efdc13418fb4122f6e3fc96e48948bcdf2d92f7a6dd98ea5eea02076aaf18d
+[meter-api]   setup tx    : PAY_TO/FEE_RECEIVER TUSDC trustlines f72790378ae61115148e204a6932946cfad82b8dc2655c5f72df4762c65fe10f
+[meter-api]   pricing     : 137000/unit, max hold 5000000, fee 100 bps
+[meter-api] Try it:
+[meter-api]   curl -i http://127.0.0.1:14022/job?units=10
+[meter-api]   paid flow   : npm run x402:check   (one command; starts its own default servers on ports 14021/14022)
+Meter API /health: {"ok":true,"facilitatorUrl":"http://127.0.0.1:14021","contractId":"CAIEEFWWCGBSHLQALCAEWGUYWCBGLYWL53CNMUCRZ2H6NZZIJA2B7QNG","operator":"GBM22PEWSRLWDUISPREUH6NJWYSX6BS4CEE5JLNAHXF3FMTEUFLLMSN2","tokenId":"CDD7HJROHGP5J3FWQZGLL3JQMAU6K2A6C7EHDTYMDLARAG3HC6ZWVZYP","payTo":"GDIOCLMO7K2GFAYOXIYN54KPX63A4YYNGUQNCTTN24DB7636ZKADK6TV","feeReceiver":"GDCYAZI6IBLQS5SS7Z7DHWDLKIHYWHRVIXWWSNLS7HCL2EKIXSIFIEIS","pricePerUnit":"137000","maxHold":"5000000","demoMode":true,"tokenLabel":"TUSDC (fresh test asset)","demoAsset":{"code":"TUSDC","issuer":"GDNGJ6F5OEDYRAJ3B3UPPBXN2DMYQ7F5KQOQTAMRXZACWC6SDBZVDXXY"}}
+  PASS meter API default is demo mode (fresh TUSDC)  (CDD7HJROHGP5J3FWQZGLL3JQMAU6K2A6C7EHDTYMDLARAG3HC6ZWVZYP)
+  PASS meter API discovered the facilitator contract
+Demo payer: GCE5PCFUKPPMH6JV7D25HB7EZU2O6MK3AO7EV232L335QQA6TA2DRK25 (trustline tx a7acfe427c7d10d4e24faf713b13b20c54bbc03cc7d8cb5fccf0bea16f627650)
+POST /demo/fund -> HTTP 200 {"ok":true,"account":"GCE5PCFUKPPMH6JV7D25HB7EZU2O6MK3AO7EV232L335QQA6TA2DRK25","tokenId":"CDD7HJROHGP5J3FWQZGLL3JQMAU6K2A6C7EHDTYMDLARAG3HC6ZWVZYP","minted":"100000000","mintTx":"1402b65d9144fb58876adce62d44e798dbd202298b4f0a1914bc536de64c526d","balance":"100000000"}
+  PASS demo payer funded with 10 TUSDC
+Start balances (base units): {"payer":"100000000","payTo":"0","fee":"0","contract":"0"}
+  PASS unpaid GET /job -> 402 with paymentFlow "escrow"  (HTTP 402, paymentFlow=escrow)
+Paid run 1/3: GET /job?units=10 -> HTTP 200 {"units":10,"cost":"1370000","result":"a942a0c776b657b22027ea5bd683dfeb362bad2ee90f9c34d943bb446c750613"}
+  hold (settle) tx : 73b6dca030f336ec216bd32843652c51bc04374fd145f2e2227889af28b498f3
+  capture tx       : 05c326e197ce7c794eb80c379eb528b404b7cb5f7cb84113c229717216fb2db3  {"success":true}
+  void tx          : b6841a4e19a8c9ce361538f8fd8ec905959bcf70342c2a19196b0a6526b838f8  {"success":true}
+  PASS paid run 1: HTTP 200, hold + capture + void successful on Horizon  (HTTP 200)
+Paid run 2/3: GET /job?units=10 -> HTTP 200 {"units":10,"cost":"1370000","result":"a942a0c776b657b22027ea5bd683dfeb362bad2ee90f9c34d943bb446c750613"}
+  hold (settle) tx : 0d71bdc3032f499725ce1bb142aabe0aa466bb2d802f3fdef25bdc8abc5c7e4a
+  capture tx       : c6ec677d8929eaacb20774e0663bdae4b9bf7b9ae0d857b6705a8a26d6ac4dae  {"success":true}
+  void tx          : ae82b5b4db81ea98cb96cef3f2428b99b0b15f91bef944e025da7e93b396d273  {"success":true}
+  PASS paid run 2: HTTP 200, hold + capture + void successful on Horizon  (HTTP 200)
+Paid run 3/3: GET /job?units=10 -> HTTP 200 {"units":10,"cost":"1370000","result":"a942a0c776b657b22027ea5bd683dfeb362bad2ee90f9c34d943bb446c750613"}
+  hold (settle) tx : 7f8630ee2b16bf3a391d895c8fd20eab36380733c6ea715f1534968810a691ef
+  capture tx       : ae0435c58c86bd6be446d753b7b998ce1806bd758aea02af18ee3f176dee4a65  {"success":true}
+  void tx          : 221994bbe6ad0156a098defb7c2194eba0e80a445d53ce33439c565ba8cfc4d7  {"success":true}
+  PASS paid run 3: HTTP 200, hold + capture + void successful on Horizon  (HTTP 200)
+Replay of the last payment -> HTTP 402 {"error":"payment invalid: authorize would fail: AlreadyCollected (1)"}
+  PASS replay rejected (not HTTP 200)  (HTTP 402)
+End balances (base units):   {"payer":"95890000","payTo":"4068900","fee":"41100","contract":"0"}
+Expected end balances:       {"payer":"95890000","payTo":"4068900","fee":"41100","contract":"0"}
+  PASS final balances exact (payer paid only captured amounts; voided remainder returned; contract holds 0)
+  PASS 3/3 consecutive paid runs passed
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+[meter-api] Received SIGTERM, shutting down metered API...
+[facilitator] Received SIGTERM, shutting down facilitator...

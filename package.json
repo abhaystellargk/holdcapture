@@ -21,6 +21,7 @@
     "bindings": "sh scripts/gen-bindings.sh",
     "qa-long": "bash scripts/qa-long.sh",
     "deploy-paths-check": "node scripts/deploy-paths-check.mjs",
+    "x402:check": "node scripts/x402-standalone-check.mjs",
     "web:build": "cd web && npm ci --no-audit --no-fund && npm run build",
     "web:e2e": "cd web && npx playwright test"
   },

@@ -35,8 +35,12 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
       if (acc.scheme !== SCHEME || acc.network !== NETWORK || requirements.scheme !== SCHEME || requirements.network !== NETWORK) return bad('scheme/network mismatch');
       for (const k of ['amount', 'asset', 'payTo']) if (String(acc[k]) !== String(requirements[k])) return bad('accepted.' + k + ' differs from the requirements');
       const ex = requirements.extra || {};
-      if (ex.paymentFlow !== undefined && ex.paymentFlow !== 'escrow') {
-        return bad('unsupported paymentFlow: ' + ex.paymentFlow + ' (this facilitator settles holds via escrow flow)');
+      if (ex.paymentFlow !== 'escrow') {
+        return bad('paymentFlow must be "escrow" (got ' + (ex.paymentFlow === undefined ? 'no paymentFlow' : String(ex.paymentFlow)) + '); this facilitator settles holds via the escrow flow');
+      }
+      const accEx = acc.extra || {};
+      if (accEx.paymentFlow !== 'escrow') {
+        return bad('accepted.extra.paymentFlow must be "escrow" (got ' + (accEx.paymentFlow === undefined ? 'no paymentFlow' : String(accEx.paymentFlow)) + ')');
       }
       if (ex.contractId !== contractId || ex.operator !== operator.publicKey()) return bad('requirements name another contract or operator');
       const p = paymentPayload.payload || {};

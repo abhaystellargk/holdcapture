@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { HEADERS, SCHEME, NETWORK, X402_VERSION, encodeHeader, decodeHeader } from './encoding.mjs';
 import { listen, postJson } from './http.mjs';
 
-export async function createMeterApi({ chain, facilitatorUrl, contractId, operatorPub, tokenId, payTo, feeReceiver, pricePerUnit, maxHold, feeBps = 100, port = 0, host = '127.0.0.1' }) {
+export async function createMeterApi({ chain, facilitatorUrl, contractId, operatorPub, tokenId, payTo, feeReceiver, pricePerUnit, maxHold, feeBps = 100, port = 0, host = '127.0.0.1', healthExtra = {}, extraRoutes = null }) {
   async function requirements(resourceUrl) {
     const now = await chain.ledgerTime();
     return {
@@ -27,9 +27,13 @@ export async function createMeterApi({ chain, facilitatorUrl, contractId, operat
     return h.toString('hex');
   }
 
-  const http = await listen(async ({ method, path, query, headers }) => {
+  const http = await listen(async ({ method, path, query, headers, body }) => {
     if (method === 'GET' && path === '/health') {
-      return { body: { ok: true, facilitatorUrl, contractId, operator: operatorPub, tokenId, payTo, pricePerUnit: pricePerUnit.toString(), maxHold: maxHold.toString() } };
+      return { body: { ok: true, facilitatorUrl, contractId, operator: operatorPub, tokenId, payTo, feeReceiver, pricePerUnit: pricePerUnit.toString(), maxHold: maxHold.toString(), ...healthExtra } };
+    }
+    if (extraRoutes) {
+      const extra = await extraRoutes({ method, path, query, headers, body });
+      if (extra) return extra;
     }
     if (method !== 'GET' || path !== '/job') return { status: 404, body: { error: 'not found' } };
     const units = Number(query.get('units') || '10');

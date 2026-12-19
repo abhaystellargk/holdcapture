@@ -47,7 +47,7 @@ The legacy `X-PAYMENT` header (v1) is not used.
   }
 }
 ```
-Per upstream x402 `auth-capture` v1.1 (`scheme_auth_capture.md`), `paymentFlow: "escrow"` means `settle (authorize) → resource → settle (capture/void)`, whereas `"authorization"` means `verify → resource → settle (charge)` with no hold. This facilitator only settles `"escrow"` holds and rejects `"authorization"` at `/verify`.
+Per upstream x402 `auth-capture` v1.1 (`scheme_auth_capture.md`), `paymentFlow: "escrow"` means `settle (authorize) → resource → settle (capture/void)`, whereas `"authorization"` means `verify → resource → settle (charge)` with no hold. This facilitator only settles `"escrow"` holds and rejects `"authorization"`, or a missing `paymentFlow`, at `/verify`.
 
 ## 4. PaymentPayload (`PAYMENT-SIGNATURE`)
 ```json
@@ -69,7 +69,7 @@ Integers are decimal strings. `paymentInfo` is exactly the contract's `PaymentIn
 - **GET /health** returns `{ ok: true, scheme, network, contractId, operator }`.
 - **GET /supported** returns `{ kinds: [{ x402Version: 2, scheme: "auth-capture", network: "stellar:testnet", extra: { contractId, operator, paymentFlow: "escrow" } }] }`.
 - **POST /verify** `{ paymentPayload, paymentRequirements }` returns `{ isValid, invalidReason?, payer? }`. Checks, in order:
-  1. version, scheme, network and `paymentFlow` (`"escrow"` or omitted); `accepted` amount, asset and payTo equal the requirements; the contract and operator are this facilitator's;
+  1. version, scheme, network and `paymentFlow`; this facilitator requires `paymentFlow: "escrow"` in both the requirements and `accepted.extra`, and rejects a missing or different value (upstream v1.1 defaults an omitted `paymentFlow` to `"escrow"`; this facilitator is stricter, and its own meter API always sends `"escrow"`); `accepted` amount, asset and payTo equal the requirements; the contract and operator are this facilitator's;
   2. business terms: paymentInfo.operator, receiver = payTo, token = asset, hold ≤ amount and ≤ max_amount, fee bounds and fee receiver, capture and refund deadlines equal `extra`;
   3. the entry has address credentials for paymentInfo.payer, and its signature expiry ledger is in the future;
   4. **exact-invocation check:** the facilitator simulates `authorize(paymentInfo, amount)` in recording mode. The recorded payer invocation tree (authorize → token.transfer(payer, contract, amount)) must be byte-identical (XDR) to the signed entry's `rootInvocation`. Any change to paymentInfo or amount after signing fails here;

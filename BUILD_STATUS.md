@@ -1,4 +1,4 @@
-# Build status (stage 3 done; last updated 17 Dec 2026 00:33 MUT)
+# Build status (stage 3 done; last updated 19 Dec 2026 08:37 MUT)
 
 ## Done
 - **Contract:** the full SPEC §5 contract. WASM 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (unchanged in stage 3).
@@ -30,6 +30,15 @@
   - Updated README and prior-art docs: cited upstream `x402-foundation/x402` issue #4122 and open PR #4124, Rail402 `upto`, comparison table, "Verify on testnet" section (run 14), and Varial (formerly Freighter) naming.
   - Contract source (`contracts/hold_capture/src`) and judged WASM (`7dbd2d5e…4624`) were not touched.
 - **Full verification (19 Dec):** `npm run check` exit 0 (67 Rust + 36 Node tests + secret scan across 31 commits, `check-v5.txt`), demo run 14 PASS (`demo-run-14.txt`), Playwright e2e 7/7 PASS (`e2e-run-3.txt`), clean-clone judge run PASS (`independent-run-v4.md`, `offline-v4.txt`, `demo-run-15-cleanclone.txt`).
+
+## Review v4 fixes (19 Dec 2026, about 08:17–08:37 MUT)
+- **S1 (standalone paid flow failed with HTTP 500, capture `BadDeadlines (13)`):** the cause was not deadlines. With `PAY_TO`/`FEE_RECEIVER` unset, `x402/meter-api-server.mjs` used a random address that has no trustline. Capture failed with the token contract's `TrustlineMissingError` (code 13), and the client reported it as `BadDeadlines (13)`.
+- **S2 (default meter API unusable):** by default (or `TOKEN_ID=tusdc`) the meter API now creates a fresh TUSDC test asset and funds `PAY_TO` and `FEE_RECEIVER` with trustlines; `POST /demo/fund` mints 10 TUSDC to a payer that already has that trustline. `TOKEN_ID=usdc` or `C...` requires existing `PAY_TO` and `FEE_RECEIVER` that can receive the token. Invalid `TOKEN_ID` values are rejected (`tusdc` is no longer mapped to USDC).
+- **Reproducible check:** `npm run x402:check` starts both standalone servers with default settings and runs 3 paid requests (hold, capture, void), replay rejection and balance checks. Live testnet result: 3/3 HTTP 200, replay HTTP 402, balances exact, PASS (`docs/evidence/x402-standalone-testnet.txt`, VERIFICATION D10).
+- **S3:** removed the unevidenced WalletConnect / Stellar Wallets Kit wallet claims from the README.
+- **S4:** README comparison table now says "extensive QA" instead of "audited-style QA".
+- **Nits:** README demo run count corrected to 15 (runs 1–15, including `demo-run-15-cleanclone.txt`); the facilitator now requires `paymentFlow: "escrow"` strictly, including when it is omitted (unit test added); PR #4124 comparison-table cells re-checked against the draft spec.
+- **Checks:** `npm run check` exit 0 (67 Rust + 36 Node tests, secret scan clean); Playwright e2e 7/7. Contract source and judged WASM (`7dbd2d5e…4624`) unchanged since `c2cdeb9`.
 
 ## Next steps
 1. **On or after 24 Dec 2026, 00:30 MUT:**
