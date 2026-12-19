@@ -1,0 +1,489 @@
+# npm run check at 6ff7076, 2026-12-19 07:54:25 +04
+
+> hold-capture@0.1.0 check
+> sh scripts/check.sh
+
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded autocfg v1.5.1
+  Downloaded rand v0.10.5
+  Downloaded bit-vec v0.10.2
+  Downloaded regex-syntax v0.8.12
+  Downloaded bit-set v0.11.1
+  Downloaded rand_core v0.10.1
+  Downloaded bitflags v2.13.2
+  Downloaded unarray v0.1.4
+  Downloaded rusty-fork v0.3.1
+  Downloaded borsh-derive v1.9.0
+  Downloaded errno v0.3.15
+  Downloaded fastrand v2.5.0
+  Downloaded borsh v1.9.0
+  Downloaded rand_xorshift v0.5.0
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded quick-error v1.2.3
+  Downloaded core_detect v1.0.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded keccak v0.2.3
+  Downloaded module-lattice v0.2.6
+  Downloaded tempfile v3.27.0
+  Downloaded proc-macro-crate v3.5.0
+  Downloaded rustix v1.1.6
+  Downloaded wait-timeout v0.2.1
+  Downloaded getrandom v0.4.4
+  Downloaded chacha20 v0.10.2
+  Downloaded toml_parser v1.1.7+spec-1.1.0
+  Downloaded bytes v1.12.2
+  Downloaded toml_edit v0.25.21+spec-1.1.0
+  Downloaded proptest v1.12.0
+  Downloaded winnow v1.0.5
+  Downloaded linux-raw-sys v0.12.1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+    Checking cfg-if v1.0.5
+   Compiling serde_core v1.0.230
+    Checking typenum v1.20.1
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling libc v0.2.191
+   Compiling itoa v1.0.19
+   Compiling generic-array v0.14.9
+    Checking subtle v2.6.1
+   Compiling autocfg v1.5.1
+   Compiling memchr v2.8.4
+    Checking const-oid v0.9.6
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling semver v1.0.28
+   Compiling num-traits v0.2.19
+   Compiling schemars v0.8.22
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling heapless v0.9.4
+   Compiling zerocopy v0.8.66
+   Compiling byteorder v1.5.1
+   Compiling hash32 v0.3.1
+    Checking getrandom v0.2.17
+   Compiling dyn-clone v1.0.20
+    Checking rand_core v0.6.4
+    Checking cmov v0.5.4
+   Compiling paste v1.0.15
+   Compiling stable_deref_trait v1.2.1
+    Checking ctutils v0.4.9
+   Compiling rustc_version v0.4.1
+   Compiling data-encoding v2.11.1
+   Compiling cpufeatures v0.2.17
+    Checking hybrid-array v0.4.16
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.6
+   Compiling digest v0.10.7
+   Compiling num-integer v0.1.47
+   Compiling sha2 v0.10.9
+   Compiling ethnum v1.5.3
+    Checking once_cell v1.21.4
+   Compiling escape-bytes v0.1.1
+   Compiling cpufeatures v0.3.2
+   Compiling num-bigint v0.4.8
+    Checking ff v0.13.1
+   Compiling ahash v0.8.17
+    Checking base16ct v0.2.0
+    Checking either v1.19.0
+    Checking arrayvec v0.7.9
+   Compiling thiserror v1.0.69
+    Checking itertools v0.13.0
+   Compiling darling_core v0.24.1
+    Checking group v0.13.0
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.2
+    Checking allocator-api2 v0.2.22
+    Checking ppv-lite86 v0.2.21
+   Compiling libm v0.2.16
+    Checking rand_chacha v0.3.1
+    Checking hashbrown v0.15.5
+    Checking rand v0.8.8
+    Checking digest v0.11.3
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling serde_derive v1.0.230
+   Compiling enum-ordinalize-derive v4.4.2
+   Compiling zeroize_derive v1.5.0
+   Compiling cfg_eval v0.1.2
+    Checking ark-std v0.5.0
+   Compiling ark-serialize-derive v0.5.0
+   Compiling thiserror-impl v1.0.69
+   Compiling ark-ff-macros v0.5.0
+   Compiling enum-ordinalize v4.4.2
+   Compiling educe v0.6.0
+    Checking zeroize v1.9.2
+    Checking der v0.7.10
+   Compiling ark-ff-asm v0.5.0
+    Checking sec1 v0.7.3
+    Checking crypto-bigint v0.5.5
+    Checking ark-serialize v0.5.0
+    Checking signature v2.2.0
+    Checking hmac v0.12.1
+   Compiling indexmap v2.15.0
+    Checking rfc6979 v0.4.0
+   Compiling darling_macro v0.24.1
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling derive_arbitrary v1.3.2
+   Compiling darling v0.24.1
+   Compiling num-derive v0.4.2
+   Compiling serde_with_macros v3.25.0
+   Compiling curve25519-dalek v4.1.3
+    Checking elliptic-curve v0.13.8
+    Checking indexmap-nostd v0.4.0
+    Checking rand_core v0.10.1
+    Checking downcast-rs v1.2.1
+    Checking wasmi_core v0.13.0
+    Checking ecdsa v0.16.9
+    Checking wasmparser-nostd v0.100.2
+    Checking arbitrary v1.3.2
+   Compiling wasmparser v0.116.1
+    Checking keccak v0.2.3
+    Checking ark-ff v0.5.0
+   Compiling curve25519-dalek v5.1.0
+    Checking spin v0.9.9
+   Compiling prettyplease v0.2.37
+   Compiling fnv v1.0.7
+    Checking base64 v0.22.1
+    Checking hex v0.4.3
+   Compiling crate-git-revision v0.0.9
+   Compiling stellar-strkey v1.0.0
+   Compiling stellar-xdr v30.0.0
+   Compiling soroban-env-common v30.0.1
+    Checking serde_with v3.25.0
+    Checking wasmi_arena v0.4.1
+    Checking sponge-cursor v0.1.0
+   Compiling getrandom v0.4.4
+    Checking smallvec v1.16.6
+    Checking shake v0.1.0
+   Compiling darling_core v0.20.11
+    Checking soroban-wasmi v29.0.0
+    Checking primeorder v0.13.6
+    Checking ed25519 v2.2.3
+    Checking signature v3.0.0
+    Checking module-lattice v0.2.6
+    Checking keccak v0.1.6
+   Compiling rustix v1.1.6
+    Checking ark-poly v0.5.0
+    Checking static_assertions v1.1.0
+   Compiling soroban-env-host v30.0.1
+    Checking sha3 v0.10.9
+   Compiling darling_macro v0.20.11
+    Checking ml-dsa v0.1.3
+    Checking ed25519-dalek v2.2.0
+    Checking p256 v0.13.2
+    Checking ark-ec v0.5.0
+    Checking k256 v0.13.4
+   Compiling soroban-builtin-sdk-macros v30.0.1
+    Checking hex-literal v0.4.1
+    Checking bitflags v2.13.2
+    Checking linux-raw-sys v0.12.1
+   Compiling dtor-proc-macro v0.0.6
+   Compiling darling v0.20.11
+   Compiling soroban-sdk v30.0.0
+    Checking dtor v0.1.1
+   Compiling macro-string v0.1.4
+    Checking fastrand v2.5.0
+   Compiling heck v0.5.0
+   Compiling ctor-proc-macro v0.0.6
+   Compiling bytes-lit v0.0.6
+   Compiling visibility v0.1.1
+    Checking wait-timeout v0.2.1
+    Checking ctor v0.5.0
+    Checking soroban-spec v30.0.0
+    Checking quick-error v1.2.3
+    Checking bit-vec v0.10.2
+    Checking rand v0.10.5
+    Checking chacha20 v0.10.2
+    Checking rand_xorshift v0.5.0
+    Checking unarray v0.1.4
+    Checking regex-syntax v0.8.12
+    Checking bit-set v0.11.1
+    Checking core_detect v1.0.0
+    Checking ark-bls12-381 v0.5.0
+    Checking ark-bn254 v0.5.0
+    Checking tempfile v3.27.0
+    Checking rusty-fork v0.3.1
+    Checking proptest v1.12.0
+   Compiling soroban-meta v30.0.0
+   Compiling soroban-spec-rust v30.0.0
+   Compiling soroban-env-macros v30.0.1
+   Compiling soroban-sdk-macros v30.0.0
+    Checking soroban-ledger-snapshot v30.0.0
+    Checking hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.04s
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling libc v0.2.191
+   Compiling zeroize v1.9.2
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling subtle v2.6.1
+   Compiling const-oid v0.9.6
+   Compiling semver v1.0.28
+   Compiling num-traits v0.2.19
+   Compiling cpufeatures v0.2.17
+   Compiling byteorder v1.5.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling dyn-clone v1.0.20
+   Compiling hash32 v0.3.1
+   Compiling zerocopy v0.8.66
+   Compiling data-encoding v2.11.1
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling cmov v0.5.4
+   Compiling heapless v0.9.4
+   Compiling generic-array v0.14.9
+   Compiling ctutils v0.4.9
+   Compiling digest v0.10.7
+   Compiling rustc_version v0.4.1
+   Compiling escape-bytes v0.1.1
+   Compiling ethnum v1.5.3
+   Compiling getrandom v0.2.17
+   Compiling hybrid-array v0.4.16
+   Compiling sha2 v0.10.9
+   Compiling rand_core v0.6.4
+   Compiling once_cell v1.21.4
+   Compiling num-integer v0.1.47
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling cpufeatures v0.3.2
+   Compiling ff v0.13.1
+   Compiling der v0.7.10
+   Compiling base16ct v0.2.0
+   Compiling num-bigint v0.4.8
+   Compiling arrayvec v0.7.9
+   Compiling either v1.19.0
+   Compiling group v0.13.0
+   Compiling itertools v0.13.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling indexmap v2.15.0
+   Compiling sec1 v0.7.3
+   Compiling hex v0.4.3
+   Compiling signature v2.2.0
+   Compiling wasmparser v0.116.1
+   Compiling crypto-bigint v0.5.5
+   Compiling crate-git-revision v0.0.9
+   Compiling schemars v0.8.22
+   Compiling allocator-api2 v0.2.22
+   Compiling base64 v0.22.1
+   Compiling digest v0.11.3
+   Compiling stellar-strkey v1.0.0
+   Compiling stellar-xdr v30.0.0
+   Compiling hmac v0.12.1
+   Compiling hashbrown v0.15.5
+   Compiling fnv v1.0.7
+   Compiling rfc6979 v0.4.0
+   Compiling thiserror v1.0.69
+   Compiling libm v0.2.16
+   Compiling curve25519-dalek v4.1.3
+   Compiling elliptic-curve v0.13.8
+   Compiling ppv-lite86 v0.2.21
+   Compiling serde_with v3.25.0
+   Compiling ahash v0.8.17
+   Compiling static_assertions v1.1.0
+   Compiling rand_core v0.10.1
+   Compiling downcast-rs v1.2.1
+   Compiling indexmap-nostd v0.4.0
+   Compiling rand_chacha v0.3.1
+   Compiling arbitrary v1.3.2
+   Compiling wasmparser-nostd v0.100.2
+   Compiling rand v0.8.8
+   Compiling wasmi_core v0.13.0
+   Compiling ecdsa v0.16.9
+   Compiling ark-std v0.5.0
+   Compiling ark-serialize v0.5.0
+   Compiling soroban-env-common v30.0.1
+   Compiling keccak v0.2.3
+   Compiling curve25519-dalek v5.1.0
+   Compiling smallvec v1.16.6
+   Compiling ark-ff v0.5.0
+   Compiling spin v0.9.9
+   Compiling sponge-cursor v0.1.0
+   Compiling wasmi_arena v0.4.1
+   Compiling shake v0.1.0
+   Compiling primeorder v0.13.6
+   Compiling darling_core v0.20.11
+   Compiling signature v3.0.0
+   Compiling ed25519 v2.2.3
+   Compiling module-lattice v0.2.6
+   Compiling keccak v0.1.6
+   Compiling sha3 v0.10.9
+   Compiling ml-dsa v0.1.3
+   Compiling soroban-wasmi v29.0.0
+   Compiling darling_macro v0.20.11
+   Compiling ed25519-dalek v2.2.0
+   Compiling p256 v0.13.2
+   Compiling getrandom v0.4.4
+   Compiling k256 v0.13.4
+   Compiling ark-poly v0.5.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling hex-literal v0.4.1
+   Compiling bitflags v2.13.2
+   Compiling dtor v0.1.1
+   Compiling darling v0.20.11
+   Compiling soroban-sdk v30.0.0
+   Compiling fastrand v2.5.0
+   Compiling rustix v1.1.6
+   Compiling ctor v0.5.0
+   Compiling wait-timeout v0.2.1
+   Compiling soroban-spec v30.0.0
+   Compiling quick-error v1.2.3
+   Compiling bit-vec v0.10.2
+   Compiling rand v0.10.5
+   Compiling ark-ec v0.5.0
+   Compiling bit-set v0.11.1
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling regex-syntax v0.8.12
+   Compiling core_detect v1.0.0
+   Compiling unarray v0.1.4
+   Compiling tempfile v3.27.0
+   Compiling rusty-fork v0.3.1
+   Compiling ark-bls12-381 v0.5.0
+   Compiling ark-bn254 v0.5.0
+   Compiling proptest v1.12.0
+   Compiling soroban-meta v30.0.0
+   Compiling soroban-spec-rust v30.0.0
+   Compiling soroban-env-macros v30.0.1
+   Compiling soroban-sdk-macros v30.0.0
+   Compiling soroban-env-host v30.0.1
+   Compiling soroban-ledger-snapshot v30.0.0
+   Compiling hold_capture v0.1.0 (/workspace/stellar-hack/contracts/hold_capture)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.15s
+     Running unittests src/lib.rs (target/debug/build/hold_capture/170f47b6f95274a0/out/hold_capture-170f47b6f95274a0)
+
+running 67 tests
+test test::e05_not_yet_expired ... ok
+test test::e08_exceeds_max ... ok
+test test::e03_pre_approval_expired ... ok
+test test::e01_already_collected ... ok
+test test::e02_not_found_including_tampered_receiver ... ok
+test test::e04_authorization_expired ... ok
+test test::e12_fee_receiver_missing ... ok
+test test::e07_invalid_amount ... ok
+test test::e06_refund_expired ... ok
+test test::e13_bad_deadlines ... ok
+test test::e10_exceeds_refundable ... ok
+test test::e19_window_too_long ... ok
+test test::e14_bad_fee_bounds ... ok
+test test::e09_exceeds_capturable ... ok
+test test::e15_invalid_refund_source ... ok
+test test::e16_nothing_to_release ... ok
+test test::e21_invalid_party_self_address ... ok
+test test::e11_fee_out_of_bounds ... ok
+test test::e_validation_order_matches_spec ... ok
+test test::review2::a6_self_address_all_paths ... ok
+test test::review2::a2_evil_token_reentry_is_blocked ... ok
+test test::review2::a4_outbound_fee_token_breaks_conservation_between_holds ... ok
+test test::review2::a1_control_with_all_auths_mocked ... ok
+test test::review2::a1_evil_token_cannot_drain_real_token_pool ... ok
+test test::review2::a3_lying_token_isolated_from_real_pool ... ok
+test test::review2::a7_charge_is_atomic ... ok
+test test::review2::a8_payer_equals_operator_supported ... ok
+test test::review::r2_receiver_is_contract_rejected ... ok
+test test::review::r3_fee_receiver_is_contract_rejected ... ok
+test test::review::r1_ttl_covers_10_day_window_with_network_settings ... ok
+test test::review::r4_payer_is_contract_cannot_hold ... ok
+test test::review::r6_role_separation ... ok
+test test::review::r9_fuzz_setup_still_valid ... ok
+test test::review::r8_overflow_safe ... ok
+test test::t01_authorize_moves_funds_into_escrow ... ok
+test test::review::r7_boundary_race_and_post_reclaim_state ... ok
+test test::review2::t2_entry_alive_at_refund_expiry_boundaries ... ok
+test test::t02_partial_capture_hotel_example ... ok
+test test::t04_charge_is_authorize_plus_full_capture ... ok
+test test::t03_two_captures_then_void ... ok
+test test::t05_refund_from_receiver ... ok
+test test::t06_refund_from_operator ... ok
+test test::review::r5_min_fee_not_evadable_by_tiny_captures ... ok
+test test::t07_refunds_sum_to_refundable_then_stop ... ok
+test test::t25_authorize_without_payer_auth_fails ... ok
+test test::t09_zero_fee_without_fee_receiver ... ok
+test test::t26_authorize_without_operator_auth_fails ... ok
+test test::t10_payment_id_deterministic_and_field_sensitive ... ok
+test test::t08_reclaim_at_exactly_the_deadline ... ok
+test test::t26b_precise_auths_succeed_and_payer_tree_must_include_transfer ... ok
+test test::t28_operator_cannot_reclaim ... ok
+test test::t27_non_operator_cannot_capture_or_void ... ok
+test test::t29_payer_auth_tree_is_call_args_plus_transfer ... ok
+test test::t34a_fee_on_receipt_token_rejected ... ok
+test test::t34b_sender_fee_token_rejected_on_every_payout ... ok
+test test::t32_events_exact_and_released_distinguishes_void_and_reclaim ... ok
+test test::t34c_capture_extends_instance_ttl_after_17_idle_days ... ok
+test test::t34f_fuzz_harness_registers_contract_with_unit_args ... ok
+test test::t34e_payer_equals_operator_with_one_auth ... ok
+test test::t36_get_state_unknown_is_none_and_wanted_ttl_caps ... ok
+test test::t34d_every_state_change_extends_instance_ttl ... ok
+test test::t35_zero_fee_capture_makes_no_zero_value_transfer ... ok
+test test::review2::a5_fee_cap_not_exceeded_by_splitting ... ok
+test test::t33_cumulative_floor_fee ... ok
+test test::review2::t1_ttl_sweep_1_to_120_days_live_settings ... ok
+test test::t31_ttl_covers_refund_window_1_to_120_days_and_late_capture ... ok
+test test::props::props_invariants_hold_after_every_op ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.95s
+
+     Running tests/wasm_budget.rs (target/debug/build/hold_capture/2f684cfca4a0a17f/out/wasm_budget-2f684cfca4a0a17f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+✔ classifyCode: missing, live, archived, boundary (1.022711ms)
+✔ planDeploy orders the steps per state (0.656646ms)
+✔ live code entry: no upload, no restore; create then extend code + instance (3.158853ms)
+✔ archived code entry: RestoreFootprint on the code key first, then create and extend (1.416376ms)
+✔ missing code entry: upload first (0.641156ms)
+✔ spending cap stops before the step that would exceed it, with a clear message (1.26885ms)
+✔ capFromEnv parses XLM and rejects junk (0.261825ms)
+✔ committed WASM matches wasm/SHA256SUMS (1.533717ms)
+✔ a tampered WASM is refused (1.537029ms)
+✔ code ledger key is built from the hash (0.738296ms)
+✔ authorize -> capture part -> void rest gives "captured, rest voided" and zero capturable (1.295733ms)
+✔ payer reclaim after expiry is reported as reclaimed by payer (0.148715ms)
+✔ partial and full refunds (0.185407ms)
+✔ open holds and multiple payments are kept apart and ordered by first ledger (0.293426ms)
+✔ unknown event types are ignored (6.704449ms)
+✔ scenes: a payment touched by scenes A and B gets both names; unknown gets "Payment n" (0.252895ms)
+✔ units formatting and contract ID check (0.283379ms)
+✔ toUnits parses decimals exactly (no floats) (0.805009ms)
+✔ toUnits rejects bad input (0.273435ms)
+✔ fromUnits formats with at least two decimals (0.317654ms)
+✔ round trip (0.230954ms)
+✔ links and table (1.302874ms)
+✔ spec exposes every public function from SPEC section 5 (0.733612ms)
+✔ error table maps codes 1..21 to names and the doc messages the SDK returns (0.335064ms)
+✔ accepts exactly authorize -> token.transfer(payer, contract, amount) (4.018308ms)
+✔ flags a different amount, recipient, token, signer or extra call (2.741134ms)
+✔ signOwnEntries refuses when the required signer set differs from the offered keys (1.625146ms)
+✔ signOwnEntries signs only the offered address and checks nothing is left (1.174797ms)
+✔ TESTNET_USDC points to the official Stellar testnet USDC SAC (0.639349ms)
+✔ resolveTokenOption handles default tusdc, usdc, custom C... and rejects invalid values (1.212815ms)
+✔ standalone facilitator + meter-api HTTP endpoints, paymentFlow=escrow, and rejection paths (73.222991ms)
+✔ standalone server CLIs print usage and exit 0 with --help (647.9652ms)
+✔ header names follow x402 v2 transport (1.09085ms)
+✔ base64 JSON header round trip (0.350369ms)
+✔ PaymentInfo JSON round trip keeps bigints exact (0.35571ms)
+✔ infoFromJson rejects unknown fields, bad numbers and missing addresses (0.523572ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1197.900615
+secret scan: 5 patterns x (working tree + 31 commits)
+secret scan: clean
+check: all passed
+exit 0

@@ -1,0 +1,46 @@
+DEMO_OFFLINE=1: no network. Running the Node tests (cargo not found, Rust tests skipped).
+✔ classifyCode: missing, live, archived, boundary (0.746524ms)
+✔ planDeploy orders the steps per state (0.712024ms)
+✔ live code entry: no upload, no restore; create then extend code + instance (3.605454ms)
+✔ archived code entry: RestoreFootprint on the code key first, then create and extend (1.206462ms)
+✔ missing code entry: upload first (0.708429ms)
+✔ spending cap stops before the step that would exceed it, with a clear message (1.198657ms)
+✔ capFromEnv parses XLM and rejects junk (0.271734ms)
+✔ committed WASM matches wasm/SHA256SUMS (1.534365ms)
+✔ a tampered WASM is refused (0.724533ms)
+✔ code ledger key is built from the hash (0.743568ms)
+✔ authorize -> capture part -> void rest gives "captured, rest voided" and zero capturable (1.366167ms)
+✔ payer reclaim after expiry is reported as reclaimed by payer (0.15401ms)
+✔ partial and full refunds (0.289894ms)
+✔ open holds and multiple payments are kept apart and ordered by first ledger (1.191966ms)
+✔ unknown event types are ignored (6.938832ms)
+✔ scenes: a payment touched by scenes A and B gets both names; unknown gets "Payment n" (0.362531ms)
+✔ units formatting and contract ID check (0.281887ms)
+✔ toUnits parses decimals exactly (no floats) (0.80869ms)
+✔ toUnits rejects bad input (0.242623ms)
+✔ fromUnits formats with at least two decimals (0.211738ms)
+✔ round trip (0.225803ms)
+✔ links and table (0.357423ms)
+✔ spec exposes every public function from SPEC section 5 (0.764162ms)
+✔ error table maps codes 1..21 to names and the doc messages the SDK returns (0.396734ms)
+✔ accepts exactly authorize -> token.transfer(payer, contract, amount) (4.254873ms)
+✔ flags a different amount, recipient, token, signer or extra call (2.730714ms)
+✔ signOwnEntries refuses when the required signer set differs from the offered keys (2.379977ms)
+✔ signOwnEntries signs only the offered address and checks nothing is left (1.311773ms)
+✔ TESTNET_USDC points to the official Stellar testnet USDC SAC (0.605202ms)
+✔ resolveTokenOption handles default tusdc, usdc, custom C... and rejects invalid values (1.166792ms)
+✔ standalone facilitator + meter-api HTTP endpoints, paymentFlow=escrow, and rejection paths (75.207251ms)
+✔ standalone server CLIs print usage and exit 0 with --help (649.582175ms)
+✔ header names follow x402 v2 transport (1.062499ms)
+✔ base64 JSON header round trip (0.404948ms)
+✔ PaymentInfo JSON round trip keeps bigints exact (0.336956ms)
+✔ infoFromJson rejects unknown fields, bad numbers and missing addresses (0.416158ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1201.268904
+OFFLINE RESULT: PASS

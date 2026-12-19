@@ -21,17 +21,26 @@
 - qa-long v4 on the clean tree at f7e5b7a: fuzz 18,587 runs in 601 s, exit 0, 0 crashes; mutants 27 caught, 7 unviable, 0 missed, exit 0.
 - `npm run check` exit 0 (check-v4.txt); demo run 13 exit 0, PASS (demo-run-13.txt).
 
+## 18–19 Dec 2026 updates
+- **1,800 s fuzz run (18 Dec, commit `68a9931`):** 47,668 runs in 1,801 s on `707f904`, exit 0, 0 crash artifacts (`docs/evidence/fuzz-1800s.txt`).
+- **x402 & testnet USDC upgrade (19 Dec, commits `31f095a`, `6ff7076`):**
+  - Fixed `paymentFlow` to `"escrow"` (v1.1 alignment) in `x402/meter-api.mjs` and `x402/facilitator.mjs`.
+  - Added standalone runnable HTTP servers (`npm run facilitator`, `npm run meter-api`) and verified them live on Stellar testnet (`docs/evidence/x402-standalone-testnet.txt`).
+  - Added official Stellar testnet USDC support (`--token usdc` / `--check-token`), verified on-chain against `CBIELTK6…XQDAMA` (`docs/evidence/testnet-usdc-check.txt`).
+  - Updated README and prior-art docs: cited upstream `x402-foundation/x402` issue #4122 and open PR #4124, Rail402 `upto`, comparison table, "Verify on testnet" section (run 14), and Varial (formerly Freighter) naming.
+  - Contract source (`contracts/hold_capture/src`) and judged WASM (`7dbd2d5e…4624`) were not touched.
+- **Full verification (19 Dec):** `npm run check` exit 0 (67 Rust + 36 Node tests + secret scan across 31 commits, `check-v5.txt`), demo run 14 PASS (`demo-run-14.txt`), Playwright e2e 7/7 PASS (`e2e-run-3.txt`), clean-clone judge run PASS (`independent-run-v4.md`, `offline-v4.txt`, `demo-run-15-cleanclone.txt`).
+
 ## Next steps
 1. **On or after 24 Dec 2026, 00:30 MUT:**
    - Run `node scripts/archive-restore-check.mjs | tee docs/evidence/archive-restore-result.txt`.
    - Fill VERIFICATION row D5 and commit the result files.
-2. Abhay runs docs/freighter-manual-test.md (VERIFICATION #17).
+2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
 3. Push to GitHub (when Abhay decides). After that, CI #19 and a reproducible release #20.
 4. Independent review on a different machine, plus Windows or macOS (#21). Also a screen-reader pass and Firefox/Safari.
-5. The 1,800 s fuzz run (Day 12 plan).
 
 ## Open points
 - The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy, up to about 20 XLM.
 - If RPC stops returning an archived code entry after eviction, the deploy takes the "missing" path and re-uploads. Whether that restores the entry automatically will be seen in the D5 check.
 - The generated bindings pin stellar-sdk ^16, while the demo uses 17.5.0. The CLI bindings command is deprecated.
-- The x402 draft follows the auth-capture v1.0 fee style. It has not been checked against upstream v1.1 (PR 3197).
+- The x402 draft uses `paymentFlow: "escrow"`, v1.0-style `fee_bps`, and `POST /capture` + `POST /void` extension endpoints; differences from upstream v1.1 and open Stellar PR #4124 are documented in `docs/x402-auth-capture-stellar.md`.
