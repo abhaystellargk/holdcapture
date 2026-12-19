@@ -1,14 +1,14 @@
 // Local x402 facilitator for the Stellar auth-capture binding (draft).
-// Standard endpoints: GET /supported, POST /verify, POST /settle (settle = place the hold with the payer's signed entry).
+// Standard endpoints: GET /health, GET /supported, POST /verify, POST /settle (settle = place the hold with the payer's signed entry).
 // Extension endpoints for the auth-capture flow: POST /capture, POST /void (operator actions; not in the x402 core spec).
 // It holds the operator key (in memory) and is the transaction source: it pays every fee.
-import { Operation, TransactionBuilder, xdr, Address, rpc } from '@stellar/stellar-sdk';
+import { Operation, xdr, Address, rpc } from '@stellar/stellar-sdk';
 import { SCHEME, NETWORK, X402_VERSION, infoFromJson } from './encoding.mjs';
 import { listen } from './http.mjs';
 
 const enc = (v) => v.toXDR('base64');
 
-export async function createFacilitator({ chain, operator, hold }) {
+export async function createFacilitator({ chain, operator, hold, port = 0, host = '127.0.0.1' }) {
   const spec = hold.client.spec;
   const contractId = hold.contractId;
   const errorByCode = hold.errors;
@@ -35,6 +35,9 @@ export async function createFacilitator({ chain, operator, hold }) {
       if (acc.scheme !== SCHEME || acc.network !== NETWORK || requirements.scheme !== SCHEME || requirements.network !== NETWORK) return bad('scheme/network mismatch');
       for (const k of ['amount', 'asset', 'payTo']) if (String(acc[k]) !== String(requirements[k])) return bad('accepted.' + k + ' differs from the requirements');
       const ex = requirements.extra || {};
+      if (ex.paymentFlow !== undefined && ex.paymentFlow !== 'escrow') {
+        return bad('unsupported paymentFlow: ' + ex.paymentFlow + ' (this facilitator settles holds via escrow flow)');
+      }
       if (ex.contractId !== contractId || ex.operator !== operator.publicKey()) return bad('requirements name another contract or operator');
       const p = paymentPayload.payload || {};
       const info = infoFromJson(p.paymentInfo || {});
@@ -68,7 +71,7 @@ export async function createFacilitator({ chain, operator, hold }) {
       if (rpc.Api.isSimulationError(sim)) return bad('authorize rejected in simulation: ' + contractError(sim.error));
       return { isValid: true, payer: info.payer, tx, sim, info, amount };
     } catch (e) {
-      return bad('malformed payload: ' + String(e && e.message || e));
+      return bad('malformed payload: ' + String((e && e.message) || e));
     }
   }
 
@@ -90,21 +93,23 @@ export async function createFacilitator({ chain, operator, hold }) {
 
   async function capture({ paymentInfo, amount, feeBps }) {
     const res = await hold.capture(infoFromJson(paymentInfo), BigInt(amount), feeBps);
-    return res.ok ? { success: true, transaction: res.hash, fee: res.fee.toString(), rent: String(res.rent || 0n) } : { success: false, errorReason: res.error.name + ' (' + res.error.code + ')' };
+    return res.ok ? { success: true, transaction: res.hash, fee: res.fee.toString(), rent: res.rent.toString() } : { success: false, errorReason: res.error.name + ' (' + res.error.code + ')' };
   }
+
   async function voidHold({ paymentInfo }) {
     const res = await hold.voidHold(infoFromJson(paymentInfo));
-    return res.ok ? { success: true, transaction: res.hash, fee: res.fee.toString(), rent: String(res.rent || 0n) } : { success: false, errorReason: res.error.name + ' (' + res.error.code + ')' };
+    return res.ok ? { success: true, transaction: res.hash, fee: res.fee.toString(), rent: res.rent.toString() } : { success: false, errorReason: res.error.name + ' (' + res.error.code + ')' };
   }
 
   const http = await listen(async ({ method, path, body }) => {
-    if (method === 'GET' && path === '/supported') return { body: { kinds: [{ x402Version: X402_VERSION, scheme: SCHEME, network: NETWORK, extra: { contractId, operator: operator.publicKey() } }] } };
-    if (method !== 'POST') return { status: 404, body: { error: 'not found' } };
+    if (method === 'GET' && path === '/health') return { body: { ok: true, scheme: SCHEME, network: NETWORK, contractId, operator: operator.publicKey() } };
+    if (method === 'GET' && path === '/supported') return { body: { kinds: [{ x402Version: X402_VERSION, scheme: SCHEME, network: NETWORK, extra: { contractId, operator: operator.publicKey(), paymentFlow: 'escrow' } }] } };
+    if (method !== 'POST' || !body) return { status: 404, body: { error: 'not found' } };
     if (path === '/verify') return { body: await verify(body.paymentPayload, body.paymentRequirements) };
     if (path === '/settle') return { body: await settle(body.paymentPayload, body.paymentRequirements) };
     if (path === '/capture') return { body: await capture(body) };
     if (path === '/void') return { body: await voidHold(body) };
     return { status: 404, body: { error: 'not found' } };
-  });
-  return { url: http.url, close: http.close, verify, settle, capture, voidHold };
+  }, { port, host });
+  return { url: http.url, port: http.port, close: http.close, verify, settle };
 }

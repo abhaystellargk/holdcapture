@@ -11,6 +11,8 @@
   "scripts": {
     "demo": "node demo.mjs",
     "demo:offline": "DEMO_OFFLINE=1 node demo.mjs",
+    "facilitator": "node x402/facilitator-server.mjs",
+    "meter-api": "node x402/meter-api-server.mjs",
     "test": "node --test client/*.test.mjs",
     "secret-scan": "node scripts/secret-scan.mjs",
     "check": "sh scripts/check.sh",

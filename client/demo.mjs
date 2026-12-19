@@ -4,10 +4,10 @@ import { readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Keypair } from '@stellar/stellar-sdk';
+import { Asset, Keypair, Operation } from '@stellar/stellar-sdk';
 import { Chain, TESTNET, sleep } from './chain.mjs';
 import { loadVerifiedWasm, deployContract, SpendCapError } from './deploy.mjs';
-import { issueTestToken, TOKEN_DECIMALS } from './token.mjs';
+import { issueTestToken, resolveTokenOption, inspectSep41Token, TOKEN_DECIMALS } from './token.mjs';
 import { HoldClient, addressEntries } from './ops.mjs';
 import { checkPayerEntry } from './sign.mjs';
 import { sceneE } from './scene-e.mjs';
@@ -20,8 +20,41 @@ const log = (...a) => console.log(...a);
 
 class AssertionFailure extends Error {}
 
+function parseTokenFlag(argv) {
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--token' && argv[i + 1]) return argv[i + 1];
+    if (argv[i].startsWith('--token=')) return argv[i].slice('--token='.length);
+  }
+  return process.env.HOLD_CAPTURE_TOKEN || '';
+}
+
 export async function main(argv = []) {
   if (process.env.DEMO_OFFLINE === '1') return offline();
+  const checkTokenOnly = argv.includes('--check-token');
+  const rawToken = parseTokenFlag(argv) || (checkTokenOnly ? 'usdc' : '');
+  const tokOpt = resolveTokenOption(rawToken);
+  if (checkTokenOnly) {
+    if (tokOpt.mode !== 'sac') {
+      log('--check-token requires --token usdc or --token C... (a deployed SEP-41 token contract).');
+      return 2;
+    }
+    const chain = new Chain(TESTNET);
+    const health = await chain.health();
+    if (health !== 'healthy') throw new Error('RPC not healthy: ' + health);
+    const probe = Keypair.random();
+    await chain.friendbot(probe.publicKey());
+    const meta = await inspectSep41Token(chain, tokOpt.contractId, probe.publicKey());
+    const sacSelfBal = await chain.tokenBalance(tokOpt.contractId, tokOpt.contractId, probe.publicKey());
+    log('HoldCapture SEP-41 token check (' + new Date().toISOString() + ')');
+    log('  label    : ' + tokOpt.label);
+    log('  contract : ' + meta.tokenId + '  ' + contractLink(meta.tokenId));
+    log('  name     : ' + meta.name);
+    log('  symbol   : ' + meta.symbol);
+    log('  decimals : ' + meta.decimals);
+    log('  balance() simulation: ok (contract self-balance ' + sacSelfBal + ')');
+    log('TOKEN CHECK: PASS');
+    return 0;
+  }
   const fast = argv.includes('--fast');
   const countdown = fast ? 20 : 45;
   const chain = new Chain(TESTNET);
@@ -62,19 +95,59 @@ export async function main(argv = []) {
   if (health !== 'healthy') throw new Error('RPC not healthy: ' + health);
 
   const issuer = Keypair.random();
-  const payer = Keypair.random();
+  const payer = tokOpt.mode === 'sac' && process.env.PAYER_SECRET ? Keypair.fromSecret(process.env.PAYER_SECRET.trim()) : Keypair.random();
   const operator = Keypair.random();
   const receiver = Keypair.random();
   const feeRecv = Keypair.random();
   const who = { payer, operator, receiver, 'fee receiver': feeRecv };
-  log('\n== Setup: 5 new accounts via Friendbot (keys live only in this process)');
-  for (const [n, k] of Object.entries({ issuer, ...who })) log('  ' + n.padEnd(13) + k.publicKey());
-  await Promise.all([issuer, payer, operator, receiver, feeRecv].map((k) => chain.friendbot(k.publicKey())));
+  let tok;
+  let tokenLabel = 'TUSDC';
+  let payerStartBalance = U('500');
 
-  log('\n== Setup: test dollar (TUSDC, 7 decimals) and its token contract');
-  const tok = await issueTestToken(chain, issuer, [payer, receiver, feeRecv], payer, '500');
-  for (const t of tok.txs) log('  ' + t.label + '  ' + txLink(t.hash) + '  fee ' + xlm(t.fee));
-  log('  token ' + tok.tokenId);
+  if (tokOpt.mode === 'tusdc') {
+    log('\n== Setup: 5 new accounts via Friendbot (keys live only in this process)');
+    for (const [n, k] of Object.entries({ issuer, ...who })) log('  ' + n.padEnd(13) + k.publicKey());
+    await Promise.all([issuer, payer, operator, receiver, feeRecv].map((k) => chain.friendbot(k.publicKey())));
+
+    log('\n== Setup: test dollar (TUSDC, 7 decimals) and its token contract');
+    tok = await issueTestToken(chain, issuer, [payer, receiver, feeRecv], payer, '500');
+    for (const t of tok.txs) log('  ' + t.label + '  ' + txLink(t.hash) + '  fee ' + xlm(t.fee));
+    log('  token ' + tok.tokenId);
+  } else {
+    log('\n== Setup: external SEP-41 token (' + tokOpt.label + ')');
+    const toFund = process.env.PAYER_SECRET ? [operator, receiver, feeRecv] : [operator];
+    await Promise.all(toFund.map((k) => chain.friendbot(k.publicKey())));
+    const meta = await inspectSep41Token(chain, tokOpt.contractId, operator.publicKey());
+    tokenLabel = String(meta.symbol || tokOpt.code || 'TOKEN');
+    log('  contract : ' + meta.tokenId + '  ' + contractLink(meta.tokenId));
+    log('  name     : ' + meta.name + ' | symbol: ' + tokenLabel + ' | decimals: ' + meta.decimals);
+    if (Number(meta.decimals) !== TOKEN_DECIMALS) {
+      log('STOPPED: HoldCapture demo expects 7-decimal token units; found decimals=' + meta.decimals);
+      return 2;
+    }
+    if (!process.env.PAYER_SECRET) {
+      log('\nNOTE: Official testnet ' + tokenLabel + ' cannot be minted by Friendbot.');
+      log('To run the full demo with ' + tokenLabel + ', fund a testnet account (e.g. https://faucet.circle.com/) with >= 250 ' + tokenLabel + ' and run:');
+      log('  PAYER_SECRET=S... node demo.mjs --token ' + (rawToken || 'usdc'));
+      log('For zero-setup SEP-41 verification of ' + tokenLabel + ', run:');
+      log('  node demo.mjs --token ' + (rawToken || 'usdc') + ' --check-token');
+      return 2;
+    }
+    const startBal = await chain.tokenBalance(tokOpt.contractId, payer.publicKey(), operator.publicKey());
+    if (startBal < U('250')) {
+      log('STOPPED: payer ' + payer.publicKey() + ' has ' + F(startBal) + ' ' + tokenLabel + ' (demo needs at least 250.00 ' + tokenLabel + ').');
+      return 2;
+    }
+    payerStartBalance = startBal;
+    const txs = [];
+    if (tokOpt.issuer) {
+      const asset = new Asset(tokOpt.code, tokOpt.issuer);
+      const ops = [receiver, feeRecv].map((h) => Operation.changeTrust({ asset, source: h.publicKey() }));
+      const tl = await chain.submit(await chain.build(operator.publicKey(), ops), [operator, receiver, feeRecv], tokenLabel + ' trustlines');
+      txs.push({ label: tokenLabel + ' trustlines (receiver, fee receiver)', hash: tl.hash, fee: tl.fee });
+    }
+    tok = { tokenId: tokOpt.contractId, txs };
+  }
 
   log('\n== Setup: deploy the committed WASM (JS SDK only)');
   let dep;
@@ -92,7 +165,7 @@ export async function main(argv = []) {
   const C = dep.contractId;
 
   const bal = (addr) => chain.tokenBalance(tok.tokenId, addr, operator.publicKey());
-  const expected = { payer: U('500'), receiver: 0n, 'fee receiver': 0n, contract: 0n };
+  const expected = { payer: payerStartBalance, receiver: 0n, 'fee receiver': 0n, contract: 0n };
   const addrOf = (n) => (n === 'contract' ? C : who[n].publicKey());
   const checkBalances = async (scene, names) => {
     for (const n of names) {
@@ -195,7 +268,7 @@ export async function main(argv = []) {
   }
 
   // ---------------------------------------------------------------- summary
-  log('\n== Final balances (TUSDC): expected vs actual');
+  log('\n== Final balances (' + tokenLabel + '): expected vs actual');
   const rows = [];
   for (const n of ['payer', 'receiver', 'fee receiver', 'contract']) {
     const a = await bal(addrOf(n));
