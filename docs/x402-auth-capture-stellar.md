@@ -1,13 +1,17 @@
 # x402 "auth-capture" scheme: Stellar (Soroban) binding (DRAFT)
 
 > **Status: unofficial draft.** It has not been reviewed by the x402 maintainers and has not been interop-tested with any other implementation.
-> There is **no standalone server or CLI**: the modules in `x402/` are libraries, started and exercised only inside Scene E of `node demo.mjs`.
-> It mirrors the EVM auth-capture binding's flow. The reference code in this repo is `x402/` (facilitator, meter API, agent), and it is exercised by Scene E of `node demo.mjs` on testnet.
+> **Upstream context:** `specs/schemes/auth-capture/scheme_auth_capture_stellar.md` on `x402-foundation/x402` `main` still returns 404 (checked 18 Dec 2026),
+> but an open, unmerged upstream proposal exists: [issue #4122](https://github.com/x402-foundation/x402/issues/4122) and
+> [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, reviewed 17 Nov 2026). See §6 below for the exact differences.
+>
+> **Runnable services:** `npm run facilitator` (`x402/facilitator-server.mjs`) and `npm run meter-api` (`x402/meter-api-server.mjs`) run as standalone HTTP servers on Stellar testnet,
+> and the same library modules are exercised end-to-end inside Scene E of `node demo.mjs`.
 
 ## 1. Flow
 ```
 agent ──GET /job──────────────────────────────▶ resource server (meter API)
-agent ◀─402 + PAYMENT-REQUIRED (accepts[auth-capture])──
+agent ◀─402 + PAYMENT-REQUIRED (accepts[auth-capture, paymentFlow="escrow"])──
 agent: build PaymentInfo, simulate authorize(info, hold), sign ONLY its own SorobanAuthorizationEntry
 agent ──GET /job + PAYMENT-SIGNATURE (payload)─▶ resource server ──/verify, /settle──▶ facilitator ──authorize tx──▶ Soroban
                                                  resource server runs the job, then ──/capture(actual)── and ──/void── ▶ facilitator
@@ -34,7 +38,7 @@ The legacy `X-PAYMENT` header (v1) is not used.
   "payTo": "G...receiver",
   "maxTimeoutSeconds": 300,
   "extra": {
-    "paymentFlow": "authorization",    // or "escrow"-style charge (authorize + capture in one call)
+    "paymentFlow": "escrow",           // "escrow" = authorize hold -> capture/void; ("authorization" = one-shot charge, not used by this facilitator)
     "contractId": "C...HoldCapture",
     "operator": "G...facilitator operator",
     "preApprovalDeadline": "<unix s>", "captureDeadline": "<unix s>", "refundDeadline": "<unix s>",
@@ -43,6 +47,7 @@ The legacy `X-PAYMENT` header (v1) is not used.
   }
 }
 ```
+Per upstream x402 `auth-capture` v1.1 (`scheme_auth_capture.md`), `paymentFlow: "escrow"` means `settle (authorize) → resource → settle (capture/void)`, whereas `"authorization"` means `verify → resource → settle (charge)` with no hold. This facilitator only settles `"escrow"` holds and rejects `"authorization"` at `/verify`.
 
 ## 4. PaymentPayload (`PAYMENT-SIGNATURE`)
 ```json
@@ -61,9 +66,10 @@ The legacy `X-PAYMENT` header (v1) is not used.
 Integers are decimal strings. `paymentInfo` is exactly the contract's `PaymentInfo` struct, and every field feeds the on-chain payment id.
 
 ## 5. Facilitator
-- **GET /supported** returns `{ kinds: [{ x402Version: 2, scheme: "auth-capture", network: "stellar:testnet", extra: { contractId, operator } }] }`.
+- **GET /health** returns `{ ok: true, scheme, network, contractId, operator }`.
+- **GET /supported** returns `{ kinds: [{ x402Version: 2, scheme: "auth-capture", network: "stellar:testnet", extra: { contractId, operator, paymentFlow: "escrow" } }] }`.
 - **POST /verify** `{ paymentPayload, paymentRequirements }` returns `{ isValid, invalidReason?, payer? }`. Checks, in order:
-  1. version, scheme and network; `accepted` amount, asset and payTo equal the requirements; the contract and operator are this facilitator's;
+  1. version, scheme, network and `paymentFlow` (`"escrow"` or omitted); `accepted` amount, asset and payTo equal the requirements; the contract and operator are this facilitator's;
   2. business terms: paymentInfo.operator, receiver = payTo, token = asset, hold ≤ amount and ≤ max_amount, fee bounds and fee receiver, capture and refund deadlines equal `extra`;
   3. the entry has address credentials for paymentInfo.payer, and its signature expiry ledger is in the future;
   4. **exact-invocation check:** the facilitator simulates `authorize(paymentInfo, amount)` in recording mode. The recorded payer invocation tree (authorize → token.transfer(payer, contract, amount)) must be byte-identical (XDR) to the signed entry's `rootInvocation`. Any change to paymentInfo or amount after signing fails here;
@@ -71,10 +77,10 @@ Integers are decimal strings. `paymentInfo` is exactly the contract's `PaymentIn
 - **POST /settle**: the same checks, then the facilitator submits the operator-source transaction carrying `[operator source-account entry, payer entry]`. It returns `{ success, transaction, network, payer, extensions: { paymentId, held, fee, rent } }`.
 - **Extension, POST /capture** `{ paymentInfo, amount, feeBps }` and **POST /void** `{ paymentInfo }`: operator actions after settle. They are not part of the x402 core spec.
 
-## 6. Fees: difference from the EVM binding
-The EVM binding's v1.1 escrow passes an absolute `feeAmount` to charge/capture, bounded by min/max bps; its v1.0 escrow takes `uint16 feeBps`.
-This binding follows the **v1.0 style**: the payer signs `min_fee_bps..max_fee_bps` and a fee receiver, and the operator picks `fee_bps` at capture.
-Fees use a cumulative floor (total fee = floor(Σ amount×bps / 10,000)), so they never exceed the chosen bps over split captures.
+## 6. Differences from upstream EVM v1.1 and open Stellar PR #4124
+- **Fees:** Upstream EVM v1.1 and PR #4124 pass an absolute `feeAmount` to `charge`/`capture`, bounded by min/max bps. HoldCapture follows the v1.0 style: the payer signs `min_fee_bps..max_fee_bps` and `fee_receiver`, and the operator picks `fee_bps` at capture. Fees use a cumulative floor (`total fee = floor(Σ amount×bps / 10,000)`) stored in `PaymentState`, so split captures never exceed the chosen bps.
+- **Server consent on lifecycle ops:** PR #4124 requires an on-chain `receiver_authorizer` (or `payTo`) Soroban auth entry on every `charge`, `capture`, `void` and `refund`, and uses a separate `funder` address for refunds. HoldCapture requires only `operator.require_auth()` on `capture` and `void_hold` (no second receiver auth entry), and allows either `operator` or `receiver` to fund and authorize `refund`.
+- **Lifecycle transport:** Upstream v1.1 and PR #4124 route `capture`, `void` and `refund` through `POST /settle` with `payload.type`, and support sync capture-and-void via `voidRemainder`. HoldCapture currently exposes separate extension endpoints `POST /capture` and `POST /void`.
 
 ## 7. Security properties (each one exercised in Scene E or Scene D)
 | Attack | Outcome |
