@@ -122,7 +122,9 @@ Token modes for `npm run meter-api`:
 - **Default (`TOKEN_ID` unset or `TOKEN_ID=tusdc`): demo mode.** It creates a fresh TUSDC test asset, funds a fresh `PAY_TO` and `FEE_RECEIVER` with Friendbot and gives both a TUSDC trustline, so paid requests work out of the box. `POST /demo/fund {"account":"G..."}` mints 10 TUSDC to an existing account that already has a trustline for that TUSDC (the payer signs its own `ChangeTrust`).
 - **`TOKEN_ID=usdc` (official Stellar testnet USDC SAC) or `TOKEN_ID=C...`:** `PAY_TO` and `FEE_RECEIVER` are required. Both must be existing testnet accounts, and for a Stellar Asset Contract they must hold an authorized trustline for that asset. The server refuses to start otherwise, because capture would fail when paying the receiver.
 - Any other `TOKEN_ID` value is rejected.
-Use `node x402/facilitator-server.mjs --help` and `node x402/meter-api-server.mjs --help` for all environment variables (`OPERATOR_SECRET`, `CONTRACT_ID`, `TOKEN_ID`, `PAY_TO`, `FEE_RECEIVER`, `PRICE_PER_UNIT`, `MAX_HOLD`).
+Use `node x402/facilitator-server.mjs --help` and `node x402/meter-api-server.mjs --help` for all environment variables (`OPERATOR_SECRET`, `CONTRACT_ID`, `TOKEN_ID`, `PAY_TO`, `FEE_RECEIVER`, `PRICE_PER_UNIT`, `MAX_HOLD`, `FACILITATOR_TOKEN`).
+
+`FACILITATOR_TOKEN` protects the facilitator's `/capture` and `/void` (set the same value for both servers). It is optional on the default loopback address and required for any other `HOST`. The meter API returns a job result only after the capture succeeds.
 
 ### Verify on testnet (latest verified run)
 From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/demo-run-14.txt), WASM sha256 `7dbd2d5e…4624`):
@@ -154,7 +156,7 @@ Evidence:
 | Working product | `node demo.mjs` from a clean clone with only Node; standalone `npm run facilitator` + `npm run meter-api`; official testnet USDC SAC check; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-14.txt, x402-standalone-testnet.txt, testnet-usdc-check.txt, independent-run*.md; e2e-run-3.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; runnable Stellar x402 `auth-capture` services (`paymentFlow: "escrow"`), contrasted transparently against upstream open PR #4124, Rail402 `upto`, and Stellar `exact` | docs/x402-auth-capture-stellar.md; Scene E + standalone HTTP servers; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) integration via `@stellar/freighter-api` | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 36 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 43 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
 
 ## Fees
 The operator pays every fee and the payer pays none: the demo checks that the payer's XLM balance is unchanged.
@@ -190,6 +192,9 @@ Attacks that the demo runs on testnet. Each must fail with the named error, othe
 | x402: replay of a settled PAYMENT-SIGNATURE | 402: `AlreadyCollected (1)` |
 | x402: job priced above the maximum hold | 400 |
 | x402: capture 0.60 on a 0.50 hold | `ExceedsCapturable (9)` |
+
+Two more x402 checks are unit tests, not demo steps (`client/x402-security.test.mjs`): a hold below the required amount and a
+later pre-approval deadline are both rejected at `/verify`, and a failed capture returns no job result.
 
 More checks:
 - **Conservation invariants:** for each token, the contract's balance always equals the sum of what is still capturable (I1), and no payment goes above its signed maximum (I2).

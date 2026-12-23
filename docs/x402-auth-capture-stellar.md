@@ -70,29 +70,33 @@ Integers are decimal strings. `paymentInfo` is exactly the contract's `PaymentIn
 - **GET /supported** returns `{ kinds: [{ x402Version: 2, scheme: "auth-capture", network: "stellar:testnet", extra: { contractId, operator, paymentFlow: "escrow" } }] }`.
 - **POST /verify** `{ paymentPayload, paymentRequirements }` returns `{ isValid, invalidReason?, payer? }`. Checks, in order:
   1. version, scheme, network and `paymentFlow`; this facilitator requires `paymentFlow: "escrow"` in both the requirements and `accepted.extra`, and rejects a missing or different value (upstream v1.1 defaults an omitted `paymentFlow` to `"escrow"`; this facilitator is stricter, and its own meter API always sends `"escrow"`); `accepted` amount, asset and payTo equal the requirements; the contract and operator are this facilitator's;
-  2. business terms: paymentInfo.operator, receiver = payTo, token = asset, hold ≤ amount and ≤ max_amount, fee bounds and fee receiver, capture and refund deadlines equal `extra`;
+  2. business terms: paymentInfo.operator, receiver = payTo, token = asset, hold = amount (the full required amount) and ≤ max_amount, fee bounds and fee receiver, pre-approval, capture and refund deadlines equal `extra`;
   3. the entry has address credentials for paymentInfo.payer, and its signature expiry ledger is in the future;
   4. **exact-invocation check:** the facilitator simulates `authorize(paymentInfo, amount)` in recording mode. The recorded payer invocation tree (authorize → token.transfer(payer, contract, amount)) must be byte-identical (XDR) to the signed entry's `rootInvocation`. Any change to paymentInfo or amount after signing fails here;
   5. enforce-mode simulation with the signed entry attached, which checks the signature, the nonce and the contract rules (e.g. `AlreadyCollected`).
 - **POST /settle**: the same checks, then the facilitator submits the operator-source transaction carrying `[operator source-account entry, payer entry]`. It returns `{ success, transaction, network, payer, extensions: { paymentId, held, fee, rent } }`.
-- **Extension, POST /capture** `{ paymentInfo, amount, feeBps }` and **POST /void** `{ paymentInfo }`: operator actions after settle. They are not part of the x402 core spec.
+- **Extension, POST /capture** `{ paymentInfo, amount, feeBps }` and **POST /void** `{ paymentInfo }`: operator actions after settle. They are not part of the x402 core spec. When `FACILITATOR_TOKEN` is set, both require `Authorization: Bearer <token>` (401 otherwise), and the meter API sends it when it has the same variable. The standalone facilitator refuses to start on a non-loopback `HOST` without a token.
+- **Meter API delivery rule:** the job result is returned only if the capture succeeded. If capture fails, the response is HTTP 500 without the result and the server still voids the hold.
 
 ## 6. Differences from upstream EVM v1.1 and open Stellar PR #4124
 - **Fees:** Upstream EVM v1.1 and PR #4124 pass an absolute `feeAmount` to `charge`/`capture`, bounded by min/max bps. HoldCapture follows the v1.0 style: the payer signs `min_fee_bps..max_fee_bps` and `fee_receiver`, and the operator picks `fee_bps` at capture. Fees use a cumulative floor (`total fee = floor(Σ amount×bps / 10,000)`) stored in `PaymentState`, so split captures never exceed the chosen bps.
 - **Server consent on lifecycle ops:** PR #4124 requires an on-chain `receiver_authorizer` (or `payTo`) Soroban auth entry on every `charge`, `capture`, `void` and `refund`, and uses a separate `funder` address for refunds. HoldCapture requires only `operator.require_auth()` on `capture` and `void_hold` (no second receiver auth entry), and allows either `operator` or `receiver` to fund and authorize `refund`.
 - **Lifecycle transport:** Upstream v1.1 and PR #4124 route `capture`, `void` and `refund` through `POST /settle` with `payload.type`, and support sync capture-and-void via `voidRemainder`. HoldCapture currently exposes separate extension endpoints `POST /capture` and `POST /void`.
 
-## 7. Security properties (each one exercised in Scene E or Scene D)
+## 7. Security properties (exercised in Scene E, Scene D or, where noted, unit tests)
 | Attack | Outcome |
 |---|---|
 | change paymentInfo after signing (e.g. salt) | /verify: entry does not authorize exactly this call → 402 |
 | swap the receiver | /verify: receiver differs from payTo → 402 |
+| sign a hold smaller than the required amount | /verify: hold amount must equal the required amount → 402 (unit test, `client/x402-security.test.mjs`) |
+| sign a later pre-approval deadline, to place the hold too late to capture | /verify: deadlines differ from the requirements → 402 (unit test) |
+| capture fails after the hold is placed | meter API withholds the result (unit test) |
 | replay a settled PAYMENT-SIGNATURE | rejected on chain: `AlreadyCollected (1)`. A literal nonce replay is rejected by the host with `Error(Auth, ExistingValue)` (Scene D) |
 | capture more than the hold | contract: `ExceedsCapturable (9)` |
 | resource priced above the maximum hold | meter API refuses before any hold (400) |
 | operator disappears | the payer reclaims after `captureDeadline` (Scene C) |
 
 ## 8. Known gaps
-- No interop testing. No `exact`-scheme fallback. The facilitator has no persistence or rate limiting. Requirement matching in the meter API is in-memory.
+- No interop testing. No `exact`-scheme fallback. The facilitator has no persistence or rate limiting. Without `FACILITATOR_TOKEN` (the loopback default), any local process can call `/capture` and `/void`; `/verify` and `/settle` are always open, so an exposed facilitator can be made to spend operator fees. Requirement matching in the meter API is in-memory.
 - The agent must be able to simulate (it needs RPC access) to build its entry.
 - Testnet only.

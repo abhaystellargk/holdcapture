@@ -1,12 +1,14 @@
 // Metered API (resource server). GET /job?units=N runs a deterministic job priced per unit.
 // Without a payment it answers 402 with PAYMENT-REQUIRED (hold up to maxHold, paymentFlow: "escrow").
 // With PAYMENT-SIGNATURE it asks the facilitator to verify and settle (place the hold), runs the job,
-// captures the actual cost and voids the rest.
+// captures the actual cost and voids the rest. The result is returned only if the
+// capture succeeded.
 import { createHash } from 'node:crypto';
 import { HEADERS, SCHEME, NETWORK, X402_VERSION, encodeHeader, decodeHeader } from './encoding.mjs';
 import { listen, postJson } from './http.mjs';
 
-export async function createMeterApi({ chain, facilitatorUrl, contractId, operatorPub, tokenId, payTo, feeReceiver, pricePerUnit, maxHold, feeBps = 100, port = 0, host = '127.0.0.1', healthExtra = {}, extraRoutes = null }) {
+export async function createMeterApi({ chain, facilitatorUrl, contractId, operatorPub, tokenId, payTo, feeReceiver, pricePerUnit, maxHold, feeBps = 100, port = 0, host = '127.0.0.1', healthExtra = {}, extraRoutes = null, facilitatorToken = '' }) {
+  const operatorAuth = facilitatorToken ? { authorization: 'Bearer ' + facilitatorToken } : {};
   async function requirements(resourceUrl) {
     const now = await chain.ledgerTime();
     return {
@@ -61,11 +63,16 @@ export async function createMeterApi({ chain, facilitatorUrl, contractId, operat
     const s = await postJson(facilitatorUrl + '/settle', { paymentPayload: payload, paymentRequirements: req });
     if (!s.body.success) return { status: 402, body: { error: 'settle failed: ' + s.body.errorReason } };
     const result = runJob(units);
-    const cap = await postJson(facilitatorUrl + '/capture', { paymentInfo: payload.payload.paymentInfo, amount: cost.toString(), feeBps });
-    const vd = await postJson(facilitatorUrl + '/void', { paymentInfo: payload.payload.paymentInfo });
+    const cap = await postJson(facilitatorUrl + '/capture', { paymentInfo: payload.payload.paymentInfo, amount: cost.toString(), feeBps }, operatorAuth);
+    const vd = await postJson(facilitatorUrl + '/void', { paymentInfo: payload.payload.paymentInfo }, operatorAuth);
     const response = { ...s.body, extensions: { ...s.body.extensions, captured: cost.toString(), captureTransaction: cap.body.transaction, capture: cap.body, voidTransaction: vd.body.transaction, void: vd.body } };
-    const ok = cap.body.success && vd.body.success;
-    return { status: ok ? 200 : 500, headers: { [HEADERS.response]: encodeHeader(response) }, body: { units, cost: cost.toString(), result } };
+    const paymentResponse = { [HEADERS.response]: encodeHeader(response) };
+    if (!cap.body.success) {
+      const left = vd.body.success ? 'the hold was voided' : 'the void failed too; the payer can reclaim the hold after the capture deadline';
+      return { status: 500, headers: paymentResponse, body: { error: 'capture failed: ' + (cap.body.errorReason || cap.body.error) + '; ' + left, units, cost: cost.toString() } };
+    }
+    // the payer has paid once captured, so deliver even if voiding the remainder failed (PAYMENT-RESPONSE reports it)
+    return { status: 200, headers: paymentResponse, body: { units, cost: cost.toString(), result } };
   }, { port, host });
   return { url: http.url, port: http.port, close: http.close };
 }

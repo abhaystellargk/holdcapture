@@ -41,7 +41,7 @@ export function listen(handler, { port = 0, host = '127.0.0.1' } = {}) {
   });
 }
 
-export async function postJson(url, body) {
-  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(jsonSafe(body)) });
+export async function postJson(url, body, headers = {}) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(jsonSafe(body)) });
   return { status: r.status, body: await r.json() };
 }

@@ -25,6 +25,7 @@ Environment:
   METER_PORT / PORT         Port to listen on (default: 4022)
   HOST                      Bind address (default: 127.0.0.1)
   FACILITATOR_URL           Running facilitator URL (default: http://127.0.0.1:4021)
+  FACILITATOR_TOKEN         Bearer token for the facilitator's /capture and /void (same value as the facilitator's)
   CONTRACT_ID               HoldCapture contract C... (auto-discovered from facilitator /supported if omitted)
   OPERATOR_PUBLIC_KEY       Operator public key G... (auto-discovered from facilitator /supported if omitted)
   TOKEN_ID / HOLD_CAPTURE_TOKEN
@@ -196,7 +197,7 @@ async function demoFund({ method, path, body }) {
 const api = await createMeterApi({
   chain, facilitatorUrl, contractId, operatorPub, tokenId, payTo, feeReceiver, pricePerUnit, maxHold, feeBps, port, host,
   healthExtra: { demoMode, tokenLabel: tokOpt.label, ...(demo ? { demoAsset: { code: 'TUSDC', issuer: demo.issuer.publicKey() } } : {}) },
-  extraRoutes: demoFund,
+  extraRoutes: demoFund, facilitatorToken: (process.env.FACILITATOR_TOKEN || '').trim(),
 });
 
 console.log('Metered API listening on ' + api.url);

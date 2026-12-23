@@ -2,13 +2,16 @@
 // Standard endpoints: GET /health, GET /supported, POST /verify, POST /settle (settle = place the hold with the payer's signed entry).
 // Extension endpoints for the auth-capture flow: POST /capture, POST /void (operator actions; not in the x402 core spec).
 // It holds the operator key (in memory) and is the transaction source: it pays every fee.
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { Operation, xdr, Address, rpc } from '@stellar/stellar-sdk';
 import { SCHEME, NETWORK, X402_VERSION, infoFromJson } from './encoding.mjs';
 import { listen } from './http.mjs';
 
 const enc = (v) => v.toXDR('base64');
+const digest = (s) => createHash('sha256').update(s).digest();
 
-export async function createFacilitator({ chain, operator, hold, port = 0, host = '127.0.0.1' }) {
+/** authToken, when set, is required as "Authorization: Bearer <token>" on the operator actions /capture and /void. */
+export async function createFacilitator({ chain, operator, hold, port = 0, host = '127.0.0.1', authToken = '' }) {
   const spec = hold.client.spec;
   const contractId = hold.contractId;
   const errorByCode = hold.errors;
@@ -50,9 +53,11 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
       if (info.operator !== operator.publicKey()) return bad('paymentInfo.operator is not this facilitator');
       if (info.receiver !== requirements.payTo) return bad('paymentInfo.receiver differs from payTo');
       if (info.token !== requirements.asset) return bad('paymentInfo.token differs from asset');
-      if (amount <= 0n || amount > BigInt(requirements.amount) || amount > info.max_amount) return bad('hold amount above the requirement or max_amount');
+      // the hold must cover the full required amount: a smaller one could not pay for the job
+      if (amount <= 0n || amount !== BigInt(requirements.amount) || amount > info.max_amount) return bad('hold amount must equal the required amount and be within max_amount');
       if (info.min_fee_bps !== ex.minFeeBps || info.max_fee_bps !== ex.maxFeeBps || (info.fee_receiver ?? null) !== (ex.feeReceiver ?? null)) return bad('fee terms differ from the requirements');
-      if (String(info.authorization_expiry) !== String(ex.captureDeadline) || String(info.refund_expiry) !== String(ex.refundDeadline)) return bad('deadlines differ from the requirements');
+      // pre-approval too: a later one would allow a hold placed too late to capture
+      if (String(info.pre_approval_expiry) !== String(ex.preApprovalDeadline) || String(info.authorization_expiry) !== String(ex.captureDeadline) || String(info.refund_expiry) !== String(ex.refundDeadline)) return bad('deadlines differ from the requirements');
       // the signed entry must be the payer's and authorize exactly authorize(info, amount) -> token.transfer
       const signed = xdr.SorobanAuthorizationEntry.fromXDR(p.authorizationEntry, 'base64');
       const cred = signed.credentials.address || signed.credentials.addressV2;
@@ -105,12 +110,15 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
     return res.ok ? { success: true, transaction: res.hash, fee: res.fee.toString(), rent: res.rent.toString() } : { success: false, errorReason: res.error.name + ' (' + res.error.code + ')' };
   }
 
-  const http = await listen(async ({ method, path, body }) => {
+  const authorized = (headers) => !authToken || timingSafeEqual(digest(String(headers.authorization || '')), digest('Bearer ' + authToken));
+
+  const http = await listen(async ({ method, path, headers, body }) => {
     if (method === 'GET' && path === '/health') return { body: { ok: true, scheme: SCHEME, network: NETWORK, contractId, operator: operator.publicKey() } };
     if (method === 'GET' && path === '/supported') return { body: { kinds: [{ x402Version: X402_VERSION, scheme: SCHEME, network: NETWORK, extra: { contractId, operator: operator.publicKey(), paymentFlow: 'escrow' } }] } };
     if (method !== 'POST' || !body) return { status: 404, body: { error: 'not found' } };
     if (path === '/verify') return { body: await verify(body.paymentPayload, body.paymentRequirements) };
     if (path === '/settle') return { body: await settle(body.paymentPayload, body.paymentRequirements) };
+    if ((path === '/capture' || path === '/void') && !authorized(headers)) return { status: 401, body: { success: false, errorReason: 'missing or wrong facilitator token', error: 'unauthorized' } };
     if (path === '/capture') return { body: await capture(body) };
     if (path === '/void') return { body: await voidHold(body) };
     return { status: 404, body: { error: 'not found' } };

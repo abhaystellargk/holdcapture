@@ -4,6 +4,7 @@
 // Environment variables:
 //   FACILITATOR_PORT / PORT   HTTP port (default 4021)
 //   HOST                      bind host (default 127.0.0.1)
+//   FACILITATOR_TOKEN         bearer token required on /capture and /void (required if HOST is not loopback)
 //   OPERATOR_SECRET           Stellar secret seed for the operator (optional; ephemeral Friendbot account if omitted)
 //   CONTRACT_ID               HoldCapture contract ID (optional; deploys verified wasm/hold_capture.wasm if omitted)
 //   RPC_URL, HORIZON_URL, FRIENDBOT_URL, DEMO_MAX_DEPLOY_XLM
@@ -26,6 +27,9 @@ Usage:
 Environment:
   FACILITATOR_PORT / PORT   Port to listen on (default: 4021)
   HOST                      Bind address (default: 127.0.0.1)
+  FACILITATOR_TOKEN         Bearer token required on /capture and /void. Set the same value for the meter API.
+                            Required if HOST is not a loopback address; without it, anyone who can reach the
+                            port can capture or void.
   OPERATOR_SECRET           Operator secret seed S... (optional; funds a fresh testnet account if omitted)
   CONTRACT_ID               Deployed HoldCapture contract C... (optional; deploys verified WASM if omitted)
   RPC_URL / HORIZON_URL / FRIENDBOT_URL / DEMO_MAX_DEPLOY_XLM
@@ -48,6 +52,12 @@ const port = Number(process.env.FACILITATOR_PORT || process.env.PORT || 4021);
 const host = process.env.HOST || '127.0.0.1';
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
   console.error('Invalid port: ' + port);
+  process.exit(2);
+}
+
+const authToken = (process.env.FACILITATOR_TOKEN || '').trim();
+if (!authToken && !['127.0.0.1', '::1', 'localhost'].includes(host)) {
+  console.error('HOST ' + host + ' is reachable from other machines: set FACILITATOR_TOKEN to protect /capture and /void.');
   process.exit(2);
 }
 
@@ -80,7 +90,7 @@ if (contractId) {
 }
 
 const hold = await HoldClient.create(chain, operator, wasm, contractId);
-const fac = await createFacilitator({ chain, operator, hold, port, host });
+const fac = await createFacilitator({ chain, operator, hold, port, host, authToken });
 console.log('Facilitator listening on ' + fac.url);
 console.log('  GET  ' + fac.url + '/health');
 console.log('  GET  ' + fac.url + '/supported');
