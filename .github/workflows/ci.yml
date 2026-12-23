@@ -33,8 +33,8 @@ jobs:
         run: cargo test
       - name: stellar CLI 30.0.1
         run: |
-          # stellar-cli pulls in libdbus-sys, which needs the dbus-1 development files on the runner.
-          sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+          # stellar-cli pulls in libdbus-sys and hidapi, which need the dbus-1 and libudev development files on the runner.
+          sudo apt-get update && sudo apt-get install -y libdbus-1-dev libudev-dev pkg-config
           cargo install --locked stellar-cli --version 30.0.1
       - name: Rebuild WASM and compare hash (QA #11)
         run: sh scripts/wasm-check.sh
