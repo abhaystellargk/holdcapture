@@ -1,4 +1,4 @@
-# CI for HoldCapture. Status: configured, NOT YET RUN (the repo has not been pushed to GitHub). See docs/VERIFICATION.md #19.
+# CI for HoldCapture. First run on GitHub: 23 Dec 2026 (see docs/VERIFICATION.md #19).
 # Covers QA #1-3 (fmt, clippy, cargo test), #7 (Node tests), #11 (WASM rebuild + sha256 vs wasm/SHA256SUMS),
 # #14 (bindings build), #15 (frontend build), #22 (secret scan) and the offline demo. No secrets are used.
 name: ci
@@ -32,7 +32,10 @@ jobs:
       - name: cargo test (QA #3)
         run: cargo test
       - name: stellar CLI 30.0.1
-        run: cargo install --locked stellar-cli --version 30.0.1
+        run: |
+          # stellar-cli pulls in libdbus-sys, which needs the dbus-1 development files on the runner.
+          sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+          cargo install --locked stellar-cli --version 30.0.1
       - name: Rebuild WASM and compare hash (QA #11)
         run: sh scripts/wasm-check.sh
 
