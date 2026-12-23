@@ -1,4 +1,4 @@
-# Build status (stage 3 done; last updated 19 Dec 2026 08:37 MUT)
+# Build status (stage 3 done; last updated 23 Dec 2026, about 23:55 MUT)
 
 ## Done
 - **Contract:** the full SPEC §5 contract. WASM 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (unchanged in stage 3).
@@ -9,7 +9,7 @@
 - **Explorer (item 3):** web/ in Vite and plain TS, read-only. It has demo mode with throwaway keys, optional Freighter (untested), a CSP, and no trackers.
 - **E2E (item 4):** 7/7 Playwright tests, twice, including axe WCAG 2.1 AA and live demo mode. Accessibility checklist in docs/evidence/a11y.md.
 - **README (item 5):** full SPEC §11/§17 README with sources (docs/evidence/prior-art-check.md).
-- **CI (item 6):** .github/workflows/ci.yml is configured but has **never run**.
+- **CI (item 6):** .github/workflows/ci.yml was configured; first run on 23 Dec (see below).
 - **Finish-up (item 7):**
   - `npm run check` passes.
   - The demo passed 4 more times with Scene E: runs 9–10 local and 11–12 from a clean clone with only node, npm and git on PATH.
@@ -40,13 +40,19 @@
 - **Nits:** README demo run count corrected to 15 (runs 1–15, including `demo-run-15-cleanclone.txt`); the facilitator now requires `paymentFlow: "escrow"` strictly, including when it is omitted (unit test added); PR #4124 comparison-table cells re-checked against the draft spec.
 - **Checks:** `npm run check` exit 0 (67 Rust + 36 Node tests, secret scan clean); Playwright e2e 7/7. Contract source and judged WASM (`7dbd2d5e…4624`) unchanged since `c2cdeb9`.
 
+## 23 Dec 2026 updates
+- Pushed to GitHub. CI failed twice in the Rust job while building stellar-cli (missing dbus-1, then libudev). The web and node jobs passed. `libudev-dev` added; **not yet run**.
+- x402: the facilitator now requires the full hold and the issued pre-approval deadline; the meter API returns a result only after capture; `FACILITATOR_TOKEN` protects `/capture` and `/void` (VERIFICATION D11).
+- `npm run demo:offline` now works on Windows (`node demo.mjs --offline`); 43/43 Node tests on Windows 11.
+- Contract source and judged WASM unchanged.
+
 ## Next steps
 1. **On or after 24 Dec 2026, 00:30 MUT:**
    - Run `node scripts/archive-restore-check.mjs | tee docs/evidence/archive-restore-result.txt`.
    - Fill VERIFICATION row D5 and commit the result files.
 2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
-3. Push to GitHub (when Abhay decides). After that, CI #19 and a reproducible release #20.
-4. Independent review on a different machine, plus Windows or macOS (#21). Also a screen-reader pass and Firefox/Safari.
+3. Push the local commits and get CI #19 green, then a reproducible release #20.
+4. Clean-clone review on a different machine, plus macOS (#21). Also a screen-reader pass and Firefox/Safari.
 
 ## Open points
 - The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy, up to about 20 XLM.

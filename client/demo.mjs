@@ -29,7 +29,7 @@ function parseTokenFlag(argv) {
 }
 
 export async function main(argv = []) {
-  if (process.env.DEMO_OFFLINE === '1') return offline();
+  if (process.env.DEMO_OFFLINE === '1' || argv.includes('--offline')) return offline();
   const checkTokenOnly = argv.includes('--check-token');
   const rawToken = parseTokenFlag(argv) || (checkTokenOnly ? 'usdc' : '');
   const tokOpt = resolveTokenOption(rawToken);
@@ -325,7 +325,7 @@ export async function main(argv = []) {
 }
 
 function offline() {
-  log('DEMO_OFFLINE=1: no network. Running the Node tests' + (hasCargo() ? ' and the Rust tests.' : ' (cargo not found, Rust tests skipped).'));
+  log('Offline mode: no network. Running the Node tests' + (hasCargo() ? ' and the Rust tests.' : ' (cargo not found, Rust tests skipped).'));
   const dir = join(ROOT, 'client');
   const tests = readdirSync(dir).filter((f) => f.endsWith('.test.mjs')).map((f) => join(dir, f));
   const n = spawnSync(process.execPath, ['--test', ...tests], { stdio: 'inherit', cwd: ROOT });

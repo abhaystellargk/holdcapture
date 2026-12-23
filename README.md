@@ -80,7 +80,7 @@ including the deploy spending cap below.
 
 Options:
 - `node demo.mjs --fast` uses a 20-second countdown in scene C. `--no-agent` skips Scene E.
-- `DEMO_OFFLINE=1 node demo.mjs` runs without network: the Node tests, plus the Rust tests if `cargo` is installed.
+- `node demo.mjs --offline` (or `DEMO_OFFLINE=1 node demo.mjs`) runs without network: the Node tests, plus the Rust tests if `cargo` is installed.
 - **Official Stellar testnet USDC option:**
   - Zero-setup SEP-41 verification of Stellar's official testnet USDC SAC (`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`):
     `node demo.mjs --token usdc --check-token` (evidence: [docs/evidence/testnet-usdc-check.txt](docs/evidence/testnet-usdc-check.txt)).
@@ -249,11 +249,15 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
   (`node scripts/archive-restore-check.mjs`) has not been run yet. See [docs/evidence/archive-restore-setup.md](docs/evidence/archive-restore-setup.md).
 - **Varial (formerly Freighter).** The wallet path in demo mode has not been run with the browser extension. The manual script is
   [docs/freighter-manual-test.md](docs/freighter-manual-test.md).
-- **CI.** [.github/workflows/ci.yml](.github/workflows/ci.yml) is configured but has never run, because the repo has not been on GitHub (VERIFICATION #19).
+- **A green CI run.** [.github/workflows/ci.yml](.github/workflows/ci.yml) ran twice on GitHub on 23 Dec 2026 and failed both times
+  ([run 1](https://github.com/abhaystellargk/holdcapture/actions/runs/51411995948), [run 2](https://github.com/abhaystellargk/holdcapture/actions/runs/51414592983)) while building the stellar CLI, for lack of system libraries. The web and
+  Node jobs passed, as did the Rust format, lint and test steps; the WASM hash comparison was skipped. A fix for the second
+  failure is in the workflow but has not run yet (VERIFICATION #19).
 - **Screen readers** (NVDA, VoiceOver), 200% zoom and reflow were not tested. Automated checks used axe-core and keyboard tests only.
 - **Browsers other than Chromium** were not tested.
-- **Other operating systems and machines.** Every run so far was on one Linux box, including the "clean clone" runs with only node, npm and git
-  on PATH. Windows and macOS were not tested.
+- **Other operating systems and machines.** Runs up to 19 Dec were on one Linux box, including the "clean clone" runs with only
+  node, npm and git on PATH. On 23 Dec the Node tests, offline mode, `npm run x402:check` and `node demo.mjs --fast` passed on a
+  Windows 11 laptop from a working checkout, not a clean clone, without Rust. macOS was not tested.
 
 ## Optional checks (need Rust)
 ```
@@ -278,8 +282,9 @@ Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-no
 | `docs/` | VERIFICATION, x402 Stellar draft binding, Varial (formerly Freighter) manual test, evidence |
 
 ## Disclosure
-- **AI assistance:** this entry was built with substantial help from an AI coding assistant (Grok Bot), directed and reviewed by Abhay R.
-  The assistant wrote most of the code, tests and docs to his specification. The evidence files record what was actually run.
+- **AI assistance:** this entry was built with substantial help from AI coding assistants, directed and reviewed by Abhay R.
+  Grok Bot wrote most of the code, tests and docs to his specification. From 23 Dec 2026, Claude (Claude Code, by Anthropic)
+  also contributed: the x402 payment-rule fixes and their tests, a CI workflow fix, Windows offline mode and doc updates. The evidence files record what was actually run.
 - **Pre-window work and reuse.** Design research, throwaway feasibility spikes and an independent review of the spike
   were done before 14 Dec 2026 and are not part of this repo. All files in this repo were typed during the submission period.
   However, some of that typing **ported or adapted pre-window code**, and that code was re-typed and adapted rather than written from scratch:
@@ -297,7 +302,7 @@ Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-no
 - The specification (SPEC), QA plan and build guide were written **before** the submission window, together with the spikes above.
 - The build itself was done in **AI-assisted sessions** (see the AI-assistance note above), working from that spec and QA plan.
   That is why the history is compressed: initial build commits landed on 16–17 Dec 2026 MUT,
-  followed by the 30-minute fuzz run on 18 Dec 2026 and the x402 standalone servers, testnet USDC support and prior-art updates on 19 Dec 2026.
+  followed by the 30-minute fuzz run on 18 Dec 2026 and the x402 standalone servers, testnet USDC support and prior-art updates on 19 Dec 2026, then x402 payment-rule fixes, CI fixes and Windows offline mode on 23 Dec 2026.
 - The commits were made as the work happened, with real timestamps. Nothing was backdated, amended or squashed.
 - The dated evidence files in [docs/evidence/](docs/evidence/) (each records its run time in MUT) and
   [docs/evidence/commit-dates.txt](docs/evidence/commit-dates.txt) show when each check ran.

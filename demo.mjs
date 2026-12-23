@@ -2,7 +2,7 @@
 // HoldCapture one-command demo. Needs only Node >= 22.12 and internet access to Stellar testnet.
 //   node demo.mjs            full testnet demo (about 3-4 minutes)
 //   node demo.mjs --fast     shorter Scene C countdown (20 s)
-//   DEMO_OFFLINE=1 node demo.mjs   no network: Node tests (+ Rust tests if cargo is installed)
+//   node demo.mjs --offline        (or DEMO_OFFLINE=1) no network: Node tests (+ Rust tests if cargo is installed)
 const [maj, min] = process.versions.node.split('.').map(Number);
 if (maj < 22 || (maj === 22 && min < 12)) {
   console.error('HoldCapture demo needs Node >= 22.12 (found ' + process.version + ').');

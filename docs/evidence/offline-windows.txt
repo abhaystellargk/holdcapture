@@ -1,0 +1,57 @@
+
+> hold-capture@0.1.0 demo:offline
+> node demo.mjs --offline
+
+Offline mode: no network. Running the Node tests (cargo not found, Rust tests skipped).
+✔ classifyCode: missing, live, archived, boundary (1.4266ms)
+✔ planDeploy orders the steps per state (1.9128ms)
+✔ live code entry: no upload, no restore; create then extend code + instance (12.478ms)
+✔ archived code entry: RestoreFootprint on the code key first, then create and extend (3.2926ms)
+✔ missing code entry: upload first (6.9273ms)
+✔ spending cap stops before the step that would exceed it, with a clear message (2.3195ms)
+✔ capFromEnv parses XLM and rejects junk (0.5589ms)
+✔ committed WASM matches wasm/SHA256SUMS (3.6262ms)
+✔ a tampered WASM is refused (4.9229ms)
+✔ code ledger key is built from the hash (1.9146ms)
+✔ authorize -> capture part -> void rest gives "captured, rest voided" and zero capturable (6.9446ms)
+✔ payer reclaim after expiry is reported as reclaimed by payer (0.4296ms)
+✔ partial and full refunds (0.4704ms)
+✔ open holds and multiple payments are kept apart and ordered by first ledger (0.3749ms)
+✔ unknown event types are ignored (17.836ms)
+✔ scenes: a payment touched by scenes A and B gets both names; unknown gets "Payment n" (0.4749ms)
+✔ units formatting and contract ID check (0.5986ms)
+✔ toUnits parses decimals exactly (no floats) (1.4443ms)
+✔ toUnits rejects bad input (0.4643ms)
+✔ fromUnits formats with at least two decimals (1.4771ms)
+✔ round trip (0.3041ms)
+✔ links and table (0.5615ms)
+✔ spec exposes every public function from SPEC section 5 (1.342ms)
+✔ error table maps codes 1..21 to names and the doc messages the SDK returns (0.7721ms)
+✔ accepts exactly authorize -> token.transfer(payer, contract, amount) (11.595ms)
+✔ flags a different amount, recipient, token, signer or extra call (8.523ms)
+✔ signOwnEntries refuses when the required signer set differs from the offered keys (4.2321ms)
+✔ signOwnEntries signs only the offered address and checks nothing is left (1.7626ms)
+✔ TESTNET_USDC points to the official Stellar testnet USDC SAC (1.4077ms)
+✔ resolveTokenOption handles default tusdc, usdc, custom C... and rejects invalid values (3.343ms)
+✔ /verify accepts a hold of exactly the required amount (72.0326ms)
+✔ /verify rejects a hold below the required amount (10.5689ms)
+✔ /verify rejects a pre-approval deadline the server did not issue (5.2657ms)
+✔ meter API withholds the job result when capture fails, and still voids the hold (104.8954ms)
+✔ meter API delivers a captured job even if the void of the remainder fails (45.8174ms)
+✔ with a token set, /capture and /void need it; the meter API sends it (55.3428ms)
+✔ facilitator CLI refuses a non-loopback HOST without FACILITATOR_TOKEN (1364.2038ms)
+✔ standalone facilitator + meter-api HTTP endpoints, paymentFlow=escrow, and rejection paths (129.872ms)
+✔ standalone server CLIs print usage and exit 0 with --help (3549.7861ms)
+✔ header names follow x402 v2 transport (1.6918ms)
+✔ base64 JSON header round trip (0.6866ms)
+✔ PaymentInfo JSON round trip keeps bigints exact (0.5948ms)
+✔ infoFromJson rejects unknown fields, bad numbers and missing addresses (0.6116ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6754.6673
+OFFLINE RESULT: PASS
