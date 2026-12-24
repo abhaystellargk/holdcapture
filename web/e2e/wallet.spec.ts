@@ -36,7 +36,7 @@ async function installWallet(page: Page, { network = Networks.TESTNET as string,
 }
 
 async function startWalletDemo(page: Page) {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded/);
   await page.locator('#use-freighter').check();

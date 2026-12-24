@@ -1,6 +1,7 @@
 // Local x402 facilitator for the Stellar auth-capture binding (draft).
 // Standard endpoints: GET /health, GET /supported, POST /verify, POST /settle (settle = place the hold with the payer's signed entry).
-// Extension endpoints for the auth-capture flow: POST /capture, POST /void (operator actions; not in the x402 core spec).
+// After the hold, POST /settle with payload.type "capture" (optionally voidRemainder) or "void" finishes it, as in upstream v1.1.
+// POST /capture and POST /void do the same as plain calls (extension endpoints, not in the x402 core spec).
 // It holds the operator key (in memory) and is the transaction source: it pays every fee.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Operation, xdr, Address, rpc } from '@stellar/stellar-sdk';
@@ -129,6 +130,23 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
     return res.ok ? { success: true, transaction: res.hash, fee: res.fee.toString(), rent: res.rent.toString() } : { success: false, errorReason: res.error.name + ' (' + res.error.code + ')' };
   }
 
+  /** Upstream-style lifecycle settle: { type: 'capture' | 'void', paymentInfo, amount, feeBps, voidRemainder }. */
+  async function lifecycle(p, requirements) {
+    const no = (errorReason) => ({ success: false, errorReason, network: NETWORK, transaction: '' });
+    if (p.type !== 'capture' && p.type !== 'void') return no('unsupported payload.type ' + p.type + ' (capture or void)');
+    if (!requirements || requirements.scheme !== SCHEME || requirements.network !== NETWORK) return no('scheme/network mismatch');
+    const info = infoFromJson(p.paymentInfo || {});
+    if (info.operator !== operator.publicKey()) return no('paymentInfo.operator is not this facilitator');
+    if (info.token !== requirements.asset || info.receiver !== requirements.payTo) return no('paymentInfo differs from the requirements');
+    if (p.type === 'void') return { network: NETWORK, payer: info.payer, transaction: '', ...(await voidHold(p)) };
+    const cap = await capture(p);
+    if (!cap.success) return { ...no(cap.errorReason), payer: info.payer };
+    const out = { ...cap, network: NETWORK, payer: info.payer, amount: String(p.amount) };
+    // two transactions here (the contract has no combined call), so the void result is reported on its own
+    if (p.voidRemainder) out.extensions = { void: await voidHold(p).catch((e) => ({ success: false, errorReason: reasonOf(e) })) };
+    return out;
+  }
+
   const authorized = (headers) => !authToken || timingSafeEqual(digest(String(headers.authorization || '')), digest('Bearer ' + authToken));
 
   const http = await listen(async ({ method, path, headers, body }) => {
@@ -136,8 +154,10 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
     if (method === 'GET' && path === '/supported') return { body: { kinds: [{ x402Version: X402_VERSION, scheme: SCHEME, network: NETWORK, extra: { contractId, operator: operator.publicKey(), paymentFlow: 'escrow' } }] } };
     if (method !== 'POST' || !body) return { status: 404, body: { error: 'not found' } };
     if (path === '/verify') return { body: await verify(body.paymentPayload, body.paymentRequirements) };
+    const type = path === '/settle' && body.paymentPayload && body.paymentPayload.payload && body.paymentPayload.payload.type;
+    if ((path === '/capture' || path === '/void' || type) && !authorized(headers)) return { status: 401, body: { success: false, errorReason: 'missing or wrong facilitator token', error: 'unauthorized' } };
+    if (type) return { body: await operatorAction(() => lifecycle(body.paymentPayload.payload, body.paymentRequirements)) };
     if (path === '/settle') return { body: await inTurn(() => settle(body.paymentPayload, body.paymentRequirements)) };
-    if ((path === '/capture' || path === '/void') && !authorized(headers)) return { status: 401, body: { success: false, errorReason: 'missing or wrong facilitator token', error: 'unauthorized' } };
     if (path === '/capture') return { body: await operatorAction(() => capture(body)) };
     if (path === '/void') return { body: await operatorAction(() => voidHold(body)) };
     return { status: 404, body: { error: 'not found' } };

@@ -9,8 +9,10 @@ import { toUnits } from '../../client/format.mjs';
 import * as freighter from './freighter';
 
 export type Log = (text: string, hash?: string) => void;
+/** Token balances (base units) read from the chain after a step. */
+export type Step = (label: string, payer: bigint, held: bigint, receiver: bigint) => void;
 
-export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, useFreighter: boolean): Promise<void> {
+export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, step: Step, useFreighter: boolean): Promise<void> {
   const chain: any = new Chain(TESTNET);
   const issuer = Keypair.random();
   const operator = Keypair.random();
@@ -30,7 +32,7 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, us
     tokenId = t.tokenId;
     for (const x of t.txs) log(x.label, x.hash);
   } else {
-    const t = await issueTestToken(chain, issuer, [receiver], receiver, '0.0000001');
+    const t = await issueTestToken(chain, issuer, [receiver], null, '');
     tokenId = t.tokenId;
     for (const x of t.txs) log(x.label, x.hash);
     // Varial signs the payer's trustline; the issuer then mints 10 to it
@@ -44,6 +46,12 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, us
     const mint = await chain.submit(await chain.build(issuer.publicKey(), [Operation.payment({ destination: payerPub, asset: t.asset, amount: '10' })]), [issuer], 'mint');
     log('Minted 10 TUSDC to the Varial account', mint.hash);
   }
+
+  const balances = async (label: string) => {
+    const [p, h, r] = await Promise.all([payerPub, contractId, receiver.publicKey()].map((a) => chain.tokenBalance(tokenId, a, operator.publicKey())));
+    step(label, p, h, r);
+  };
+  await balances('Start');
 
   const hc: any = await HoldClient.create(chain, operator, Buffer.from(wasm), contractId);
   const now = Math.floor(Date.now() / 1000);
@@ -64,10 +72,13 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, us
   }
   if (!a.ok) throw new Error('authorize failed: ' + a.error.name);
   log('Payer authorized a 5.00 hold (payer signed only its own auth entry; the operator paid the fee)', a.hash);
+  await balances('5.00 held');
   const c = await hc.capture(info, toUnits('2'), 0);
   if (!c.ok) throw new Error('capture failed: ' + c.error.name);
   log('Operator captured 2.00 to the receiver', c.hash);
+  await balances('2.00 charged');
   const v = await hc.voidHold(info);
   if (!v.ok) throw new Error('void failed: ' + v.error.name);
   log('Operator voided the remaining 3.00 back to the payer', v.hash);
+  await balances('Rest returned');
 }

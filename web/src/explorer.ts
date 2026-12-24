@@ -46,8 +46,8 @@ export async function fetchEvents(contractId: string): Promise<RawEvent[]> {
 let wasmCache: Uint8Array | null = null;
 export async function loadWasm(): Promise<Uint8Array> {
   if (!wasmCache) {
-    const r = await fetch('/hold_capture.wasm');
-    if (!r.ok) throw new Error('could not load /hold_capture.wasm');
+    const r = await fetch('./hold_capture.wasm');
+    if (!r.ok) throw new Error('could not load hold_capture.wasm');
     wasmCache = new Uint8Array(await r.arrayBuffer());
   }
   return wasmCache;
@@ -72,7 +72,7 @@ export async function getState(contractId: string, idHex: string): Promise<Payme
 }
 
 export async function loadLatest(): Promise<any | null> {
-  const r = await fetch('/latest.json');
+  const r = await fetch('./latest.json');
   if (!r.ok) return null;
   return r.json();
 }

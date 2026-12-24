@@ -12,11 +12,14 @@ label.check { font-weight: 400; display: inline-flex; gap: 0.4rem; align-items: 
 input[type=text] { font: inherit; padding: 0.45rem 0.6rem; border: 2px solid #5a6270; border-radius: 6px; min-width: 18rem; flex: 1; }
 button { font: inherit; padding: 0.45rem 0.9rem; border-radius: 6px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
 button[type=button] { background: #fff; color: var(--accent); }
+button.primary:not(:disabled) { background: var(--accent); color: #fff; }
+caption { text-align: left; color: var(--muted); }
+#demo-balances td, #demo-balances th { padding: 0.3rem 1.2rem 0.3rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 button:disabled { opacity: 1; border-color: #8a8f98; color: #555; background: #eceef1; cursor: not-allowed; }
 :focus-visible { outline: 3px solid #e8a000; outline-offset: 2px; }
 .skip { position: absolute; left: -999px; top: 0; background: #fff; padding: 0.5rem; }
 .skip:focus { left: 0.5rem; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem; margin: 0.75rem 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem; margin: 0.75rem 0; overflow-x: auto; }
 .badge { display: inline-block; font-size: 0.85rem; padding: 0 0.5rem; border-radius: 999px; border: 1px solid currentColor; margin-left: 0.4rem; }
 .status-ok { color: var(--ok); } .status-bad { color: var(--bad); }
 table { border-collapse: collapse; margin: 0.25rem 0 0.5rem; }

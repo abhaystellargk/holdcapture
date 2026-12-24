@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const LATEST = resolve(ROOT, 'deployments/latest.json');
+const HOSTED = resolve(ROOT, 'web/hosted/latest.json'); // saved demo run for the published page, written by scripts/hosted-snapshot.mjs
 const WASM = resolve(ROOT, 'wasm/hold_capture.wasm');
 
 // Serves the demo's deployments/latest.json and the committed WASM, in dev and in vite preview, read at request time.
 function repoFiles(): Plugin {
   const mw = (req: any, res: any, next: any) => {
     if (req.url === '/latest.json') {
-      if (!existsSync(LATEST)) { res.statusCode = 404; res.end('{"error":"no deployments/latest.json yet: run node demo.mjs"}'); return; }
       res.setHeader('content-type', 'application/json');
-      res.end(readFileSync(LATEST));
+      res.end(readFileSync(existsSync(LATEST) ? LATEST : HOSTED)); // your own last run, else the saved one
       return;
     }
     if (req.url === '/hold_capture.wasm') {
@@ -27,7 +27,10 @@ function repoFiles(): Plugin {
     name: 'holdcapture-repo-files',
     configureServer(s) { s.middlewares.use(mw); },
     configurePreviewServer(s) { s.middlewares.use(mw); },
-    generateBundle() { this.emitFile({ type: 'asset', fileName: 'hold_capture.wasm', source: readFileSync(WASM) }); },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'latest.json', source: readFileSync(HOSTED) });
+      this.emitFile({ type: 'asset', fileName: 'hold_capture.wasm', source: readFileSync(WASM) });
+    },
   };
 }
 
@@ -52,6 +55,7 @@ function csp(): Plugin {
 }
 
 export default defineConfig({
+  base: './', // relative URLs, so the build also works under https://<user>.github.io/<repo>/
   plugins: [repoFiles(), csp()],
   resolve: { dedupe: ['@stellar/stellar-sdk', 'buffer'] },
   server: { fs: { allow: [ROOT] } },

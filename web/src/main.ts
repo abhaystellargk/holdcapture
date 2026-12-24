@@ -1,6 +1,6 @@
 import './polyfill';
 import { reduce, sceneOf, sceneTitle, units, isContractId } from './reducer.js';
-import { fetchEvents, getState, loadLatest, loadWasm } from './explorer';
+import { fetchEvents, getState, loadLatest, loadWasm, type RawEvent } from './explorer';
 import { runDemo } from './demo-mode';
 import * as freighter from './freighter';
 
@@ -30,8 +30,16 @@ function txLink(hash: string, text?: string) {
   return el('a', { href: 'https://stellar.expert/explorer/testnet/tx/' + hash, target: '_blank', rel: 'noopener noreferrer' }, text || hash.slice(0, 10) + '…');
 }
 
+/** Adds the events saved with the hosted demo run that the RPC no longer returns (it keeps about 7 days). */
+function withSaved(live: RawEvent[], latest: any | null): RawEvent[] {
+  const have = new Set(live.map((e) => e.txHash + e.type + e.id));
+  const old = ((latest && latest.events) || []).filter((e: any) => !have.has(e.txHash + e.type + e.id));
+  return [...old.map((e: any) => ({ ...e, amount: BigInt(e.amount), ...(e.fee === undefined ? {} : { fee: BigInt(e.fee) }) })), ...live];
+}
+
 async function load(contractId: string, latest: any | null, quiet = false) {
   if (!isContractId(contractId)) {
+    loadSeq++; // drop any load still running
     status('That is not a contract ID: it must start with C and have 56 characters.', true);
     input.setAttribute('aria-invalid', 'true');
     input.focus();
@@ -43,7 +51,7 @@ async function load(contractId: string, latest: any | null, quiet = false) {
   current = { contractId, txs, latest };
   const seq = ++loadSeq;
   try {
-    const events = await fetchEvents(contractId);
+    const events = withSaved(await fetchEvents(contractId), latest);
     const list = reduce(events);
     const now = contractId + '|' + txs.length + '|' + events.map((e) => e.txHash + e.type).join();
     if (seq !== loadSeq || (quiet && now === shown)) return;
@@ -129,9 +137,16 @@ demoBtn.addEventListener('click', async () => {
   if (!current) return;
   demoBtn.disabled = true;
   demoLog.replaceChildren();
+  const balances = $<HTMLTableElement>('demo-balances');
+  const rows = balances.tBodies[0];
+  rows.replaceChildren();
+  const step = (label: string, ...v: bigint[]) => {
+    balances.hidden = false;
+    rows.append(el('tr', {}, el('th', { scope: 'row' }, label), ...v.map((x) => el('td', {}, units(x)))));
+  };
   const log = (text: string, hash?: string) => demoLog.append(el('li', {}, text + ' ', ...(hash ? [txLink(hash)] : [])));
   try {
-    await runDemo(current.contractId, await loadWasm(), log, useFreighter.checked);
+    await runDemo(current.contractId, await loadWasm(), log, step, useFreighter.checked);
     log('Done. Reloading the payment list.');
     await load(current.contractId, current.latest);
   } catch (e: any) {
@@ -142,7 +157,13 @@ demoBtn.addEventListener('click', async () => {
 });
 freighter.available().then((ok) => {
   useFreighter.disabled = !ok;
-  $<HTMLParagraphElement>('freighter-status').textContent = ok
+  $<HTMLSpanElement>('freighter-status').textContent = ok
     ? 'Varial (formerly Freighter) detected. Set it to Testnet before ticking the box.'
     : 'Varial (formerly Freighter) not detected (optional). Demo mode works without it.';
+});
+// Load the latest run right away so the live payment is one click from a fresh page.
+loadLatest().catch(() => null).then((latest) => {
+  if (!latest || current || input.value || document.activeElement === input) return;
+  input.value = latest.contractId;
+  load(latest.contractId, latest);
 });

@@ -59,8 +59,8 @@ export async function sceneE(ctx) {
     expected.payer -= U('0.50'); expected.contract += U('0.50');
     const c2 = await postJson(fac.url + '/capture', { paymentInfo: pay2.payload.paymentInfo, amount: U('0.60').toString(), feeBps: 100 });
     attackRow('capture 0.60 on a 0.50 hold (over cap)', 'ExceedsCapturable (9)', c2.body.success ? 'SUCCEEDED' : c2.body.errorReason, !c2.body.success && /ExceedsCapturable \(9\)/.test(c2.body.errorReason));
-    const v2 = await postJson(fac.url + '/void', { paymentInfo: pay2.payload.paymentInfo });
-    mustRow('E', 'cleanup: void the second hold (0.50 back to the agent)', v2.body.success === true, v2.body.errorReason || '', { hash: v2.body.transaction, fee: BigInt(v2.body.fee || 0), rent: BigInt(v2.body.rent || 0) }, 'void_hold');
+    const v2 = await postJson(fac.url + '/settle', { paymentPayload: { x402Version: 2, payload: { type: 'void', paymentInfo: pay2.payload.paymentInfo } }, paymentRequirements: fresh });
+    mustRow('E', 'cleanup: void the second hold through /settle, payload.type "void" (0.50 back to the agent)', v2.body.success === true, v2.body.errorReason || '', { hash: v2.body.transaction, fee: BigInt(v2.body.fee || 0), rent: BigInt(v2.body.rent || 0) }, 'void_hold');
     expected.payer += U('0.50'); expected.contract -= U('0.50');
     await checkBalances('E', ['payer', 'contract']);
   } finally {

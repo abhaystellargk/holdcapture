@@ -1,12 +1,24 @@
 # HoldCapture
 
-Card-style **holds** for stablecoins on Stellar (Soroban). A payer authorises up to X. The operator (merchant, hotel,
-API provider or AI-agent server) then captures what was actually owed, in one or more partial captures, and voids the
-rest back to the payer. Refunds are possible inside a window. If the operator disappears, the payer reclaims the hold
-after a deadline. Held funds can only go to the payer, the receiver and the fee receiver that the payer signed for.
+**Hold up to $100, charge the $63.20 actually owed, and the other $36.80 goes back in seconds.**
+Card-style holds for stablecoins on Stellar (Soroban), for hotels, fuel, deliveries and AI agents that pay for metered work.
 
-> **Status:** Stellar Hacks: Full Orbit entry. **Testnet only, unaudited.** Every claim below links to an evidence
-> file in this repo; the full table is [docs/VERIFICATION.md](docs/VERIFICATION.md).
+### ▶ [Run a live payment in your browser](https://abhaystellargk.github.io/holdcapture/) (testnet, one click, about 45 seconds, nothing to install)
+
+Or run every scenario and attack yourself. You need only Node 22.12+; the exit code is 0 only if every balance and rejection is exact:
+```
+git clone https://github.com/abhaystellargk/holdcapture && cd holdcapture
+npm ci
+node demo.mjs
+```
+
+- **One signature.** The payer signs once for both the hold and the token transfer. The operator submits everything and pays every fee.
+- **Funds can't be redirected.** Held money can go only to the payer, the receiver and the fee receiver the payer signed for. There is no admin key and no upgrade.
+- **An exit for the payer.** If the operator disappears, the payer takes the hold back after a deadline.
+- **Works for AI agents.** A runnable x402 `auth-capture` server holds 0.50, captures the 0.137 a job cost and voids the rest.
+- **Checkable.** The [v0.1.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.1.0) WASM was rebuilt by CI with the same hash as the deployed one. Every claim is tracked in [docs/VERIFICATION.md](docs/VERIFICATION.md), including what failed or was not tested.
+
+> **Status:** Stellar Hacks: Full Orbit entry. **Testnet only, unaudited.** Not the first or only auth-capture proposal for Stellar: see [prior art](#prior-art--comparison-no-claim-of-being-first).
 
 ## Who it is for (Stellar market fit)
 - **Usage-billed AI APIs & agentic commerce (x402):** LLM/tool/compute APIs where final cost is only known after execution.
@@ -53,7 +65,7 @@ You need **Node.js 22.12 or newer** and internet access to Stellar testnet. You 
 Every run creates new testnet accounts with Friendbot and deploys a new contract instance.
 
 ```
-git clone <this repo> holdcapture && cd holdcapture
+git clone https://github.com/abhaystellargk/holdcapture && cd holdcapture
 npm ci
 node demo.mjs            # or ./demo.sh
 ```
@@ -142,11 +154,12 @@ From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/dem
 - **Scene E — x402 authorize / capture / void:** [`8369d124…107a07`](https://stellar.expert/explorer/testnet/tx/8369d1246d3c7eec73c65343245a7dd55e06d6c99c8b39e762eaef5da1107a07) · [`fa1728b6…9346bfc`](https://stellar.expert/explorer/testnet/tx/fa1728b6c9ae6129907799d35cb6c2843617588c3171b2bf0e41e943c9346bfc) · [`4b7f9054…4636bbc`](https://stellar.expert/explorer/testnet/tx/4b7f905443ca9993d2e61eea6a97fb95111a8737b524e3a65d673e0c14636bbc)
 
 ### Explorer (optional)
+Published at https://abhaystellargk.github.io/holdcapture/ (built from `main` by [pages.yml](.github/workflows/pages.yml)). To run it locally:
 ```
 npm run web:build && (cd web && npm run preview)     # http://localhost:4173
 ```
 The explorer is a read-only page in Vite and plain TypeScript. It reads contract events and `get_state` from testnet and shows scenes A–E
-of the last demo run after you click **Load latest demo run**, or of any contract ID you enter. Demo mode runs authorize 5 → capture 2 → void with throwaway keys
+of the last demo run as soon as it opens, or of any contract ID you enter. Demo mode runs authorize 5 → capture 2 → void with throwaway keys
 created in the tab; **Varial (formerly Freighter)** is optional (`@stellar/freighter-api` continues to work unchanged).
 The page has a content security policy that allows only this origin and the Stellar testnet endpoints. It uses no cookies, no storage, no trackers and no analytics.
 Evidence:
@@ -161,7 +174,7 @@ Evidence:
 | Working product | `node demo.mjs` from a clean clone with only Node; standalone `npm run facilitator` + `npm run meter-api`; official testnet USDC SAC check; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-14.txt, x402-standalone-testnet.txt, testnet-usdc-check.txt, independent-run*.md; e2e-run-3.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; runnable Stellar x402 `auth-capture` services (`paymentFlow: "escrow"`), contrasted transparently against upstream open PR #4124, Rail402 `upto`, and Stellar `exact` | docs/x402-auth-capture-stellar.md; Scene E + standalone HTTP servers; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) integration via `@stellar/freighter-api` | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 51 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 52 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
 
 ## Fees
 The operator pays every fee and the payer pays none: the demo checks that the payer's XLM balance is unchanged.
@@ -217,7 +230,8 @@ More checks:
   - Upstream `x402-foundation/x402` `main` has an EVM binding of `auth-capture` only (`scheme_auth_capture_stellar.md` on `main` returns 404 as of 18 Dec 2026),
     and supports Stellar today via the [`exact` scheme](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_stellar.md).
   - An **open, unmerged upstream proposal** for Stellar `auth-capture` exists: [issue #4122](https://github.com/x402-foundation/x402/issues/4122) and
-    [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, reviewed 17 Nov 2026; testnet escrow `CCB3W554…HCCI`).
+    [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, still open on 24 Dec 2026; testnet escrow `CCB3W554…HCCI`). Its author also has a TypeScript client, server and
+    facilitator on a [branch](https://github.com/enliven17/x402/tree/feat/stellar-auth-capture).
   - [Rail402 `x402-upto-stellar`](https://docs.rail402.dev/reference/upto-contract) settles capped one-shot charges on Stellar without holding funds.
   - [Trustless Work](https://docs.trustlesswork.com/trustless-work) offers milestone and dispute escrows on Soroban.
 
@@ -229,7 +243,7 @@ More checks:
 | Post-capture refund window | Yes (operator or receiver) | Yes (separate `funder`) | No | No |
 | Unilateral payer `reclaim` | Yes (after capture deadline) | Yes (after capture deadline) | N/A | N/A |
 | Lifecycle auth model | Operator-only on capture/void | Operator + on-chain receiver consent entry | Settlement authority | Payer only |
-| Open-source contract + runnable demo | Yes (MIT, extensive QA + standalone HTTP servers) | Spec PR open; contract repo private per PR #4124 | Yes (Apache-2.0) | Yes (upstream) |
+| Open-source contract + runnable demo | Yes (MIT, extensive QA + standalone HTTP servers) | Spec PR open; TypeScript implementation on a public branch; contract repo private per PR #4124 | Yes (Apache-2.0) | Yes (upstream) |
 
 Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prior-art-check.md).
 
@@ -238,7 +252,8 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
   whether the goods or the job were delivered. Refunds need the operator or the receiver to act.
 - One facilitator handles roughly one transaction per ledger (about 5 s), so about 15 s per paid job. More throughput needs more operator accounts.
 - Testnet only and unaudited. Stellar merchant demand is unproven; the commercial checkout precedent above is from EVM.
-- The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style and uses `POST /capture` + `POST /void` extension endpoints rather than routing lifecycle ops through `POST /settle` as in upstream v1.1 / PR #4124.
+- The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style It accepts capture and void through `POST /settle` with `payload.type`, as upstream v1.1 and PR #4124 do, but it is **not interoperable** with PR #4124:
+  the contracts, `PaymentInfo` and consent rules differ.
   The standalone facilitator is local/self-hosted, not a hosted production service.
 - Official testnet USDC requires a pre-funded `PAYER_SECRET` (Friendbot only mints XLM); `--token usdc --check-token` verifies SAC compatibility without one.
 - The payer needs an XLM minimum balance and a token trustline even though the operator pays the fees.
@@ -288,7 +303,7 @@ Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-no
 | `x402/` | x402 headers and encoding, facilitator + metered API libraries and standalone HTTP servers (`npm run facilitator`, `npm run meter-api`), agent |
 | `web/` | read-only explorer and demo mode (Vite + TS), Playwright e2e, generated TS bindings in `web/bindings/` |
 | `fuzz/` | cargo-fuzz harness (nightly) asserting the conservation invariants |
-| `scripts/` | check, wasm-check, bindings, qa-long, deploy-paths and archive-restore checks, secret scan |
+| `scripts/` | check, wasm-check, bindings, qa-long, deploy-paths, archive-restore and parallel-payment checks, hosted-page snapshot, secret scan |
 | `docs/` | VERIFICATION, x402 Stellar draft binding, Varial (formerly Freighter) manual test, evidence |
 
 ## Disclosure

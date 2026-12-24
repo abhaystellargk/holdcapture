@@ -3,12 +3,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 
 const NO_LINK_TAB = 'WebKit does not move focus to links with Tab by default (a browser setting)';
-const latest = JSON.parse(readFileSync(new URL('../../deployments/latest.json', import.meta.url), 'utf8'));
+const latest = JSON.parse(readFileSync(new URL(process.env.E2E_URL ? '../hosted/latest.json' : '../../deployments/latest.json', import.meta.url), 'utf8'));
 const scenesInRun = [...new Set((latest.txs || []).map((t: any) => t.scene))].sort() as string[];
-const ALLOWED = new Set(['127.0.0.1:4173', 'soroban-testnet.stellar.org', 'horizon-testnet.stellar.org', 'friendbot.stellar.org']);
+const ALLOWED = new Set([new URL(process.env.E2E_URL || 'http://127.0.0.1:4173').host, 'soroban-testnet.stellar.org', 'horizon-testnet.stellar.org', 'friendbot.stellar.org']);
 
 test('loads the latest demo run and shows one card per scene, with explorer links', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded \d+ payments?/);
   await expect(page.getByLabel('Contract ID')).toHaveValue(latest.contractId);
@@ -20,20 +20,22 @@ test('loads the latest demo run and shows one card per scene, with explorer link
 
 test('keyboard only: skip link, type a contract ID, Enter loads it', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', NO_LINK_TAB);
-  await page.goto('/');
+  await page.goto('./');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Contract ID')).toBeFocused();
+  const id = page.getByLabel('Contract ID');
+  for (let i = 0; i < 4 && !(await id.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(id).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(latest.contractId);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status')).toContainText(/Loaded \d+ payments?/);
 });
 
 test('an invalid contract ID is announced and focus returns to the field', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByLabel('Contract ID').fill('not-a-contract');
   await page.getByRole('button', { name: 'Load contract' }).click();
   await expect(page.getByRole('status')).toContainText('not a contract ID');
@@ -42,7 +44,7 @@ test('an invalid contract ID is announced and focus returns to the field', async
 });
 
 test('axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   const before = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(before.violations.map((v) => v.id + ': ' + v.nodes.length)).toEqual([]);
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
@@ -54,7 +56,7 @@ test('axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after 
 test('privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage', async ({ page, context }) => {
   const hosts = new Set<string>();
   page.on('request', (r) => hosts.add(new URL(r.url()).host));
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded/);
   for (const h of hosts) expect(ALLOWED.has(h), 'unexpected host ' + h).toBe(true);
@@ -64,15 +66,18 @@ test('privacy: only this origin and Stellar testnet endpoints are contacted; CSP
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 });
 
-test('demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void against the loaded contract', async ({ page }) => {
+test('demo mode: one click on a fresh page runs authorize 5.00 -> capture 2.00 -> void and shows the balances', async ({ page }) => {
   test.setTimeout(240_000);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Load latest demo run' }).click();
-  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  await page.goto('./');
   await page.getByRole('button', { name: 'Run demo payment' }).click();
   const log = page.getByRole('list', { name: 'Demo progress' });
   await expect(log).toContainText('Done. Reloading', { timeout: 200_000 });
   await expect(log).not.toContainText('Demo stopped');
+  const rows = await page.locator('#demo-balances tbody tr').allInnerTexts();
+  expect(rows.map((r) => r.split(/\s*\t\s*/))).toEqual([
+    ['Start', '10.00', '0.00', '0.00'], ['5.00 held', '5.00', '5.00', '0.00'],
+    ['2.00 charged', '5.00', '3.00', '2.00'], ['Rest returned', '8.00', '0.00', '2.00'],
+  ]);
   await expect(page.getByRole('status')).toContainText(/Loaded/);
   const card = page.locator('article.card').filter({ hasText: 'Captured 2.00' }).filter({ hasText: 'Voided to payer: 3.00' }).last();
   await expect(card).toContainText('captured, rest voided');
@@ -80,7 +85,7 @@ test('demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void again
 
 test('every enabled control is reachable with Tab and has an accessible name', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', NO_LINK_TAB);
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded/);
   const controls = await page.locator('a[href], button:not([disabled]), input:not([disabled])').evaluateAll((els) =>
@@ -100,4 +105,23 @@ test('every enabled control is reachable with Tab and has an accessible name', a
       expect(name.trim().length, role + ' without a name').toBeGreaterThan(0);
     }
   }
+});
+
+test('the published run still shows after the RPC has forgotten its events', async ({ page }) => {
+  const saved = readFileSync(new URL('../hosted/latest.json', import.meta.url), 'utf8');
+  await page.route('**/latest.json', (r) => r.fulfill({ contentType: 'application/json', body: saved }));
+  await page.route('https://soroban-testnet.stellar.org/**', async (r) => {
+    const req = r.request().postDataJSON();
+    if (req?.method !== 'getEvents') return r.continue();
+    await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ jsonrpc: '2.0', id: req.id, result: { events: [], latestLedger: 1 } }) });
+  });
+  await page.goto('./');
+  for (const s of 'ABCDE') await expect(page.getByRole('heading', { level: 3, name: new RegExp('Scene ' + s + ':') }).first()).toBeVisible();
+});
+
+test('on a phone the page does not scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });

@@ -13,8 +13,8 @@ so that `deployments/latest.json` exists.
 | # | Step | Expected result | Pass/fail |
 |---|---|---|---|
 | 1 | In Varial (formerly Freighter), open Settings → Network and select **Testnet**. Create or pick an account used only for testing. | Varial shows "Testnet" and the account address (G…). | |
-| 2 | In a terminal: `cd web && npm run build && npm run preview`, then open http://localhost:4173 in the same browser. | The page loads; under "Demo mode" it detects the wallet ("Varial (formerly Freighter) detected. Set it to Testnet before ticking the box."). | |
-| 3 | Click **Load latest demo run**. | The status line says "Loaded N payments…"; scene cards A–E are listed; "Run demo payment" becomes enabled. | |
+| 2 | In a terminal: `cd web && npm run build && npm run preview`, then open http://localhost:4173 in the same browser. | The page loads; under "Run a live payment" it detects the wallet ("Varial (formerly Freighter) detected. Set it to Testnet before ticking the box."). | |
+| 3 | Wait for the latest demo run to load (or click **Load latest demo run**). | The status line says "Loaded N payments…"; scene cards A–E are listed; "Run demo payment" becomes enabled. | |
 | 4 | Tick **Use Varial (formerly Freighter) as the payer (optional)** and click **Run demo payment**. | Varial asks to connect this site. Approve. The demo log shows the throwaway operator and receiver and your wallet address, then "Funded with Friendbot" (or "Friendbot skipped…" if your account is already funded). | |
 | 5 | Varial asks you to sign a transaction (the test-token trustline). Check that it is a ChangeTrust on Testnet, then sign. | Log: "Varial: trustline signed" with a tx link, then "Minted 10 TUSDC to the Varial account". | |
 | 6 | Varial asks you to sign an **authorization entry** (not a transaction). Check that it names the HoldCapture contract's `authorize` call, then sign. | Log: "Payer authorized a 5.00 hold (payer signed only its own auth entry; the operator paid the fee)". Your account pays **no** XLM fee for this step. | |

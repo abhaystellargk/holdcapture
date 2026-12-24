@@ -4,18 +4,37 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <title>HoldCapture explorer (testnet)</title>
+    <title>HoldCapture: card-style holds on Stellar (testnet)</title>
+    <meta name="description" content="Card-style authorize, capture and void for stablecoins on Stellar. Run a live testnet payment in the browser.">
     <link rel="stylesheet" href="/src/style.css">
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header>
-      <h1>HoldCapture explorer</h1>
-      <p class="sub">Read-only view of card-style holds on Stellar <strong>testnet</strong>. No keys are stored; nothing is tracked.</p>
+      <h1>HoldCapture</h1>
+      <p class="sub">Card-style holds for stablecoins on Stellar: hold the maximum, charge what is owed, return the rest.
+        <strong>Testnet only, unaudited.</strong> No tracking. <a href="https://github.com/abhaystellargk/holdcapture">Source code</a></p>
     </header>
     <main id="main" tabindex="-1">
+      <section aria-labelledby="demo-h">
+        <h2 id="demo-h">Run a live payment</h2>
+        <p>A hotel holds <strong>5.00</strong> on a guest's account, charges the <strong>2.00</strong> actually owed, and the other
+          <strong>3.00</strong> goes straight back. Real transactions on Stellar testnet, about 45 seconds, nothing to install.</p>
+        <div class="row">
+          <button type="button" id="demo-btn" class="primary" disabled>Run demo payment</button>
+          <label class="check"><input type="checkbox" id="use-freighter" disabled> Use Varial (formerly Freighter) as the payer (optional)</label>
+        </div>
+        <p class="help">Uses throwaway accounts and a test token created in this tab. Keys live only in memory and are gone on reload.
+          <span id="freighter-status"></span></p>
+        <table id="demo-balances" hidden>
+          <caption>Balances read from the chain after each step</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">Guest</th><th scope="col">Held by contract</th><th scope="col">Hotel</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <ol id="demo-log" aria-live="polite" aria-label="Demo progress"></ol>
+      </section>
       <section aria-labelledby="load-h">
-        <h2 id="load-h">Choose a contract</h2>
+        <h2 id="load-h">Explore a contract</h2>
         <form id="load-form" novalidate>
           <label for="contract-id">Contract ID</label>
           <div class="row">
@@ -39,17 +58,6 @@
         <h2 id="pay-h">Payments</h2>
         <p id="pay-empty" class="help">Load a contract to see its payments.</p>
         <div id="payments"></div>
-      </section>
-      <section aria-labelledby="demo-h">
-        <h2 id="demo-h">Demo mode</h2>
-        <p class="help">Creates throwaway testnet accounts in this browser tab (Friendbot), a test token, and runs
-          authorize 5.00 → capture 2.00 → void against the loaded contract. Keys live only in memory and are discarded on reload.</p>
-        <div class="row">
-          <button type="button" id="demo-btn" disabled>Run demo payment</button>
-          <label class="check"><input type="checkbox" id="use-freighter" disabled> Use Varial (formerly Freighter) as the payer (optional)</label>
-        </div>
-        <p id="freighter-status" class="help"></p>
-        <ol id="demo-log" aria-live="polite" aria-label="Demo progress"></ol>
       </section>
     </main>
     <footer><p>MIT licensed. Testnet only, unaudited. Links open stellar.expert.</p></footer>

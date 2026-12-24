@@ -143,3 +143,24 @@ test('meter API CLI rejects a fee above the signed maximum before touching the n
     assert.match(r.stderr, new RegExp(k));
   }
 });
+
+test('/settle finishes a hold with payload.type capture (voidRemainder) or void, and needs the token', async () => {
+  const calls = [];
+  const act = (name) => async (_i, amount) => { calls.push(name + (amount === undefined ? '' : ' ' + amount)); return { ok: true, hash: name, fee: 1n, rent: 0n }; };
+  const fac = await createFacilitator({ chain: {}, operator, hold: { contractId: CONTRACT_ID, errors: {}, client: { spec: {} }, capture: act('capture'), voidHold: act('void') }, authToken: 't' });
+  const requirements = { scheme: 'auth-capture', network: 'stellar:testnet', asset: TOKEN_ID, payTo: info.receiver };
+  const settle = (payload, headers = { authorization: 'Bearer t' }, over = {}) => postJson(fac.url + '/settle', { paymentPayload: { x402Version: 2, payload }, paymentRequirements: { ...requirements, ...over } }, headers);
+  try {
+    const capture = { type: 'capture', paymentInfo: info, amount: '7', feeBps: 0, voidRemainder: true };
+    assert.equal((await settle(capture, {})).status, 401);
+    assert.equal((await settle(capture, undefined, { payTo: pub() })).body.success, false);
+    assert.match((await settle({ ...capture, type: 'refund' })).body.errorReason, /unsupported payload.type refund/);
+    assert.deepEqual(calls, []);
+    const r = (await settle(capture)).body;
+    assert.deepEqual([r.success, r.transaction, r.amount, r.payer, r.extensions.void.success], [true, 'capture', '7', info.payer, true]);
+    assert.equal((await settle({ type: 'void', paymentInfo: info })).body.transaction, 'void');
+    assert.deepEqual(calls, ['capture 7', 'void', 'void']);
+  } finally {
+    await fac.close();
+  }
+});

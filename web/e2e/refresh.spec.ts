@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 
 test('auto-refresh on a slow RPC never duplicates or drops payment cards', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded/);
   const total = await page.locator('article.card').count();

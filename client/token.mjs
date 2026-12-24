@@ -46,15 +46,15 @@ export async function inspectSep41Token(chain, tokenId, sourcePub) {
   return out;
 }
 
-/** holders: keypairs that need a trustline. Returns { asset, tokenId, txs }. */
+/** holders: keypairs that need a trustline. mintTo may be null (no mint). Returns { asset, tokenId, txs }. */
 export async function issueTestToken(chain, issuer, holders, mintTo, mintAmountText) {
   const asset = new Asset(TOKEN_CODE, issuer.publicKey());
   const txs = [];
   const sac = await chain.submitSoroban(issuer, [Operation.createStellarAssetContract({ asset })], 'deploy token SAC');
   txs.push({ label: 'deploy TUSDC SAC', hash: sac.hash, fee: sac.fee });
   const ops = holders.map((h) => Operation.changeTrust({ asset, source: h.publicKey() }));
-  ops.push(Operation.payment({ destination: mintTo.publicKey(), asset, amount: mintAmountText }));
+  if (mintTo) ops.push(Operation.payment({ destination: mintTo.publicKey(), asset, amount: mintAmountText }));
   const tl = await chain.submit(await chain.build(issuer.publicKey(), ops), [issuer, ...holders], 'trustlines + mint');
-  txs.push({ label: 'trustlines + mint ' + mintAmountText + ' ' + TOKEN_CODE, hash: tl.hash, fee: tl.fee });
+  txs.push({ label: mintTo ? 'trustlines + mint ' + mintAmountText + ' ' + TOKEN_CODE : 'trustlines', hash: tl.hash, fee: tl.fee });
   return { asset, tokenId: asset.contractId(chain.passphrase), txs };
 }
