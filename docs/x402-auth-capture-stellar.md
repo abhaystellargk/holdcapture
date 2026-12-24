@@ -76,6 +76,8 @@ Integers are decimal strings. `paymentInfo` is exactly the contract's `PaymentIn
   5. enforce-mode simulation with the signed entry attached, which checks the signature, the nonce and the contract rules (e.g. `AlreadyCollected`).
 - **POST /settle**: the same checks, then the facilitator submits the operator-source transaction carrying `[operator source-account entry, payer entry]`. It returns `{ success, transaction, network, payer, extensions: { paymentId, held, fee, rent } }`.
 - **Extension, POST /capture** `{ paymentInfo, amount, feeBps }` and **POST /void** `{ paymentInfo }`: operator actions after settle. They are not part of the x402 core spec. When `FACILITATOR_TOKEN` is set, both require `Authorization: Bearer <token>` (401 otherwise), and the meter API sends it when it has the same variable. The standalone facilitator refuses to start on a non-loopback `HOST` without a token.
+- **One transaction at a time:** settle, capture and void are queued, because they all use the operator account's sequence number. If the outcome of a settle is unknown (for example a timeout), the answer carries `uncertain: true` and the meter API tries to void the hold.
+- **Agent limits:** `x402/agent.mjs` refuses to sign unless the caller sets `{ asset, maxAmount }`. It also checks the contract, how long the hold can stay locked (`maxLockSeconds`, default one day) and that the auth entry is exactly `authorize` → `token.transfer`.
 - **Meter API delivery rule:** the job result is returned only if the capture succeeded. If capture fails, the response is HTTP 500 without the result and the server still voids the hold.
 
 ## 6. Differences from upstream EVM v1.1 and open Stellar PR #4124
@@ -92,6 +94,8 @@ Integers are decimal strings. `paymentInfo` is exactly the contract's `PaymentIn
 | sign a later pre-approval deadline, to place the hold too late to capture | /verify: deadlines differ from the requirements → 402 (unit test) |
 | capture fails after the hold is placed | meter API withholds the result (unit test) |
 | replay a settled PAYMENT-SIGNATURE | rejected on chain: `AlreadyCollected (1)`. A literal nonce replay is rejected by the host with `Error(Auth, ExistingValue)` (Scene D) |
+| server asks the agent for more than its limit, another token or a long lock | agent refuses to sign (unit test, `client/x402-robustness.test.mjs`) |
+| request body over 64 kB | 413 (unit test) |
 | capture more than the hold | contract: `ExceedsCapturable (9)` |
 | resource priced above the maximum hold | meter API refuses before any hold (400) |
 | operator disappears | the payer reclaims after `captureDeadline` (Scene C) |

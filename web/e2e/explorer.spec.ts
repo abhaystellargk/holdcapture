@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 
+const NO_LINK_TAB = 'WebKit does not move focus to links with Tab by default (a browser setting)';
 const latest = JSON.parse(readFileSync(new URL('../../deployments/latest.json', import.meta.url), 'utf8'));
 const scenesInRun = [...new Set((latest.txs || []).map((t: any) => t.scene))].sort() as string[];
 const ALLOWED = new Set(['127.0.0.1:4173', 'soroban-testnet.stellar.org', 'horizon-testnet.stellar.org', 'friendbot.stellar.org']);
@@ -17,7 +18,8 @@ test('loads the latest demo run and shows one card per scene, with explorer link
   await expect(links.first()).toHaveAttribute('rel', 'noopener noreferrer');
 });
 
-test('keyboard only: skip link, type a contract ID, Enter loads it', async ({ page }) => {
+test('keyboard only: skip link, type a contract ID, Enter loads it', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', NO_LINK_TAB);
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
@@ -76,7 +78,8 @@ test('demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void again
   await expect(card).toContainText('captured, rest voided');
 });
 
-test('every enabled control is reachable with Tab and has an accessible name', async ({ page }) => {
+test('every enabled control is reachable with Tab and has an accessible name', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', NO_LINK_TAB);
   await page.goto('/');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded/);

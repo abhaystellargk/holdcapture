@@ -53,9 +53,20 @@ export async function loadWasm(): Promise<Uint8Array> {
   return wasmCache;
 }
 
+const clients = new Map<string, Promise<any>>();
+function clientFor(contractId: string): Promise<any> {
+  let c = clients.get(contractId);
+  if (!c) {
+    c = loadWasm().then((w) => contract.Client.fromWasm(Buffer.from(w), { contractId, networkPassphrase: Networks.TESTNET, rpcUrl: RPC_URL }));
+    c.catch(() => clients.delete(contractId));
+    clients.set(contractId, c);
+  }
+  return c;
+}
+
 /** get_state(id) by simulation (no account, no signature). */
 export async function getState(contractId: string, idHex: string): Promise<PaymentState | null> {
-  const c: any = await contract.Client.fromWasm(Buffer.from(await loadWasm()), { contractId, networkPassphrase: Networks.TESTNET, rpcUrl: RPC_URL });
+  const c = await clientFor(contractId);
   const tx = await c.get_state({ id: Buffer.from(idHex, 'hex') });
   return (tx.result ?? null) as PaymentState | null;
 }

@@ -126,6 +126,10 @@ Use `node x402/facilitator-server.mjs --help` and `node x402/meter-api-server.mj
 
 `FACILITATOR_TOKEN` protects the facilitator's `/capture` and `/void` (set the same value for both servers). It is optional on the default loopback address and required for any other `HOST`. The meter API returns a job result only after the capture succeeds.
 
+Agents that pay at the same moment are queued, because the facilitator sends every transaction from one operator account:
+`npm run x402:parallel` has 4 agents pay at once (4/4 on 24 Dec, 68 s in total; before the queue only 1 of 4 succeeded, [docs/evidence/audit-24dec.txt](docs/evidence/audit-24dec.txt)).
+The agent signs only within its own limits (`{ asset, maxAmount, maxLockSeconds }`), whatever the 402 answer asks for.
+
 ### Verify on testnet (latest verified run)
 From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/demo-run-14.txt), WASM sha256 `7dbd2d5e…4624`):
 - **HoldCapture contract:** [`CCDN4GEQITUZQWJDF2CLPIVNJMPIFAF37UE4UJGJWUILH3DDHCKGQ4BM`](https://stellar.expert/explorer/testnet/contract/CCDN4GEQITUZQWJDF2CLPIVNJMPIFAF37UE4UJGJWUILH3DDHCKGQ4BM)
@@ -148,6 +152,7 @@ The page has a content security policy that allows only this origin and the Stel
 Evidence:
 - [docs/evidence/web-build.txt](docs/evidence/web-build.txt);
 - Playwright: [docs/evidence/e2e-run-1.txt](docs/evidence/e2e-run-1.txt), [e2e-run-3.txt](docs/evidence/e2e-run-3.txt), 7/7, including axe WCAG 2.1 AA and the allowed-hosts check;
+- 24 Dec: 31 passed and 2 skipped in Chromium, Firefox and WebKit, including the wallet path with a stand-in wallet ([docs/evidence/audit-24dec.txt](docs/evidence/audit-24dec.txt));
 - [docs/evidence/a11y.md](docs/evidence/a11y.md).
 
 ## Judging criteria → evidence
@@ -156,7 +161,7 @@ Evidence:
 | Working product | `node demo.mjs` from a clean clone with only Node; standalone `npm run facilitator` + `npm run meter-api`; official testnet USDC SAC check; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-14.txt, x402-standalone-testnet.txt, testnet-usdc-check.txt, independent-run*.md; e2e-run-3.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; runnable Stellar x402 `auth-capture` services (`paymentFlow: "escrow"`), contrasted transparently against upstream open PR #4124, Rail402 `upto`, and Stellar `exact` | docs/x402-auth-capture-stellar.md; Scene E + standalone HTTP servers; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) integration via `@stellar/freighter-api` | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 43 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 51 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
 
 ## Fees
 The operator pays every fee and the payer pays none: the demo checks that the payer's XLM balance is unchanged.
@@ -229,6 +234,9 @@ More checks:
 Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prior-art-check.md).
 
 ## Limitations
+- The payer trusts the operator up to the signed maximum: the contract limits how much can be captured and who receives it, but cannot judge
+  whether the goods or the job were delivered. Refunds need the operator or the receiver to act.
+- One facilitator handles roughly one transaction per ledger (about 5 s), so about 15 s per paid job. More throughput needs more operator accounts.
 - Testnet only and unaudited. Stellar merchant demand is unproven; the commercial checkout precedent above is from EVM.
 - The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style and uses `POST /capture` + `POST /void` extension endpoints rather than routing lifecycle ops through `POST /settle` as in upstream v1.1 / PR #4124.
   The standalone facilitator is local/self-hosted, not a hosted production service.
@@ -241,19 +249,20 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
 - The explorer's content security policy is a `<meta>` tag, so `frame-ancestors` cannot be enforced there.
 - `cargo audit` reports two advisories (crypto-bigint 0.5.5, curve25519-dalek 4.1.3) and two "unmaintained" warnings.
   All of them are in the local Soroban **test host** only, not in the deployed WASM's dependency tree.
-  Triage: [docs/evidence/audit.md](docs/evidence/audit.md). `npm audit` is clean.
+  Triage: [docs/evidence/audit.md](docs/evidence/audit.md). `npm audit` reports 0 vulnerabilities (24 Dec),
+  with `axios` and `semver` pinned to patched versions through `overrides`, because the Stellar packages request older ones.
 
 **Archived code restore:** a probe WASM left to expire was restored on testnet on 24 Dec, followed by a contract creation and
 extension. This was checked on-chain afterwards; see [docs/VERIFICATION.md](docs/VERIFICATION.md) row D5.
 
 ### Not tested (stated plainly)
-- **Varial (formerly Freighter).** The wallet path in demo mode has not been run with the browser extension. The manual script is
+- **Varial (formerly Freighter).** The wallet path in demo mode passes with a stand-in wallet (`web/e2e/wallet.spec.ts`) but has not been run with the real browser extension. The manual script is
   [docs/freighter-manual-test.md](docs/freighter-manual-test.md).
 - **Screen readers** (NVDA, VoiceOver), 200% zoom and reflow were not tested. Automated checks used axe-core and keyboard tests only.
-- **Browsers other than Chromium** were not tested.
+- **Safari itself** was not tested. Playwright's WebKit passes, except two keyboard tests that are skipped because WebKit does not move focus to links with Tab by default.
 - **Other operating systems and machines.** Runs up to 19 Dec were on one Linux box, including the "clean clone" runs with only
   node, npm and git on PATH. On 23 Dec the Node tests, offline mode, `npm run x402:check` and `node demo.mjs --fast` passed on a
-  Windows 11 laptop from a working checkout, not a clean clone, without Rust. macOS was not tested.
+  Windows 11 laptop without Rust, and on 24 Dec from a clean clone too. macOS was not tested.
 
 ## Optional checks (need Rust)
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) passed on GitHub at commit `39d037d` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51424684453)): format,
@@ -264,7 +273,8 @@ The [v0.1.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/
 npm run check            # cargo fmt --check, clippy (pedantic, -D warnings), cargo test, Node tests, secret scan
 npm run wasm-check       # rebuild with stellar CLI 30.0.1 and compare with wasm/SHA256SUMS
 npm run qa-long -- v4    # 600 s fuzz + cargo-mutants, exit codes recorded in docs/evidence/
-npm run web:e2e          # Playwright against the built explorer (needs Playwright's Chromium)
+npm run web:e2e          # Playwright against the built explorer (needs Playwright's Chromium and a finished demo run)
+npm run web:e2e:all      # the same in Chromium, Firefox and WebKit
 ```
 Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-none, stellar CLI 30.0.1, Node 24.
 
@@ -284,7 +294,7 @@ Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-no
 ## Disclosure
 - **AI assistance:** this entry was built with substantial help from AI coding assistants, directed and reviewed by Abhay R.
   Grok Bot wrote most of the code, tests and docs to his specification. From 23 Dec 2026, Claude (Claude Code, by Anthropic)
-  also contributed: the x402 payment-rule fixes and their tests, a CI workflow fix, Windows offline mode and doc updates. The evidence files record what was actually run.
+  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates. The evidence files record what was actually run.
 - **Pre-window work and reuse.** Design research, throwaway feasibility spikes and an independent review of the spike
   were done before 14 Dec 2026 and are not part of this repo. All files in this repo were typed during the submission period.
   However, some of that typing **ported or adapted pre-window code**, and that code was re-typed and adapted rather than written from scratch:
@@ -302,7 +312,8 @@ Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-no
 - The specification (SPEC), QA plan and build guide were written **before** the submission window, together with the spikes above.
 - The build itself was done in **AI-assisted sessions** (see the AI-assistance note above), working from that spec and QA plan.
   That is why the history is compressed: initial build commits landed on 16–17 Dec 2026 MUT,
-  followed by the 30-minute fuzz run on 18 Dec 2026 and the x402 standalone servers, testnet USDC support and prior-art updates on 19 Dec 2026, then x402 payment-rule fixes, CI fixes and Windows offline mode on 23 Dec 2026.
+  followed by the 30-minute fuzz run on 18 Dec 2026 and the x402 standalone servers, testnet USDC support and prior-art updates on 19 Dec 2026, then x402 payment-rule fixes, CI fixes and Windows offline mode on 23 Dec 2026,
+  and the reproducible release and audit fixes on 24 Dec 2026.
 - The commits were made as the work happened, with real timestamps. Nothing was backdated, amended or squashed.
 - The dated evidence files in [docs/evidence/](docs/evidence/) (each records its run time in MUT) and
   [docs/evidence/commit-dates.txt](docs/evidence/commit-dates.txt) show when each check ran.

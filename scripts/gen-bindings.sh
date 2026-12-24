@@ -12,6 +12,7 @@ cp "$tmp/bindings/package.json" "$tmp/bindings/tsconfig.json" "$tmp/bindings/REA
 [ -f "$tmp/bindings/.gitignore" ] && cp "$tmp/bindings/.gitignore" web/bindings/.gitignore
 rm -rf "$tmp"
 cd web/bindings
+npm pkg set overrides.axios=1.22.0   # patched version; the SDK pins an older one
 # keep the lockfile in step with package.json (no-op when nothing changed), then prove npm ci + build work
 npm install --package-lock-only --no-audit --no-fund
 npm ci --no-audit --no-fund

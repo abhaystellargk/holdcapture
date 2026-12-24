@@ -30,15 +30,44 @@ export function rentOf(res) {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** True for failures worth retrying: no connection, a timeout, rate limiting or a server error. */
+export function isTransient(e) {
+  const status = e && (e.status || (e.response && e.response.status));
+  if (status) return status === 429 || status >= 500;
+  const text = [e && e.code, e && e.message, e && e.cause && e.cause.code].join(' ');
+  return /fetch failed|network error|socket|timeout|ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|UND_ERR/i.test(text);
+}
+
+/** Retries a READ-ONLY call on transient failures. Never wrap something that sends a transaction. */
+export async function retryRead(fn, tries = 4, waitMs = 800) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries || !isTransient(e)) throw e;
+      await sleep(waitMs * i);
+    }
+  }
+}
+
+async function getJson(url, label) {
+  return retryRead(async () => {
+    const r = await fetch(url);
+    if (!r.ok) throw Object.assign(new Error(label + ' ' + r.status), { status: r.status });
+    return r.json();
+  });
+}
+
 export class Chain {
   constructor(cfg = TESTNET) {
     this.cfg = cfg;
     this.passphrase = cfg.passphrase;
     this.server = new rpc.Server(cfg.rpcUrl);
+    this.resendMs = 2000;
   }
 
   async health() {
-    const h = await this.server.getHealth();
+    const h = await retryRead(() => this.server.getHealth());
     return h.status;
   }
 
@@ -58,7 +87,7 @@ export class Chain {
   }
 
   async build(sourcePub, ops, { fee = '100000', timeout = 120 } = {}) {
-    const acct = await this.server.getAccount(sourcePub);
+    const acct = await retryRead(() => this.server.getAccount(sourcePub));
     const b = new TransactionBuilder(acct, { fee, networkPassphrase: this.passphrase }).setTimeout(timeout);
     for (const op of ops) b.addOperation(op);
     return b.build();
@@ -66,7 +95,7 @@ export class Chain {
 
   async waitTx(hash, tries = 60) {
     for (let i = 0; i < tries; i++) {
-      const r = await this.server.getTransaction(hash);
+      const r = await retryRead(() => this.server.getTransaction(hash));
       if (r.status !== 'NOT_FOUND') return r;
       await sleep(1000);
     }
@@ -76,7 +105,13 @@ export class Chain {
   /** Sign with every keypair, send, wait. Returns { hash, fee (stroops, bigint), res }. Throws on failure. */
   async submit(tx, signers, label) {
     for (const kp of signers) tx.sign(kp);
-    const sent = await this.server.sendTransaction(tx);
+    let sent = await this.server.sendTransaction(tx);
+    // TRY_AGAIN_LATER means it was not queued; the same envelope is safe to send again (one sequence number, one hash)
+    for (let i = 1; sent.status === 'TRY_AGAIN_LATER' && i <= 10; i++) {
+      await sleep(this.resendMs);
+      sent = await this.server.sendTransaction(tx);
+    }
+    if (sent.status === 'TRY_AGAIN_LATER') throw new Error(label + ': the network is busy, transaction not accepted');
     if (sent.status === 'ERROR') throw new Error(label + ': send rejected (' + JSON.stringify(sent.errorResult && sent.errorResult.result) + ')');
     const res = await this.waitTx(sent.hash);
     if (res.status !== 'SUCCESS') throw new Error(label + ': ' + res.status + ' ' + sent.hash);
@@ -85,7 +120,7 @@ export class Chain {
 
   /** getLedgerEntries for a WASM code entry: { entry (or null), latestLedger }. */
   async codeEntry(hashHex) {
-    const r = await this.server.getLedgerEntries(codeKey(hashHex));
+    const r = await retryRead(() => this.server.getLedgerEntries(codeKey(hashHex)));
     return { entry: r.entries && r.entries.length ? r.entries[0] : null, latestLedger: r.latestLedger };
   }
 
@@ -103,7 +138,7 @@ export class Chain {
         if (readWrite) b.setReadWrite(readWrite);
         tx = TransactionBuilder.cloneFrom(tx, { fee: tx.fee, sorobanData: b.build() }).build();
       }
-      const sim = await this.server.simulateTransaction(tx);
+      const sim = await retryRead(() => this.server.simulateTransaction(tx));
       if (rpc.Api.isSimulationError(sim)) throw new Error(label + ': simulation failed: ' + sim.error);
       if (rpc.Api.isSimulationRestore(sim) && attempt === 0) {
         const pre = sim.restorePreamble;
@@ -134,15 +169,13 @@ export class Chain {
   /** SEP-41 balance(id) via read-only simulation (works for G and C addresses). */
   async tokenBalance(tokenId, who, sourcePub) {
     const tx = await this.build(sourcePub, [Operation.invokeContractFunction({ contract: tokenId, function: 'balance', args: [new Address(who).toScVal()] })]);
-    const sim = await this.server.simulateTransaction(tx);
+    const sim = await retryRead(() => this.server.simulateTransaction(tx));
     if (rpc.Api.isSimulationError(sim)) throw new Error('balance simulation failed: ' + sim.error);
     return BigInt(scValToNative(sim.result.retval));
   }
 
   async xlmBalance(pub) {
-    const r = await fetch(this.cfg.horizonUrl + '/accounts/' + pub);
-    if (!r.ok) throw new Error('horizon account ' + r.status);
-    const j = await r.json();
+    const j = await getJson(this.cfg.horizonUrl + '/accounts/' + pub, 'horizon account');
     const b = j.balances.find((x) => x.asset_type === 'native').balance;
     const [w, f = ''] = b.split('.');
     return BigInt(w) * 10_000_000n + BigInt((f + '0000000').slice(0, 7));
@@ -150,9 +183,7 @@ export class Chain {
 
   /** Close time (unix seconds) of the latest ledger. Contract deadlines use this clock. */
   async ledgerTime() {
-    const r = await fetch(this.cfg.horizonUrl + '/ledgers?order=desc&limit=1');
-    if (!r.ok) throw new Error('horizon ledgers ' + r.status);
-    const j = await r.json();
+    const j = await getJson(this.cfg.horizonUrl + '/ledgers?order=desc&limit=1', 'horizon ledgers');
     return Math.floor(Date.parse(j._embedded.records[0].closed_at) / 1000);
   }
 }

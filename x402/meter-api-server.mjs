@@ -13,7 +13,7 @@
 import { Asset, Keypair, Operation, StrKey } from '@stellar/stellar-sdk';
 import { Chain, TESTNET } from '../client/chain.mjs';
 import { resolveTokenOption, inspectSep41Token, TESTNET_USDC } from '../client/token.mjs';
-import { createMeterApi } from './meter-api.mjs';
+import { createMeterApi, MAX_FEE_BPS } from './meter-api.mjs';
 
 const HELP = `HoldCapture standalone x402 metered API (Stellar testnet)
 
@@ -58,6 +58,16 @@ function fail(msg) {
 const port = Number(process.env.METER_PORT || process.env.PORT || 4022);
 const host = process.env.HOST || '127.0.0.1';
 if (!Number.isInteger(port) || port < 0 || port > 65535) fail('Invalid port: ' + port);
+
+// checked before anything is created on testnet
+function intEnv(name, def, min, max) {
+  const text = (process.env[name] || def).trim();
+  if (!/^\d+$/.test(text) || BigInt(text) < min || (max !== undefined && BigInt(text) > max)) fail(name + ' must be a whole number ' + (max === undefined ? 'of at least ' + min : 'from ' + min + ' to ' + max) + ', got "' + text + '"');
+  return BigInt(text);
+}
+const pricePerUnit = intEnv('PRICE_PER_UNIT', '137000', 1n);
+const maxHold = intEnv('MAX_HOLD', '5000000', 1n);
+const feeBps = Number(intEnv('FEE_BPS', '100', 0n, BigInt(MAX_FEE_BPS)));
 
 const facilitatorUrl = (process.env.FACILITATOR_URL || 'http://127.0.0.1:4021').replace(/\/+$/, '');
 let contractId = (process.env.CONTRACT_ID || '').trim();
@@ -168,9 +178,6 @@ if (demoMode) {
   tokOpt = { ...tokOpt, label: tokOpt.label + ', symbol ' + meta.symbol + ', decimals ' + meta.decimals };
 }
 
-const pricePerUnit = BigInt(process.env.PRICE_PER_UNIT || '137000');
-const maxHold = BigInt(process.env.MAX_HOLD || '5000000');
-const feeBps = Number(process.env.FEE_BPS || '100');
 
 async function demoFund({ method, path, body }) {
   if (path !== '/demo/fund') return null;

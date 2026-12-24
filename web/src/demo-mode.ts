@@ -17,10 +17,10 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, us
   const receiver = Keypair.random();
   const payerKp = useFreighter ? null : Keypair.random();
   const payerPub = useFreighter ? await freighter.address() : payerKp!.publicKey();
-  log('Throwaway accounts: operator ' + operator.publicKey().slice(0, 8) + '…, receiver ' + receiver.publicKey().slice(0, 8) + '…, payer ' + payerPub.slice(0, 8) + '…' + (useFreighter ? ' (Freighter)' : ''));
+  log('Throwaway accounts: operator ' + operator.publicKey().slice(0, 8) + '…, receiver ' + receiver.publicKey().slice(0, 8) + '…, payer ' + payerPub.slice(0, 8) + '…' + (useFreighter ? ' (Varial)' : ''));
   const fund = [issuer, operator, receiver].map((k) => chain.friendbot(k.publicKey()));
   if (payerKp) fund.push(chain.friendbot(payerKp.publicKey()));
-  else fund.push(chain.friendbot(payerPub).catch(() => log('Friendbot skipped the Freighter account (probably already funded)')));
+  else fund.push(chain.friendbot(payerPub).catch(() => log('Friendbot skipped the Varial account (probably already funded)')));
   await Promise.all(fund);
   log('Funded with Friendbot');
 
@@ -33,17 +33,16 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, us
     const t = await issueTestToken(chain, issuer, [receiver], receiver, '0.0000001');
     tokenId = t.tokenId;
     for (const x of t.txs) log(x.label, x.hash);
-    // Freighter signs the payer's trustline; the issuer then mints 10 to it
+    // Varial signs the payer's trustline; the issuer then mints 10 to it
     const acct = await chain.server.getAccount(payerPub);
     const tl = new TransactionBuilder(acct, { fee: '1000', networkPassphrase: Networks.TESTNET })
       .addOperation(Operation.changeTrust({ asset: t.asset })).setTimeout(300).build();
     const signed = await freighter.signTransaction(tl.toXDR(), payerPub);
     const tx = TransactionBuilder.fromXDR(signed, Networks.TESTNET);
-    const sent = await chain.server.sendTransaction(tx);
-    await chain.waitTx(sent.hash);
-    log('Freighter: trustline signed', sent.hash);
+    const sent = await chain.submit(tx, [], 'trustline');
+    log('Varial: trustline signed', sent.hash);
     const mint = await chain.submit(await chain.build(issuer.publicKey(), [Operation.payment({ destination: payerPub, asset: t.asset, amount: '10' })]), [issuer], 'mint');
-    log('Minted 10 TUSDC to the Freighter account', mint.hash);
+    log('Minted 10 TUSDC to the Varial account', mint.hash);
   }
 
   const hc: any = await HoldClient.create(chain, operator, Buffer.from(wasm), contractId);

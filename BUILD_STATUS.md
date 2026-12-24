@@ -1,4 +1,4 @@
-# Build status (stage 3 done; last updated 24 Dec 2026, about 00:10 MUT)
+# Build status (stage 3 done; last updated 24 Dec 2026)
 
 ## Done
 - **Contract:** the full SPEC §5 contract. WASM 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (unchanged in stage 3).
@@ -46,11 +46,17 @@
 - `npm run demo:offline` now works on Windows (`node demo.mjs --offline`); 43/43 Node tests on Windows 11.
 - Contract source and judged WASM unchanged.
 
+## 24 Dec 2026 audit
+- No contract problem found; contract source and judged WASM unchanged.
+- x402: operator transactions are queued (4 agents paying at once: 1/4 before, 4/4 after); agent spending limits; body limit; void attempt when an outcome is unknown.
+- Explorer: refresh no longer empties the list on slow connections; readable wallet errors; wallet network check; tested in Chromium, Firefox and WebKit.
+- Client: retries reads and resends when the network is busy. `axios` and `semver` pinned to patched versions.
+
 ## Next steps
 1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).
 2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
 3. Done 24 Dec: reproducible release `v0.1.0` (VERIFICATION #20).
-4. Clean-clone review on a different machine, plus macOS (#21). Also a screen-reader pass and Firefox/Safari.
+4. Clean-clone review on a different machine, plus macOS (#21). Also a screen-reader pass and Safari itself.
 
 ## Open points
 - The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy, up to about 20 XLM.

@@ -1,0 +1,74 @@
+Audit of 24 Dec 2026, Windows 11 laptop, Node v24.22.3, Stellar testnet. Contract and WASM unchanged.
+
+== BEFORE the fixes (code of b226bbc), 4 agents paying at once
+402 {"error":"settle failed: undefined"}
+402 {"error":"settle failed: undefined"}
+402 {"error":"settle failed: undefined"}
+200 (paid)
+paid OK 1/4 90s contract still holds 0
+
+== AFTER: npm run x402:parallel
+4 agents paying at once, contract CCZI6U6XRTBA5PE4N64EDEQ5JWMWROWGFALOQ5S3DIPKPUUUBZ5LTBLV, 2026-12-24T06:38:40.257Z
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+4/4 paid in 68 s; still held 0; receiver got 5425200
+PARALLEL X402 RESULT: PASS
+exit 0
+
+== npm test
+ℹ tests 51
+ℹ pass 51
+ℹ fail 0
+
+== npm run x402:check (tail)
+  PASS 3/3 consecutive paid runs passed
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+exit 0
+
+== node demo.mjs (tail)
+
+RESULT: PASS (all balances, attacks, fee bars and invariants as expected)
+exit 0
+
+== npm run web:e2e:all
+  ok  3 [chromium] › e2e\explorer.spec.ts:35:1 › an invalid contract ID is announced and focus returns to the field (653ms)
+  ok  1 [chromium] › e2e\explorer.spec.ts:10:1 › loads the latest demo run and shows one card per scene, with explorer links (8.8s)
+  ok  2 [chromium] › e2e\explorer.spec.ts:21:1 › keyboard only: skip link, type a contract ID, Enter loads it (9.0s)
+  ok  4 [chromium] › e2e\explorer.spec.ts:44:1 › axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading (9.9s)
+  ok  5 [chromium] › e2e\explorer.spec.ts:54:1 › privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage (9.0s)
+  ok  7 [chromium] › e2e\explorer.spec.ts:81:1 › every enabled control is reachable with Tab and has an accessible name (10.9s)
+  ok  8 [chromium] › e2e\refresh.spec.ts:4:1 › auto-refresh on a slow RPC never duplicates or drops payment cards (34.8s)
+  ok  6 [chromium] › e2e\explorer.spec.ts:67:1 › demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void against the loaded contract (46.3s)
+  ok 11 [chromium] › e2e\wallet.spec.ts:66:1 › wallet payer: a wallet on another network is stopped before anything is signed (9.8s)
+  ok  9 [chromium] › e2e\wallet.spec.ts:47:1 › wallet payer: signs a trustline and its own auth entry, then capture and void succeed (47.3s)
+  ok 12 [firefox] › e2e\explorer.spec.ts:10:1 › loads the latest demo run and shows one card per scene, with explorer links (12.5s)
+  ok 14 [firefox] › e2e\explorer.spec.ts:35:1 › an invalid contract ID is announced and focus returns to the field (1.1s)
+  ok 13 [firefox] › e2e\explorer.spec.ts:21:1 › keyboard only: skip link, type a contract ID, Enter loads it (13.1s)
+  ok 10 [chromium] › e2e\wallet.spec.ts:57:1 › wallet payer: a rejected signature is reported in words (35.3s)
+  ok 16 [firefox] › e2e\explorer.spec.ts:54:1 › privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage (9.1s)
+  ok 15 [firefox] › e2e\explorer.spec.ts:44:1 › axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading (13.6s)
+  ok 18 [firefox] › e2e\explorer.spec.ts:81:1 › every enabled control is reachable with Tab and has an accessible name (10.5s)
+  ok 19 [firefox] › e2e\refresh.spec.ts:4:1 › auto-refresh on a slow RPC never duplicates or drops payment cards (33.8s)
+  ok 17 [firefox] › e2e\explorer.spec.ts:67:1 › demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void against the loaded contract (48.2s)
+  ok 22 [firefox] › e2e\wallet.spec.ts:66:1 › wallet payer: a wallet on another network is stopped before anything is signed (9.2s)
+  ok 20 [firefox] › e2e\wallet.spec.ts:47:1 › wallet payer: signs a trustline and its own auth entry, then capture and void succeed (47.1s)
+  -  24 [webkit] › e2e\explorer.spec.ts:21:1 › keyboard only: skip link, type a contract ID, Enter loads it
+  ok 25 [webkit] › e2e\explorer.spec.ts:35:1 › an invalid contract ID is announced and focus returns to the field (822ms)
+  ok 23 [webkit] › e2e\explorer.spec.ts:10:1 › loads the latest demo run and shows one card per scene, with explorer links (8.7s)
+  ok 21 [firefox] › e2e\wallet.spec.ts:57:1 › wallet payer: a rejected signature is reported in words (33.8s)
+  ok 26 [webkit] › e2e\explorer.spec.ts:44:1 › axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading (10.8s)
+  -  29 [webkit] › e2e\explorer.spec.ts:81:1 › every enabled control is reachable with Tab and has an accessible name
+  ok 27 [webkit] › e2e\explorer.spec.ts:54:1 › privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage (8.8s)
+  ok 30 [webkit] › e2e\refresh.spec.ts:4:1 › auto-refresh on a slow RPC never duplicates or drops payment cards (33.6s)
+  ok 28 [webkit] › e2e\explorer.spec.ts:67:1 › demo mode: throwaway keys run authorize 5.00 -> capture 2.00 -> void against the loaded contract (44.4s)
+  ok 31 [webkit] › e2e\wallet.spec.ts:47:1 › wallet payer: signs a trustline and its own auth entry, then capture and void succeed (49.9s)
+  ok 33 [webkit] › e2e\wallet.spec.ts:66:1 › wallet payer: a wallet on another network is stopped before anything is signed (8.8s)
+  ok 32 [webkit] › e2e\wallet.spec.ts:57:1 › wallet payer: a rejected signature is reported in words (34.9s)
+  2 skipped
+  31 passed (4.5m)
+exit 0
+
+== npm audit (root, web, web/bindings): 0 vulnerabilities each

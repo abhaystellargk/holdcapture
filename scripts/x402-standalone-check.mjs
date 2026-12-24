@@ -114,7 +114,7 @@ async function main() {
   let last = null;
   let passed = 0;
   for (let i = 1; i <= RUNS; i++) {
-    const run = await payForJob({ chain, hold: agentHold, payer, url: apiUrl + '/job?units=' + UNITS });
+    const run = await payForJob({ chain, hold: agentHold, payer, url: apiUrl + '/job?units=' + UNITS, limits: { asset: tokenId, maxAmount: BigInt(ah.maxHold) } });
     const pr = run.paymentResponse || {};
     const ext = pr.extensions || {};
     out('Paid run ' + i + '/' + RUNS + ': GET /job?units=' + UNITS + ' -> HTTP ' + run.status + ' ' + JSON.stringify(run.body));

@@ -3,11 +3,28 @@
 import { randomBytes } from 'node:crypto';
 import { authorizeEntry } from '@stellar/stellar-sdk';
 import { HEADERS, SCHEME, NETWORK, X402_VERSION, encodeHeader, decodeHeader, infoToJson } from './encoding.mjs';
-import { addressEntries } from '../client/sign.mjs';
+import { addressEntries, checkPayerEntry } from '../client/sign.mjs';
+
+/**
+ * The payer's own limits, checked before anything is signed. The 402 answer comes from the server being paid, so it
+ * must not decide how much the agent risks: { asset, maxAmount } are required, maxLockSeconds defaults to one day.
+ */
+export function checkLimits(requirements, limits, contractId, now) {
+  if (!limits || !limits.asset || limits.maxAmount === undefined) throw new Error('agent: set limits { asset, maxAmount } before paying');
+  const ex = requirements.extra || {};
+  if (ex.contractId !== contractId) throw new Error('agent: the server names another HoldCapture contract (' + ex.contractId + ')');
+  if (requirements.asset !== limits.asset) throw new Error('agent: the server asks for another token (' + requirements.asset + ')');
+  if (BigInt(requirements.amount) > BigInt(limits.maxAmount)) throw new Error('agent: the server asks for a hold of ' + requirements.amount + ', above the limit of ' + limits.maxAmount);
+  const lock = Number(ex.captureDeadline) - now;
+  const maxLock = limits.maxLockSeconds ?? 86_400;
+  if (!(lock <= maxLock)) throw new Error('agent: the hold could stay locked for ' + lock + ' s, above the limit of ' + maxLock + ' s');
+}
 
 /** Builds the payment payload for one requirements object. hold is a HoldClient whose invoker is the operator. */
-export async function signPayment({ chain, hold, payer, requirements }) {
+export async function signPayment({ chain, hold, payer, requirements, limits }) {
   if (requirements.scheme !== SCHEME || requirements.network !== NETWORK) throw new Error('agent: unsupported scheme/network');
+  const contractId = hold.client.options.contractId;
+  checkLimits(requirements, limits, contractId, await chain.ledgerTime());
   const ex = requirements.extra;
   const amount = BigInt(requirements.amount);
   const info = {
@@ -20,6 +37,8 @@ export async function signPayment({ chain, hold, payer, requirements }) {
   if (tx.result && typeof tx.result.isErr === 'function' && tx.result.isErr()) throw new Error('agent: authorize would fail: ' + tx.result.unwrapErr().message);
   const mine = addressEntries(tx);
   if (mine.length !== 1) throw new Error('agent: expected exactly one entry for the payer, got ' + mine.length);
+  const problems = checkPayerEntry(mine[0], { payer: payer.publicKey(), contractId, fn: 'authorize', token: requirements.asset, amount });
+  if (problems.length) throw new Error('agent: refusing to sign: ' + problems.join('; '));
   const latest = (await chain.server.getLatestLedger()).sequence;
   const signed = await authorizeEntry(mine[0], payer, latest + 60, chain.passphrase);
   return {
@@ -29,12 +48,13 @@ export async function signPayment({ chain, hold, payer, requirements }) {
 }
 
 /** Full client flow against the meter API. Returns { status, body, paymentResponse, payloadHeader, requirements }. */
-export async function payForJob({ chain, hold, payer, url }) {
+export async function payForJob({ chain, hold, payer, url, limits }) {
   const first = await fetch(url);
   if (first.status !== 402) throw new Error('agent: expected 402, got ' + first.status);
   const required = decodeHeader(first.headers.get(HEADERS.required));
   const requirements = required.accepts.find((a) => a.scheme === SCHEME && a.network === NETWORK);
-  const payload = await signPayment({ chain, hold, payer, requirements });
+  if (!requirements) throw new Error('agent: the server offers no ' + SCHEME + ' payment on ' + NETWORK);
+  const payload = await signPayment({ chain, hold, payer, requirements, limits });
   const payloadHeader = encodeHeader(payload);
   const second = await fetch(url, { headers: { [HEADERS.signature]: payloadHeader } });
   const pr = second.headers.get(HEADERS.response);

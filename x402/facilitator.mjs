@@ -16,6 +16,16 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
   const contractId = hold.contractId;
   const errorByCode = hold.errors;
 
+  // Every transaction uses the operator's account, whose sequence number allows one in flight at a time. Without this
+  // queue, payments that arrive together reuse a sequence number and all but one fail.
+  let tail = Promise.resolve();
+  function inTurn(fn) {
+    const run = tail.then(fn);
+    tail = run.catch(() => {});
+    return run;
+  }
+  const reasonOf = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 200);
+
   function contractError(text) {
     const m = /Error\(Contract, #(\d+)\)/.exec(String(text));
     if (m && errorByCode[m[1]]) return errorByCode[m[1]].name + ' (' + m[1] + ')';
@@ -93,12 +103,21 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
     const r = await check(paymentPayload, paymentRequirements);
     if (!r.isValid) return { success: false, errorReason: r.invalidReason, network: NETWORK, transaction: '' };
     const prepared = rpc.assembleTransaction(r.tx, r.sim).build();
-    const sent = await chain.submit(prepared, [operator], 'x402 settle (authorize)');
+    let sent;
+    try {
+      sent = await chain.submit(prepared, [operator], 'x402 settle (authorize)');
+    } catch (e) {
+      // it may still have landed (e.g. a timeout while waiting), so the caller should try to void it
+      return { success: false, errorReason: reasonOf(e), network: NETWORK, transaction: '', uncertain: true };
+    }
     return {
       success: true, payer: r.payer, transaction: sent.hash, network: NETWORK,
       extensions: { paymentId: await hold.paymentId(r.info), held: r.amount.toString(), fee: sent.fee.toString(), rent: sent.rent.toString() },
     };
   }
+
+  /** Runs an operator action in turn; a thrown error becomes a normal { success: false } answer. */
+  const operatorAction = (fn) => inTurn(fn).catch((e) => ({ success: false, errorReason: reasonOf(e) }));
 
   async function capture({ paymentInfo, amount, feeBps }) {
     const res = await hold.capture(infoFromJson(paymentInfo), BigInt(amount), feeBps);
@@ -117,11 +136,11 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
     if (method === 'GET' && path === '/supported') return { body: { kinds: [{ x402Version: X402_VERSION, scheme: SCHEME, network: NETWORK, extra: { contractId, operator: operator.publicKey(), paymentFlow: 'escrow' } }] } };
     if (method !== 'POST' || !body) return { status: 404, body: { error: 'not found' } };
     if (path === '/verify') return { body: await verify(body.paymentPayload, body.paymentRequirements) };
-    if (path === '/settle') return { body: await settle(body.paymentPayload, body.paymentRequirements) };
+    if (path === '/settle') return { body: await inTurn(() => settle(body.paymentPayload, body.paymentRequirements)) };
     if ((path === '/capture' || path === '/void') && !authorized(headers)) return { status: 401, body: { success: false, errorReason: 'missing or wrong facilitator token', error: 'unauthorized' } };
-    if (path === '/capture') return { body: await capture(body) };
-    if (path === '/void') return { body: await voidHold(body) };
+    if (path === '/capture') return { body: await operatorAction(() => capture(body)) };
+    if (path === '/void') return { body: await operatorAction(() => voidHold(body)) };
     return { status: 404, body: { error: 'not found' } };
   }, { port, host });
-  return { url: http.url, port: http.port, close: http.close, verify, settle };
+  return { url: http.url, port: http.port, close: http.close, verify, settle: (p, r) => inTurn(() => settle(p, r)) };
 }

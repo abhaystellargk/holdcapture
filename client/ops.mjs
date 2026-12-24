@@ -3,7 +3,7 @@
 // is the transaction source that signs the envelope and pays all fees.
 import { contract, Operation, rpc } from '@stellar/stellar-sdk';
 import { signOwnEntries, addressEntries } from './sign.mjs';
-import { rentOf } from './chain.mjs';
+import { rentOf, retryRead } from './chain.mjs';
 
 /** Error code + name table read from the contract spec (the /// doc lines). */
 export function errorTable(spec) {
@@ -50,7 +50,7 @@ export class HoldClient {
    * Returns { ok, error?, hash?, fee?, value?, tx }.
    */
   async call(method, args, signers = []) {
-    const tx = await this.client[method](args);
+    const tx = await retryRead(() => this.client[method](args)); // simulation only, nothing is sent yet
     const res = tx.result;
     if (res && typeof res.isErr === 'function' && res.isErr()) {
       return { ok: false, error: this.decode(res.unwrapErr()), tx };
@@ -89,10 +89,10 @@ export class HoldClient {
   }
 
   async paymentId(info) {
-    return Buffer.from((await this.client.payment_id({ info })).result).toString('hex');
+    return Buffer.from((await retryRead(() => this.client.payment_id({ info }))).result).toString('hex');
   }
   async getState(idHex) {
-    const tx = await this.client.get_state({ id: Buffer.from(idHex, 'hex') });
+    const tx = await retryRead(() => this.client.get_state({ id: Buffer.from(idHex, 'hex') }));
     return tx.result ?? null;
   }
 

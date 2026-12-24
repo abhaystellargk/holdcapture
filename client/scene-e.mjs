@@ -16,11 +16,12 @@ export async function sceneE(ctx) {
   });
   // the agent has only public data: an spec-aware client whose simulated invoker is the operator (no keys)
   const agentHold = { client: await contract.Client.fromWasm(wasm, { contractId: C, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, publicKey: operator.publicKey() }) };
+  const limits = { asset: tok.tokenId, maxAmount: U('0.50') }; // the agent's own cap, whatever the server asks for
   try {
     const sup = await (await fetch(fac.url + '/supported')).json();
     mustRow('E', 'facilitator /supported lists auth-capture on stellar:testnet', sup.kinds && sup.kinds[0].scheme === 'auth-capture');
 
-    const run = await payForJob({ chain, hold: agentHold, payer, url: api.url + '/job?units=10' });
+    const run = await payForJob({ chain, hold: agentHold, payer, url: api.url + '/job?units=10', limits });
     const pr = run.paymentResponse || {};
     const ex = pr.extensions || {};
     mustRow('E', 'agent: 402 + PAYMENT-REQUIRED, signs only its own entry, retries with PAYMENT-SIGNATURE -> 200 (hold 0.50)',
@@ -52,7 +53,7 @@ export async function sceneE(ctx) {
 
     // over-cap capture on a live 0.50 hold
     const fresh = decodeHeader((await fetch(api.url + '/job?units=10')).headers.get(HEADERS.required)).accepts[0];
-    const pay2 = await signPayment({ chain, hold: agentHold, payer, requirements: fresh });
+    const pay2 = await signPayment({ chain, hold: agentHold, payer, requirements: fresh, limits });
     const s2 = await postJson(fac.url + '/settle', { paymentPayload: pay2, paymentRequirements: fresh });
     mustRow('E', 'setup: second 0.50 hold settled through the facilitator', s2.body.success === true, s2.body.errorReason || '', { hash: s2.body.transaction, fee: BigInt((s2.body.extensions || {}).fee || 0), rent: BigInt((s2.body.extensions || {}).rent || 0) }, 'authorize');
     expected.payer -= U('0.50'); expected.contract += U('0.50');

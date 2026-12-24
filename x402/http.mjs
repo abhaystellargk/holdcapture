@@ -2,12 +2,25 @@
 import http from 'node:http';
 import { jsonSafe } from './encoding.mjs';
 
+/** Real payloads are about 3 kB. */
+export const MAX_BODY_BYTES = 64 * 1024;
+
 export function listen(handler, { port = 0, host = '127.0.0.1' } = {}) {
   return new Promise((resolve, reject) => {
     const server = http.createServer(async (req, res) => {
       try {
-        let body = '';
-        for await (const chunk of req) body += chunk;
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req.iterator({ destroyOnReturn: false })) { // keep the socket open for the 413 answer
+          size += chunk.length;
+          if (size > MAX_BODY_BYTES) {
+            res.writeHead(413, { 'content-type': 'application/json', connection: 'close' });
+            res.end(JSON.stringify({ error: 'request body is larger than ' + MAX_BODY_BYTES + ' bytes' }));
+            return;
+          }
+          chunks.push(chunk);
+        }
+        const body = Buffer.concat(chunks).toString('utf8');
         let parsed = null;
         if (body) {
           try {

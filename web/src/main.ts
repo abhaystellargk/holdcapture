@@ -13,6 +13,8 @@ const useFreighter = $<HTMLInputElement>('use-freighter');
 const demoLog = $<HTMLOListElement>('demo-log');
 let current: { contractId: string; txs: any[]; latest: any | null } | null = null;
 let timer: number | undefined;
+let loadSeq = 0; // only the newest load may touch the page
+let shown = ''; // what the payment list currently shows; an unchanged refresh leaves the DOM (and keyboard focus) alone
 
 function status(text: string, error = false) {
   statusEl.textContent = text;
@@ -39,18 +41,24 @@ async function load(contractId: string, latest: any | null, quiet = false) {
   if (!quiet) status('Loading events for ' + contractId.slice(0, 8) + '…');
   const txs = latest ? [...(latest.txs || [])] : [];
   current = { contractId, txs, latest };
+  const seq = ++loadSeq;
   try {
     const events = await fetchEvents(contractId);
     const list = reduce(events);
+    const now = contractId + '|' + txs.length + '|' + events.map((e) => e.txHash + e.type).join();
+    if (seq !== loadSeq || (quiet && now === shown)) return;
+    // build every card first, then swap them in at once, so a refresh never blanks or half-fills the list
+    const cards = await Promise.all(list.map((p, i) => renderPayment(contractId, p, sceneOf(p, txs), i + 1)));
+    if (seq !== loadSeq) return;
     renderSummary(contractId, latest, list.length);
-    payments.replaceChildren();
+    payments.replaceChildren(...cards);
+    shown = now;
     $<HTMLParagraphElement>('pay-empty').hidden = list.length > 0;
     if (!list.length) $<HTMLParagraphElement>('pay-empty').textContent = 'No HoldCapture events found for this contract in the RPC retention window (about 7 days).';
-    let n = 0;
-    for (const p of list) payments.append(await renderPayment(contractId, p, sceneOf(p, txs), ++n));
     demoBtn.disabled = false;
     if (!quiet) status('Loaded ' + list.length + ' payment' + (list.length === 1 ? '' : 's') + ' from ' + events.length + ' events.');
   } catch (e: any) {
+    if (seq !== loadSeq) return;
     status('Could not load the contract: ' + (e && e.message ? e.message : e), true);
   }
 }
@@ -75,7 +83,7 @@ async function renderPayment(contractId: string, p: any, scene: string[], n: num
   card.append(el('h3', { id: hid }, title, el('span', { class: 'badge' }, p.status)));
   card.append(el('p', { class: 'mono help' }, 'id ' + p.id));
   const t = el('table');
-  t.append(el('caption', { class: 'help' }, 'Amounts in TUSDC'));
+  t.append(el('caption', { class: 'help' }, 'Token amounts (7 decimals)'));
   const head = el('tr', {}, ...['held', 'captured', 'fees', 'released', 'refunded', 'still held', 'refundable'].map((h) => el('th', { scope: 'col' }, h)));
   const row = el('tr', {}, ...[p.held, p.captured, p.fees, p.released, p.refunded, p.capturable, p.refundable].map((v) => el('td', {}, units(v))));
   t.append(head, row);
@@ -108,8 +116,14 @@ $<HTMLButtonElement>('latest-btn').addEventListener('click', async () => {
   await load(latest.contractId, latest);
 });
 $<HTMLInputElement>('poll').addEventListener('change', (ev) => {
-  if (timer) { clearInterval(timer); timer = undefined; }
-  if ((ev.target as HTMLInputElement).checked) timer = window.setInterval(() => { if (current) load(current.contractId, current.latest, true); }, 5000);
+  window.clearTimeout(timer);
+  const box = ev.target as HTMLInputElement;
+  // the next refresh is scheduled only after the previous one finished, so slow connections do not pile up requests
+  const tick = async () => {
+    if (current) await load(current.contractId, current.latest, true);
+    if (box.checked) timer = window.setTimeout(tick, 5000);
+  };
+  if (box.checked) timer = window.setTimeout(tick, 5000);
 });
 demoBtn.addEventListener('click', async () => {
   if (!current) return;
@@ -129,6 +143,6 @@ demoBtn.addEventListener('click', async () => {
 freighter.available().then((ok) => {
   useFreighter.disabled = !ok;
   $<HTMLParagraphElement>('freighter-status').textContent = ok
-    ? 'Freighter detected. Set it to Testnet before ticking the box.'
-    : 'Freighter not detected (optional). Demo mode works without it.';
+    ? 'Varial (formerly Freighter) detected. Set it to Testnet before ticking the box.'
+    : 'Varial (formerly Freighter) not detected (optional). Demo mode works without it.';
 });
