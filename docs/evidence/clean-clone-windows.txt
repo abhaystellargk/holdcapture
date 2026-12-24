@@ -1,0 +1,21 @@
+Clean-clone run, 24 Dec 2026, Windows 11 laptop (same machine as development, not a different one).
+Fresh clone of the public repo, empty HOME and APPDATA, no cargo or stellar CLI on PATH (Git Bash).
+
+== commit 08959ea  Thu Dec 24 09:30:49 MST 2026
+== node v24.22.3  npm 11.19.1
+== cargo: none  stellar: none
+== npm ci exit 0
+== offline exit 0
+ℹ tests 43
+ℹ pass 43
+ℹ fail 0
+OFFLINE RESULT: PASS
+== demo exit 0
+RESULT: PASS (all balances, attacks, fee bars and invariants as expected)
+== x402:check exit 0
+Expected end balances:       {"payer":"95890000","payTo":"4068900","fee":"41100","contract":"0"}
+  PASS final balances exact (payer paid only captured amounts; voided remainder returned; contract holds 0)
+  PASS 3/3 consecutive paid runs passed
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+== git status: 0 changed files
