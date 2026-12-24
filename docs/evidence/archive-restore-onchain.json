@@ -1,0 +1,43 @@
+{
+  "recordedFrom": "testnet RPC and Horizon, after the fact; not the output of the run itself",
+  "recordedAt": "2026-12-24T03:03:48.151Z",
+  "wasmSha256": "a5b7d47776d08b7f10a0f1f667e52be386a76df0508b62334259a7000f2242f9",
+  "source": "GDYUZFHIPG3RARQPMCLM3VLP4LUGEUO2C6V7RCUFA42DJW5Q3ITKTRS5",
+  "contractId": "CAATBQJLL7U7U7I4RQ6VJE6RFKYDE7POIGNFF63EYV5XQHEJW5PB4QVV",
+  "instanceUsesProbeWasm": true,
+  "sourceAccountTxs": [
+    "4448fc9a 2026-12-23T21:09:53Z",
+    "85c2b1da 2026-12-23T21:09:58Z",
+    "d77837fc 2026-12-23T21:10:03Z",
+    "50328f1d 2026-12-23T21:10:08Z"
+  ],
+  "txs": [
+    {
+      "label": "restore",
+      "hash": "85c2b1daf212a83a231831a7567e2bab517600afeaab19079b1273041a5c0c80",
+      "ledger": 6407308,
+      "time": "2026-12-23T21:09:58.000Z",
+      "status": "SUCCESS",
+      "op": "restoreFootprint",
+      "feeChargedStroops": "9645264"
+    },
+    {
+      "label": "create contract",
+      "hash": "d77837fc32abe502da7e41e0978ac3d53549907159ed835ba178dfcc1585521b",
+      "ledger": 6407309,
+      "time": "2026-12-23T21:10:03.000Z",
+      "status": "SUCCESS",
+      "op": "invokeHostFunction",
+      "feeChargedStroops": "14916"
+    },
+    {
+      "label": "extend",
+      "hash": "50328f1d358a22da96384776d792d2ece452f02b8e398d3ab0b246e429774996",
+      "ledger": 6407310,
+      "time": "2026-12-23T21:10:08.000Z",
+      "status": "SUCCESS",
+      "op": "extendFootprintTtl",
+      "feeChargedStroops": "33060446"
+    }
+  ]
+}

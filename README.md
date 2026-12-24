@@ -243,10 +243,10 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
   All of them are in the local Soroban **test host** only, not in the deployed WASM's dependency tree.
   Triage: [docs/evidence/audit.md](docs/evidence/audit.md). `npm audit` is clean.
 
+**Archived code restore:** a probe WASM left to expire was restored on testnet on 24 Dec, followed by a contract creation and
+extension. This was checked on-chain afterwards; see [docs/VERIFICATION.md](docs/VERIFICATION.md) row D5.
+
 ### Not tested (stated plainly)
-- **Restoring a truly archived code entry.** The deploy's restore path ran only against a live entry (a no-op) and in unit tests.
-  A probe WASM was uploaded without extension on 16 Dec and archives around 23 Dec 2026, 23:36 MUT. The check
-  (`node scripts/archive-restore-check.mjs`) has not been run yet. See [docs/evidence/archive-restore-setup.md](docs/evidence/archive-restore-setup.md).
 - **Varial (formerly Freighter).** The wallet path in demo mode has not been run with the browser extension. The manual script is
   [docs/freighter-manual-test.md](docs/freighter-manual-test.md).
 - **Screen readers** (NVDA, VoiceOver), 200% zoom and reflow were not tested. Automated checks used axe-core and keyboard tests only.

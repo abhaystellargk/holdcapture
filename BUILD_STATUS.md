@@ -47,15 +47,13 @@
 - Contract source and judged WASM unchanged.
 
 ## Next steps
-1. **On or after 24 Dec 2026, 00:30 MUT:**
-   - Run `node scripts/archive-restore-check.mjs | tee docs/evidence/archive-restore-result.txt`.
-   - Fill VERIFICATION row D5 and commit the result files.
+1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).
 2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
 3. Reproducible release #20 (CI #19 passed on 24 Dec).
 4. Clean-clone review on a different machine, plus macOS (#21). Also a screen-reader pass and Firefox/Safari.
 
 ## Open points
 - The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy, up to about 20 XLM.
-- If RPC stops returning an archived code entry after eviction, the deploy takes the "missing" path and re-uploads. Whether that restores the entry automatically will be seen in the D5 check.
+- If RPC stops returning an archived code entry after eviction, the deploy takes the "missing" path and re-uploads. The D5 restore used RestoreFootprint, so the re-upload case is still untested against a real archived entry.
 - The generated bindings pin stellar-sdk ^16, while the demo uses 17.5.0. The CLI bindings command is deprecated.
 - The x402 draft uses `paymentFlow: "escrow"`, v1.0-style `fee_bps`, and `POST /capture` + `POST /void` extension endpoints; differences from upstream v1.1 and open Stellar PR #4124 are documented in `docs/x402-auth-capture-stellar.md`.

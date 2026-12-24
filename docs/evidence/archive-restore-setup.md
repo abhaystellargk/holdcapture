@@ -36,4 +36,4 @@ Two possible outcomes, both recorded in the result's `note` field:
 - RPC no longer returns it (evicted to the hot archive), so the deploy goes upload → create → extend. The network then restores it on upload.
   In that case the RestoreFootprint branch is **still** not exercised against a real archived entry.
 
-Status: **not yet run** (scheduled after the date above).
+Status: restored on testnet on 24 Dec 2026, 01:09 MUT; see archive-restore-onchain.json and VERIFICATION row D5.

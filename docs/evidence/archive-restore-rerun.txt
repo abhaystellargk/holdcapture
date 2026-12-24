@@ -1,0 +1,2 @@
+probe a5b7d47776d0…: live; latest ledger 6411424, liveUntil 6942990 (setup said 6406190)
+NOT ARCHIVED YET: -5233 ledgers to go, about -7.3 h. Nothing was sent.
