@@ -1,7 +1,7 @@
 import './polyfill';
 import { reduce, sceneOf, sceneTitle, units, isContractId } from './reducer.js';
 import { fetchEvents, getState, loadLatest, loadWasm, type RawEvent } from './explorer';
-import { runDemo } from './demo-mode';
+import { runDemo, type Scenario } from './demo-mode';
 import * as freighter from './freighter';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -84,6 +84,15 @@ function renderSummary(contractId: string, latest: any | null, count: number) {
   $<HTMLElement>('summary').hidden = false;
 }
 
+/** Where the 5.00 is now, as a bar and in words. */
+function showMoney(held: bigint, hotel: bigint) {
+  const all = 50_000_000n;
+  const parts: Record<string, bigint> = { held, hotel, back: all - held - hotel };
+  for (const [k, v] of Object.entries(parts)) (document.querySelector('#money-bar .' + k) as HTMLElement).style.width = Number((v * 100n) / all) + '%';
+  $<HTMLDivElement>('money').hidden = false;
+  $<HTMLParagraphElement>('money-text').textContent = 'Of the 5.00: ' + units(held) + ' held (orange), ' + units(hotel) + ' paid to the hotel (blue), ' + units(parts.back) + ' back with the guest (green).';
+}
+
 async function renderPayment(contractId: string, p: any, scene: string[], n: number) {
   const title = sceneTitle(scene, n);
   const hid = 'pay-' + p.id.slice(0, 12);
@@ -133,6 +142,24 @@ $<HTMLInputElement>('poll').addEventListener('change', (ev) => {
   };
   if (box.checked) timer = window.setTimeout(tick, 5000);
 });
+const scenario = () => (document.querySelector('input[name=scenario]:checked') as HTMLInputElement).value as Scenario;
+const bill = $<HTMLInputElement>('bill');
+let walletFound = false;
+function showChoice() {
+  const s = scenario();
+  $<HTMLDivElement>('bill-row').hidden = s !== 'bill';
+  const charge = BigInt(Math.round(Number(bill.value) * 10)) * 1_000_000n;
+  const text = 'charge ' + units(charge) + ', return ' + units(50_000_000n - charge);
+  $<HTMLSpanElement>('bill-out').textContent = text;
+  bill.setAttribute('aria-valuetext', text);
+  // the other two scenarios need the payer to send its own transaction or reuse its signature
+  useFreighter.disabled = !walletFound || s !== 'bill';
+  if (s !== 'bill') useFreighter.checked = false;
+}
+$<HTMLFieldSetElement>('scenarios').addEventListener('change', showChoice);
+bill.addEventListener('input', showChoice);
+showChoice();
+
 demoBtn.addEventListener('click', async () => {
   if (!current) return;
   demoBtn.disabled = true;
@@ -140,13 +167,18 @@ demoBtn.addEventListener('click', async () => {
   const balances = $<HTMLTableElement>('demo-balances');
   const rows = balances.tBodies[0];
   rows.replaceChildren();
+  balances.hidden = true;
+  $<HTMLDivElement>('money').hidden = true;
+  let start: bigint[] | null = null;
   const step = (label: string, ...v: bigint[]) => {
     balances.hidden = false;
+    if (!start) start = v;
+    else showMoney(v[1] - start[1], v[2] - start[2]);
     rows.append(el('tr', {}, el('th', { scope: 'row' }, label), ...v.map((x) => el('td', {}, units(x)))));
   };
   const log = (text: string, hash?: string) => demoLog.append(el('li', {}, text + ' ', ...(hash ? [txLink(hash)] : [])));
   try {
-    await runDemo(current.contractId, await loadWasm(), log, step, useFreighter.checked);
+    await runDemo(current.contractId, await loadWasm(), log, step, useFreighter.checked, scenario(), units(BigInt(Math.round(Number(bill.value) * 10)) * 1_000_000n));
     log('Done. Reloading the payment list.');
     await load(current.contractId, current.latest);
   } catch (e: any) {
@@ -156,7 +188,8 @@ demoBtn.addEventListener('click', async () => {
   }
 });
 freighter.available().then((ok) => {
-  useFreighter.disabled = !ok;
+  walletFound = ok;
+  showChoice();
   $<HTMLSpanElement>('freighter-status').textContent = ok
     ? 'Varial (formerly Freighter) detected. Set it to Testnet before ticking the box.'
     : 'Varial (formerly Freighter) not detected (optional). Demo mode works without it.';

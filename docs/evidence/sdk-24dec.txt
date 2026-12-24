@@ -1,0 +1,99 @@
+Developer kit and page scenarios, 24 Dec 2026, Windows 11, Node 24. Stellar testnet.
+
+== npm run sdk:check
+  ok   request shows the terms
+  ok   customer refuses more than their limit
+  ok   customer refuses another token
+  ok   customer refuses another receiver
+  ok   customer refuses when the terms shown are not the terms signed
+  ok   a signature for one hold does not place another
+  ok   two holds placed at the same time
+  ok   the same signature cannot be used twice
+  ok   charging more than the hold
+  ok   a fee the customer did not sign for
+  ok   settle takes 12.50 and returns 7.50
+  ok   refund from the merchant
+  ok   customer takes an abandoned hold back alone
+  ok   paid API charges what the call cost
+  ok   a job that throws costs nothing
+  ok   a free answer costs nothing
+  ok   a cost above the hold is charged as the hold
+  ok   agent refuses a price above its limit
+  ok   balances add up
+  ok   a contract with other code is refused
+SDK RESULT: PASS
+exit 0
+
+== npm run example:hotel
+Customer approves a hold of 100.00
+Held:    100.00
+Charged: 63.20  https://stellar.expert/explorer/testnet/tx/6514a11a37eabb6afa917cf63cc727f6443e31cdd27cd1c0b1ebd3a63b470b36
+Returned the rest: https://stellar.expert/explorer/testnet/tx/3aaa7e23f2603bda44787256e77c6b83fb9190b5da8d5c53637dda4b7971a8f7
+Held:    0.00
+exit 0
+
+== npm run example:paid-api
+HTTP 200 { words: 6 }
+Held 0.50, charged 0.06  https://stellar.expert/explorer/testnet/tx/b9fd6916b3820d9cd3add078f2e19538de4360816df7870773c46fe99987296e
+exit 0
+
+== code blocks of docs/QUICKSTART.md, run in an empty project from npm pack (HTTP status, body, charged base units, still held)
+200 { answer: 'your result' } 600000 0.00   exit 0;  tsc --strict exit 0
+
+== npm run x402:check, after the shared authorization check moved to client/ops.mjs
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+exit 0
+
+== node demo.mjs --fast
+RESULT: PASS (all balances, attacks, fee bars and invariants as expected)
+exit 0
+
+== npm run web:e2e:all (local build). Progress wording changed after this run; the affected tests were rerun in Chromium.
+  ok  1 [chromium] › e2e\explorer.spec.ts:37:1 › an invalid contract ID is announced and focus returns to the field (1.5s)
+  ok  3 [chromium] › e2e\explorer.spec.ts:21:1 › keyboard only: skip link, type a contract ID, Enter loads it (9.1s)
+  ok  2 [chromium] › e2e\explorer.spec.ts:10:1 › loads the latest demo run and shows one card per scene, with explorer links (9.7s)
+  ok  4 [chromium] › e2e\explorer.spec.ts:46:1 › axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading (11.3s)
+  ok  5 [chromium] › e2e\explorer.spec.ts:56:1 › privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage (8.7s)
+  ok  8 [chromium] › e2e\explorer.spec.ts:110:1 › the published run still shows after the RPC has forgotten its events (3.1s)
+  ok  7 [chromium] › e2e\explorer.spec.ts:86:1 › every enabled control is reachable with Tab and has an accessible name (12.5s)
+  ok  9 [chromium] › e2e\explorer.spec.ts:122:1 › on a phone the page does not scroll sideways (8.2s)
+  ok  6 [chromium] › e2e\explorer.spec.ts:69:1 › demo mode: one click on a fresh page runs authorize 5.00 -> capture 2.00 -> void and shows the balances (55.1s)
+  ok 11 [chromium] › e2e\explorer.spec.ts:152:1 › demo mode: when the hotel disappears the guest takes the hold back alone (1.1m)
+  ok 10 [chromium] › e2e\explorer.spec.ts:140:1 › demo mode: cheating is blocked four times, then a second run with another bill reuses the accounts (1.2m)
+  ok 12 [chromium] › e2e\refresh.spec.ts:4:1 › auto-refresh on a slow RPC never duplicates or drops payment cards (33.3s)
+  ok 14 [chromium] › e2e\wallet.spec.ts:66:1 › wallet payer: a wallet on another network is stopped before anything is signed (7.9s)
+  ok 16 [firefox] › e2e\explorer.spec.ts:10:1 › loads the latest demo run and shows one card per scene, with explorer links (18.0s)
+  ok 15 [chromium] › e2e\wallet.spec.ts:57:1 › wallet payer: a rejected signature is reported in words (34.5s)
+  ok 18 [firefox] › e2e\explorer.spec.ts:37:1 › an invalid contract ID is announced and focus returns to the field (3.2s)
+  ok 17 [firefox] › e2e\explorer.spec.ts:21:1 › keyboard only: skip link, type a contract ID, Enter loads it (12.2s)
+  ok 13 [chromium] › e2e\wallet.spec.ts:47:1 › wallet payer: signs a trustline and its own auth entry, then capture and void succeed (56.1s)
+  ok 20 [firefox] › e2e\explorer.spec.ts:56:1 › privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage (8.5s)
+  ok 19 [firefox] › e2e\explorer.spec.ts:46:1 › axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading (16.1s)
+  ok 23 [firefox] › e2e\explorer.spec.ts:110:1 › the published run still shows after the RPC has forgotten its events (4.9s)
+  ok 21 [firefox] › e2e\explorer.spec.ts:86:1 › every enabled control is reachable with Tab and has an accessible name (13.5s)
+  ok 24 [firefox] › e2e\explorer.spec.ts:122:1 › on a phone the page does not scroll sideways (8.2s)
+  ok 22 [firefox] › e2e\explorer.spec.ts:69:1 › demo mode: one click on a fresh page runs authorize 5.00 -> capture 2.00 -> void and shows the balances (53.6s)
+  ok 26 [firefox] › e2e\explorer.spec.ts:152:1 › demo mode: when the hotel disappears the guest takes the hold back alone (1.1m)
+  ok 27 [firefox] › e2e\refresh.spec.ts:4:1 › auto-refresh on a slow RPC never duplicates or drops payment cards (33.7s)
+  ok 25 [firefox] › e2e\explorer.spec.ts:140:1 › demo mode: cheating is blocked four times, then a second run with another bill reuses the accounts (1.3m)
+  ok 30 [firefox] › e2e\wallet.spec.ts:66:1 › wallet payer: a wallet on another network is stopped before anything is signed (9.1s)
+  ok 31 [webkit] › e2e\explorer.spec.ts:10:1 › loads the latest demo run and shows one card per scene, with explorer links (9.3s)
+  -  32 [webkit] › e2e\explorer.spec.ts:21:1 › keyboard only: skip link, type a contract ID, Enter loads it
+  ok 33 [webkit] › e2e\explorer.spec.ts:37:1 › an invalid contract ID is announced and focus returns to the field (747ms)
+  ok 34 [webkit] › e2e\explorer.spec.ts:46:1 › axe: no WCAG 2.1 A/AA violations (incl. colour contrast) before and after loading (11.2s)
+  ok 29 [firefox] › e2e\wallet.spec.ts:57:1 › wallet payer: a rejected signature is reported in words (42.7s)
+  ok 35 [webkit] › e2e\explorer.spec.ts:56:1 › privacy: only this origin and Stellar testnet endpoints are contacted; CSP present; no cookies or storage (8.5s)
+  -  36 [webkit] › e2e\explorer.spec.ts:86:1 › every enabled control is reachable with Tab and has an accessible name
+  ok 38 [webkit] › e2e\explorer.spec.ts:110:1 › the published run still shows after the RPC has forgotten its events (3.1s)
+  ok 28 [firefox] › e2e\wallet.spec.ts:47:1 › wallet payer: signs a trustline and its own auth entry, then capture and void succeed (53.0s)
+  ok 39 [webkit] › e2e\explorer.spec.ts:122:1 › on a phone the page does not scroll sideways (8.1s)
+  ok 37 [webkit] › e2e\explorer.spec.ts:69:1 › demo mode: one click on a fresh page runs authorize 5.00 -> capture 2.00 -> void and shows the balances (51.4s)
+  ok 40 [webkit] › e2e\explorer.spec.ts:140:1 › demo mode: cheating is blocked four times, then a second run with another bill reuses the accounts (1.2m)
+  ok 41 [webkit] › e2e\explorer.spec.ts:152:1 › demo mode: when the hotel disappears the guest takes the hold back alone (1.1m)
+  ok 42 [webkit] › e2e\refresh.spec.ts:4:1 › auto-refresh on a slow RPC never duplicates or drops payment cards (33.7s)
+  ok 45 [webkit] › e2e\wallet.spec.ts:66:1 › wallet payer: a wallet on another network is stopped before anything is signed (8.3s)
+  ok 44 [webkit] › e2e\wallet.spec.ts:57:1 › wallet payer: a rejected signature is reported in words (38.1s)
+  ok 43 [webkit] › e2e\wallet.spec.ts:47:1 › wallet payer: signs a trustline and its own auth entry, then capture and void succeed (55.7s)
+  2 skipped
+  43 passed (8.0m)

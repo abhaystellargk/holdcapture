@@ -12,6 +12,15 @@ npm ci
 node demo.mjs
 ```
 
+**Build with it** ([quickstart](docs/QUICKSTART.md)): `npm install github:abhaystellargk/holdcapture`
+```js
+const holds = await connectHolds({ operator, token });              // shared testnet contract, nothing to deploy
+const request = await holds.request({ payer, receiver, amount: '100' });
+const authorization = await signHold(request, wallet, { token, maxAmount: '100' });   // on the customer's device
+const hold = await holds.place(request, authorization);
+await holds.settle(hold, '63.20');                                  // charge 63.20, return 36.80
+```
+
 - **One signature.** The payer signs once for both the hold and the token transfer. The operator submits everything and pays every fee.
 - **Funds can't be redirected.** Held money can go only to the payer, the receiver and the fee receiver the payer signed for. There is no admin key and no upgrade.
 - **An exit for the payer.** If the operator disappears, the payer takes the hold back after a deadline.
@@ -159,8 +168,8 @@ Published at https://abhaystellargk.github.io/holdcapture/ (built from `main` by
 npm run web:build && (cd web && npm run preview)     # http://localhost:4173
 ```
 The explorer is a read-only page in Vite and plain TypeScript. It reads contract events and `get_state` from testnet and shows scenes A–E
-of the last demo run as soon as it opens, or of any contract ID you enter. Demo mode runs authorize 5 → capture 2 → void with throwaway keys
-created in the tab; **Varial (formerly Freighter)** is optional (`@stellar/freighter-api` continues to work unchanged).
+of the last demo run as soon as it opens, or of any contract ID you enter. Demo mode places a 5.00 hold with throwaway keys created in the tab, and
+the visitor picks the ending: a final bill, a hotel that disappears (the guest reclaims alone), or four cheating attempts that must fail; **Varial (formerly Freighter)** is optional (`@stellar/freighter-api` continues to work unchanged).
 The page has a content security policy that allows only this origin and the Stellar testnet endpoints. It uses no cookies, no storage, no trackers and no analytics.
 Evidence:
 - [docs/evidence/web-build.txt](docs/evidence/web-build.txt);
@@ -174,7 +183,7 @@ Evidence:
 | Working product | `node demo.mjs` from a clean clone with only Node; standalone `npm run facilitator` + `npm run meter-api`; official testnet USDC SAC check; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-14.txt, x402-standalone-testnet.txt, testnet-usdc-check.txt, independent-run*.md; e2e-run-3.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; runnable Stellar x402 `auth-capture` services (`paymentFlow: "escrow"`), contrasted transparently against upstream open PR #4124, Rail402 `upto`, and Stellar `exact` | docs/x402-auth-capture-stellar.md; Scene E + standalone HTTP servers; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) integration via `@stellar/freighter-api` | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 52 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 55 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
 
 ## Fees
 The operator pays every fee and the payer pays none: the demo checks that the payer's XLM balance is unchanged.
@@ -252,7 +261,7 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
   whether the goods or the job were delivered. Refunds need the operator or the receiver to act.
 - One facilitator handles roughly one transaction per ledger (about 5 s), so about 15 s per paid job. More throughput needs more operator accounts.
 - Testnet only and unaudited. Stellar merchant demand is unproven; the commercial checkout precedent above is from EVM.
-- The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style It accepts capture and void through `POST /settle` with `payload.type`, as upstream v1.1 and PR #4124 do, but it is **not interoperable** with PR #4124:
+- The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style. It accepts capture and void through `POST /settle` with `payload.type`, as upstream v1.1 and PR #4124 do, but it is **not interoperable** with PR #4124:
   the contracts, `PaymentInfo` and consent rules differ.
   The standalone facilitator is local/self-hosted, not a hosted production service.
 - Official testnet USDC requires a pre-funded `PAYER_SECRET` (Friendbot only mints XLM); `--token usdc --check-token` verifies SAC compatibility without one.
@@ -299,6 +308,7 @@ Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-no
 | `contracts/hold_capture/src/lib.rs` | the contract: `authorize`, `charge`, `capture`, `void_hold`, `reclaim`, `refund`, `payment_id`, `get_state` |
 | `contracts/hold_capture/src/test*.rs` | unit, auth, invariant, adversarial-review and property tests |
 | `wasm/` | prebuilt contract and its SHA256SUMS |
+| `sdk/`, `examples/` | developer kit (`hold-capture`, `hold-capture/paid-api`) with types, and two runnable examples |
 | `client/` | Node client: payer signs only its own auth entry, operator submits and pays; deploy (live/archived/missing code, spending cap); demo (with `--token usdc` option); Node tests |
 | `x402/` | x402 headers and encoding, facilitator + metered API libraries and standalone HTTP servers (`npm run facilitator`, `npm run meter-api`), agent |
 | `web/` | read-only explorer and demo mode (Vite + TS), Playwright e2e, generated TS bindings in `web/bindings/` |

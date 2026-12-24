@@ -26,7 +26,7 @@ test('keyboard only: skip link, type a contract ID, Enter loads it', async ({ pa
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
   const id = page.getByLabel('Contract ID');
-  for (let i = 0; i < 4 && !(await id.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 15 && !(await id.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
   await expect(id).toBeFocused();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(latest.contractId);
@@ -88,7 +88,7 @@ test('every enabled control is reachable with Tab and has an accessible name', a
   await page.goto('./');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded/);
-  const controls = await page.locator('a[href], button:not([disabled]), input:not([disabled])').evaluateAll((els) =>
+  const controls = await page.locator('a[href], button:not([disabled]), input:not([disabled]):not([type=radio]:not(:checked))').evaluateAll((els) =>
     els.filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => (e as HTMLElement).outerHTML.slice(0, 80)));
   await page.locator('body').focus();
   const seen = new Set<string>();
@@ -124,4 +124,36 @@ test('on a phone the page does not scroll sideways', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('status')).toContainText(/Loaded/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+async function run(page: any, option: RegExp, done: string) {
+  await page.getByRole('radio', { name: option }).check();
+  await page.getByRole('button', { name: 'Run demo payment' }).click();
+  const log = page.getByRole('list', { name: 'Demo progress' });
+  await expect(log).toContainText(/Done\. Reloading|Demo stopped/, { timeout: 150_000 });
+  await expect(log).not.toContainText('Demo stopped');
+  await expect(page.locator('#money-text')).toContainText(done);
+  await expect(page.getByRole('button', { name: 'Run demo payment' })).toBeEnabled();
+  return log;
+}
+
+test('demo mode: cheating is blocked four times, then a second run with another bill reuses the accounts', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('./');
+  const log = await run(page, /tries to cheat/, '0.00 held (orange), 0.00 paid to the hotel (blue), 5.00 back');
+  for (const e of ['ExceedsCapturable', 'NotFound', 'FeeOutOfBounds', 'HostAuthError']) await expect(log).toContainText(e);
+  await page.getByRole('radio', { name: /guest checks out/ }).check();
+  await page.getByRole('slider', { name: 'Final bill' }).fill('5');
+  await expect(page.locator('#bill-out')).toHaveText('charge 5.00, return 0.00');
+  await run(page, /guest checks out/, '0.00 held (orange), 5.00 paid to the hotel (blue), 0.00 back');
+  await expect(log).toContainText('Same throwaway accounts');
+});
+
+test('demo mode: when the hotel disappears the guest takes the hold back alone', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('./');
+  const log = await run(page, /hotel disappears/, '0.00 held (orange), 0.00 paid to the hotel (blue), 5.00 back');
+  await expect(log).toContainText('NotYetExpired');
+  await expect(log).toContainText('The guest took the 5.00 back');
+  await expect(log).toContainText('tries to charge');
 });

@@ -18,20 +18,56 @@
     <main id="main" tabindex="-1">
       <section aria-labelledby="demo-h">
         <h2 id="demo-h">Run a live payment</h2>
-        <p>A hotel holds <strong>5.00</strong> on a guest's account, charges the <strong>2.00</strong> actually owed, and the other
-          <strong>3.00</strong> goes straight back. Real transactions on Stellar testnet, about 45 seconds, nothing to install.</p>
+        <p>A hotel holds <strong>5.00</strong> on a guest's account. Pick what happens next. These are real transactions on Stellar testnet:
+          about 45 seconds the first time, less after that, nothing to install.</p>
+        <fieldset id="scenarios">
+          <legend>What happens after the hold?</legend>
+          <label class="option"><input type="radio" name="scenario" value="bill" checked>
+            <span><strong>The guest checks out</strong><br>The hotel charges the bill and the rest goes straight back.</span></label>
+          <label class="option"><input type="radio" name="scenario" value="gone">
+            <span><strong>The hotel disappears</strong><br>Nobody charges or releases. The guest takes the money back alone.</span></label>
+          <label class="option"><input type="radio" name="scenario" value="cheat">
+            <span><strong>The hotel tries to cheat</strong><br>Four attempts to take more or send it elsewhere. Watch each one fail.</span></label>
+        </fieldset>
+        <div class="row" id="bill-row">
+          <label for="bill">Final bill</label>
+          <input type="range" id="bill" min="0.5" max="5" step="0.5" value="2">
+          <span id="bill-out">charge 2.00, return 3.00</span>
+        </div>
         <div class="row">
           <button type="button" id="demo-btn" class="primary" disabled>Run demo payment</button>
           <label class="check"><input type="checkbox" id="use-freighter" disabled> Use Varial (formerly Freighter) as the payer (optional)</label>
         </div>
         <p class="help">Uses throwaway accounts and a test token created in this tab. Keys live only in memory and are gone on reload.
           <span id="freighter-status"></span></p>
+        <div id="money" hidden>
+          <div id="money-bar" aria-hidden="true"><span class="held"></span><span class="hotel"></span><span class="back"></span></div>
+          <p id="money-text" class="help"></p>
+        </div>
         <table id="demo-balances" hidden>
           <caption>Balances read from the chain after each step</caption>
           <thead><tr><th scope="col">Step</th><th scope="col">Guest</th><th scope="col">Held by contract</th><th scope="col">Hotel</th></tr></thead>
           <tbody></tbody>
         </table>
         <ol id="demo-log" aria-live="polite" aria-label="Demo progress"></ol>
+      </section>
+      <section aria-labelledby="dev-h">
+        <h2 id="dev-h">Add holds to your app</h2>
+        <p>Node 22.12 or newer. No contract to deploy: a shared testnet contract with no owner is ready to use.</p>
+        <pre tabindex="0" aria-label="Install command"><code>npm install github:abhaystellargk/holdcapture</code></pre>
+        <pre tabindex="0" aria-label="Example code"><code>import { connectHolds, signHold } from 'hold-capture';
+
+const holds = await connectHolds({ operator, token });
+const request = await holds.request({ payer, receiver, amount: '100' });
+
+// on the customer's device
+const authorization = await signHold(request, wallet, { token, maxAmount: '100' });
+
+// back on your server
+const hold = await holds.place(request, authorization);
+await holds.settle(hold, '63.20');   // charge 63.20, return 36.80</code></pre>
+        <p><a href="https://github.com/abhaystellargk/holdcapture/blob/main/docs/QUICKSTART.md">Quickstart</a>, including how to
+          bill any API by usage for AI agents.</p>
       </section>
       <section aria-labelledby="load-h">
         <h2 id="load-h">Explore a contract</h2>

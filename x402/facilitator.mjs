@@ -4,16 +4,15 @@
 // POST /capture and POST /void do the same as plain calls (extension endpoints, not in the x402 core spec).
 // It holds the operator key (in memory) and is the transaction source: it pays every fee.
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { Operation, xdr, Address, rpc } from '@stellar/stellar-sdk';
+import { xdr, Address, rpc } from '@stellar/stellar-sdk';
 import { SCHEME, NETWORK, X402_VERSION, infoFromJson } from './encoding.mjs';
 import { listen } from './http.mjs';
+import { simulateSigned } from '../client/ops.mjs';
 
-const enc = (v) => v.toXDR('base64');
 const digest = (s) => createHash('sha256').update(s).digest();
 
 /** authToken, when set, is required as "Authorization: Bearer <token>" on the operator actions /capture and /void. */
 export async function createFacilitator({ chain, operator, hold, port = 0, host = '127.0.0.1', authToken = '' }) {
-  const spec = hold.client.spec;
   const contractId = hold.contractId;
   const errorByCode = hold.errors;
 
@@ -26,18 +25,6 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
     return run;
   }
   const reasonOf = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 200);
-
-  function contractError(text) {
-    const m = /Error\(Contract, #(\d+)\)/.exec(String(text));
-    if (m && errorByCode[m[1]]) return errorByCode[m[1]].name + ' (' + m[1] + ')';
-    const a = /Error\(Auth, (\w+)\)/.exec(String(text));
-    if (a) return 'host auth error: Error(Auth, ' + a[1] + ')';
-    return String(text).split('\n')[0].slice(0, 200);
-  }
-
-  function invokeTx(sourcePub, args, auth) {
-    return chain.build(sourcePub, [Operation.invokeContractFunction({ contract: contractId, function: 'authorize', args, auth })]);
-  }
 
   /** Every check of /verify; returns { isValid, invalidReason?, payer?, tx?, sim?, info?, amount? }. */
   async function check(paymentPayload, requirements) {
@@ -76,19 +63,9 @@ export async function createFacilitator({ chain, operator, hold, port = 0, host 
       if (Address.fromScAddress(cred.address).toString() !== info.payer) return bad('authorizationEntry is not signed for paymentInfo.payer');
       const latest = (await chain.server.getLatestLedger()).sequence;
       if (cred.signatureExpirationLedger <= latest) return bad('authorizationEntry signature has expired');
-      const args = spec.funcArgsToScVals('authorize', { info, amount });
-      const rec = await chain.server.simulateTransaction(await invokeTx(operator.publicKey(), args));
-      if (rpc.Api.isSimulationError(rec)) return bad('authorize would fail: ' + contractError(rec.error));
-      const recorded = rec.result.auth;
-      const payerRec = recorded.find((e) => e.credentials.type !== 'sorobanCredentialsSourceAccount');
-      const opRec = recorded.filter((e) => e.credentials.type === 'sorobanCredentialsSourceAccount');
-      if (!payerRec || enc(payerRec.rootInvocation) !== enc(signed.rootInvocation)) {
-        return bad('authorizationEntry does not authorize exactly authorize(paymentInfo, amount) with its token transfer (tampered payload?)');
-      }
-      // enforce-mode simulation with the real signature (checks signature and nonce on chain state)
-      const tx = await invokeTx(operator.publicKey(), args, [...opRec, signed]);
-      const sim = await chain.server.simulateTransaction(tx);
-      if (rpc.Api.isSimulationError(sim)) return bad('authorize rejected in simulation: ' + contractError(sim.error));
+      const { tx, sim, error, stage } = await simulateSigned(chain, { ...hold, operator, contractId, errors: errorByCode }, info, amount, signed);
+      if (stage === 'entry') return bad('authorizationEntry does not authorize exactly authorize(paymentInfo, amount) with its token transfer (tampered payload?)');
+      if (error) return bad((stage === 'call' ? 'authorize would fail: ' : 'authorize rejected in simulation: ') + (error.code ? error.name + ' (' + error.code + ')' : error.message));
       return { isValid: true, payer: info.payer, tx, sim, info, amount };
     } catch (e) {
       return bad('malformed payload: ' + String((e && e.message) || e));

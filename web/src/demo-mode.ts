@@ -1,25 +1,38 @@
-// Demo mode: throwaway testnet keys created in this tab, a fresh test token, and one hold -> capture -> void
+// Demo mode: throwaway testnet keys created in this tab, a fresh test token, and one hold with the ending the visitor picked,
 import { Buffer } from 'buffer';
 // against the loaded contract. Reuses the repo's Node client modules (same code path as node demo.mjs).
 import { Keypair, Operation, TransactionBuilder, Networks } from '@stellar/stellar-sdk';
 import { Chain, TESTNET } from '../../client/chain.mjs';
 import { issueTestToken } from '../../client/token.mjs';
 import { HoldClient } from '../../client/ops.mjs';
-import { toUnits } from '../../client/format.mjs';
+import { fromUnits, toUnits } from '../../client/format.mjs';
 import * as freighter from './freighter';
 
 export type Log = (text: string, hash?: string) => void;
 /** Token balances (base units) read from the chain after a step. */
 export type Step = (label: string, payer: bigint, held: bigint, receiver: bigint) => void;
 
-export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, step: Step, useFreighter: boolean): Promise<void> {
+export type Scenario = 'bill' | 'gone' | 'cheat';
+
+/** Accounts from the last run in this tab. Reused while the payer still has 5.00, so later runs skip the setup. */
+let session: { operator: Keypair; receiver: Keypair; payerKp: Keypair; tokenId: string } | null = null;
+const HOLD = toUnits('5');
+/** How long the "hotel disappears" hold lasts. */
+const SHORT_HOLD_S = 30;
+
+export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, step: Step, useFreighter: boolean, scenario: Scenario = 'bill', bill = '2.00'): Promise<void> {
   const chain: any = new Chain(TESTNET);
+  if (!useFreighter && session && (await chain.tokenBalance(session.tokenId, session.payerKp.publicKey(), session.operator.publicKey())) >= HOLD) {
+    log('Same throwaway accounts as your last run');
+    await payment(chain, contractId, wasm, log, step, session.operator, session.receiver, session.payerKp.publicKey(), session.payerKp, session.tokenId, scenario, bill);
+    return;
+  }
   const issuer = Keypair.random();
   const operator = Keypair.random();
   const receiver = Keypair.random();
   const payerKp = useFreighter ? null : Keypair.random();
   const payerPub = useFreighter ? await freighter.address() : payerKp!.publicKey();
-  log('Throwaway accounts: operator ' + operator.publicKey().slice(0, 8) + '…, receiver ' + receiver.publicKey().slice(0, 8) + '…, payer ' + payerPub.slice(0, 8) + '…' + (useFreighter ? ' (Varial)' : ''));
+  log('Throwaway accounts: hotel operator ' + operator.publicKey().slice(0, 8) + '…, hotel ' + receiver.publicKey().slice(0, 8) + '…, guest ' + payerPub.slice(0, 8) + '…' + (useFreighter ? ' (Varial)' : ''));
   const fund = [issuer, operator, receiver].map((k) => chain.friendbot(k.publicKey()));
   if (payerKp) fund.push(chain.friendbot(payerKp.publicKey()));
   else fund.push(chain.friendbot(payerPub).catch(() => log('Friendbot skipped the Varial account (probably already funded)')));
@@ -47,6 +60,12 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, st
     log('Minted 10 TUSDC to the Varial account', mint.hash);
   }
 
+  if (payerKp) session = { operator, receiver, payerKp, tokenId };
+  await payment(chain, contractId, wasm, log, step, operator, receiver, payerPub, payerKp, tokenId, scenario, bill);
+}
+
+async function payment(chain: any, contractId: string, wasm: Uint8Array, log: Log, step: Step, operator: Keypair, receiver: Keypair,
+  payerPub: string, payerKp: Keypair | null, tokenId: string, scenario: Scenario, bill: string): Promise<void> {
   const balances = async (label: string) => {
     const [p, h, r] = await Promise.all([payerPub, contractId, receiver.publicKey()].map((a) => chain.tokenBalance(tokenId, a, operator.publicKey())));
     step(label, p, h, r);
@@ -54,31 +73,78 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, st
   await balances('Start');
 
   const hc: any = await HoldClient.create(chain, operator, Buffer.from(wasm), contractId);
-  const now = Math.floor(Date.now() / 1000);
+  const now = await chain.ledgerTime(); // the contract's clock; this computer's may be wrong
+  const deadline = now + (scenario === 'gone' ? SHORT_HOLD_S : 3600);
   const info = {
     operator: operator.publicKey(), payer: payerPub, receiver: receiver.publicKey(), token: tokenId,
-    max_amount: toUnits('5'), pre_approval_expiry: BigInt(now + 600), authorization_expiry: BigInt(now + 3600),
+    max_amount: HOLD, pre_approval_expiry: BigInt(Math.min(now + 600, deadline)), authorization_expiry: BigInt(deadline),
     refund_expiry: BigInt(now + 7200), min_fee_bps: 0, max_fee_bps: 0, fee_receiver: undefined,
     salt: BigInt(Math.floor(Math.random() * 2 ** 40)),
   };
   let a: any;
   if (payerKp) {
-    a = await hc.authorize(info, toUnits('5'), payerKp);
+    a = await hc.authorize(info, HOLD, payerKp);
   } else {
-    const tx: any = await hc.client.authorize({ info, amount: toUnits('5') });
+    const tx: any = await hc.client.authorize({ info, amount: HOLD });
     await tx.signAuthEntries({ address: payerPub, signAuthEntry: (preimage: string) => freighter.signAuthEntry(preimage, payerPub) });
     const sent: any = await tx.signAndSend();
     a = { ok: true, hash: sent.sendTransactionResponse.hash };
   }
   if (!a.ok) throw new Error('authorize failed: ' + a.error.name);
-  log('Payer authorized a 5.00 hold (payer signed only its own auth entry; the operator paid the fee)', a.hash);
+  log('The guest signed once: 5.00 is held (the hotel paid the network fee)', a.hash);
   await balances('5.00 held');
-  const c = await hc.capture(info, toUnits('2'), 0);
-  if (!c.ok) throw new Error('capture failed: ' + c.error.name);
-  log('Operator captured 2.00 to the receiver', c.hash);
-  await balances('2.00 charged');
+
+  if (scenario === 'gone') return disappear(chain, contractId, wasm, log, balances, hc, info, payerKp!);
+  if (scenario === 'cheat') await cheat(log, balances, hc, info, a.tx, operator);
+  else {
+    const c = await hc.capture(info, toUnits(bill), 0);
+    if (!c.ok) throw new Error('capture failed: ' + c.error.name);
+    log('The hotel charged ' + bill, c.hash);
+    await balances(bill + ' charged');
+    if (toUnits(bill) === HOLD) return;
+  }
   const v = await hc.voidHold(info);
   if (!v.ok) throw new Error('void failed: ' + v.error.name);
-  log('Operator voided the remaining 3.00 back to the payer', v.hash);
+  const rest = scenario === 'cheat' ? HOLD : HOLD - toUnits(bill);
+  log('The remaining ' + fromUnits(rest) + ' went back to the guest', v.hash);
   await balances('Rest returned');
+}
+
+/** Nobody captures or voids. After the deadline the payer takes the hold back in its own transaction. */
+async function disappear(chain: any, contractId: string, wasm: Uint8Array, log: Log, balances: (l: string) => Promise<void>, hc: any, info: any, payerKp: Keypair) {
+  log('The hotel goes silent. The hold can be charged for ' + SHORT_HOLD_S + ' seconds in this demo (days in real use)');
+  const own: any = await HoldClient.create(chain, payerKp, Buffer.from(wasm), contractId);
+  const early = await own.reclaim(info, payerKp);
+  if (early.ok) throw new Error('the payer could reclaim before the deadline');
+  log('Blocked: the guest cannot take it back early either (' + early.error.name + ')');
+  for (let i = 0; i < 40; i++) {
+    const r = await own.reclaim(info, payerKp);
+    if (r.ok) {
+      log('Deadline passed. The guest took the 5.00 back, with no help from the hotel or this site', r.hash);
+      await balances('Taken back');
+      const late = await hc.capture(info, 1n, 0);
+      if (late.ok) throw new Error('a late charge went through');
+      log('Blocked: the hotel comes back and tries to charge (' + late.error.name + ')');
+      return;
+    }
+    if (r.error.name !== 'NotYetExpired') throw new Error('reclaim failed: ' + r.error.name);
+    await new Promise((f) => setTimeout(f, 2000));
+  }
+  throw new Error('the deadline did not pass in time');
+}
+
+/** Each attempt is checked by the real contract on the real hold, and must be refused. */
+async function cheat(log: Log, balances: (l: string) => Promise<void>, hc: any, info: any, authorizeTx: any, operator: Keypair) {
+  const tries: [string, () => Promise<any>][] = [
+    ['charge 6.00 on a 5.00 hold', () => hc.capture(info, toUnits('6'), 0)],
+    ['send the money to another account', () => hc.capture({ ...info, receiver: operator.publicKey() }, HOLD, 0)],
+    ['take a 5% fee the guest never agreed to', () => hc.capture(info, HOLD, 500)],
+    ['use the guest\'s signature a second time', () => hc.replay(authorizeTx)],
+  ];
+  for (const [what, run] of tries) {
+    const r = await run();
+    if (r.ok) throw new Error('this should have been refused: ' + what);
+    log('Blocked: ' + what + ' (' + r.error.name + ')');
+  }
+  await balances('After 4 attempts');
 }

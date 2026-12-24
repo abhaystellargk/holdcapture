@@ -109,6 +109,38 @@ export class HoldClient {
   }
 }
 
+/**
+ * Simulates authorize(info, amount) carrying an entry the payer signed elsewhere, with the operator as the source.
+ * First checks that the entry covers exactly this call, then that the network accepts its signature and nonce.
+ * Returns { tx, sim } ready to assemble and submit, or { error: { code, name, message }, stage }.
+ */
+export async function simulateSigned(chain, hold, info, amount, signed) {
+  const args = hold.client.spec.funcArgsToScVals('authorize', { info, amount });
+  const source = hold.operator.publicKey();
+  const build = (auth) => chain.build(source, [Operation.invokeContractFunction({ contract: hold.contractId, function: 'authorize', args, auth })]);
+  const enc = (v) => v.toXDR('base64');
+  const rec = await chain.server.simulateTransaction(await build());
+  if (rpc.Api.isSimulationError(rec)) return { error: simulationError(hold, rec.error), stage: 'call' };
+  const isSource = (e) => e.credentials.type === 'sorobanCredentialsSourceAccount';
+  const wanted = rec.result.auth.find((e) => !isSource(e));
+  if (!wanted || enc(wanted.rootInvocation) !== enc(signed.rootInvocation)) {
+    return { error: { code: null, name: 'WrongAuthorization', message: 'the signed entry does not authorize exactly this hold' }, stage: 'entry' };
+  }
+  const tx = await build([...rec.result.auth.filter(isSource), signed]);
+  const sim = await chain.server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) return { error: simulationError(hold, sim.error), stage: 'signature' };
+  return { tx, sim };
+}
+
+/** Names the contract error, or the host's authorization error, in a failed simulation. */
+function simulationError(hold, text) {
+  const m = /Error\(Contract, #(\d+)\)/.exec(String(text));
+  if (m && hold.errors[m[1]]) return hold.errors[m[1]];
+  const a = /Error\(Auth, \w+\)/.exec(String(text));
+  if (a) return { code: null, name: 'HostAuthError', message: 'host auth error: ' + a[0] };
+  return { code: null, name: 'SimulationFailed', message: String(text).split('\n')[0].slice(0, 200) };
+}
+
 /** The payer signs its own entry unless it is also the operator (then the envelope signature covers it). */
 function payerSigners(info, payer, operator) {
   return payer.publicKey() === operator.publicKey() ? [] : [payer];

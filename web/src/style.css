@@ -27,6 +27,18 @@ th, td { text-align: left; padding: 0.15rem 0.8rem 0.15rem 0; }
 th { font-weight: 600; color: var(--muted); }
 ol.timeline { margin: 0.25rem 0; padding-left: 1.25rem; }
 a { color: var(--accent); }
+fieldset { border: 0; padding: 0; margin: 0.5rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.6rem; min-width: 0; }
+legend { font-weight: 600; padding: 0; margin-bottom: 0.4rem; }
+.option { font-weight: 400; display: flex; gap: 0.6rem; align-items: flex-start; border: 2px solid var(--line); border-radius: 8px; padding: 0.6rem 0.8rem; cursor: pointer; }
+.option input { margin-top: 0.35rem; }
+.option:has(input:checked) { border-color: var(--accent); background: #eef5fc; }
+#bill { width: 14rem; accent-color: var(--accent); }
+#money-bar { display: flex; height: 1.6rem; border-radius: 6px; overflow: hidden; background: var(--card); border: 1px solid var(--line); margin-top: 0.75rem; }
+#money-bar span { width: 0; transition: width 0.6s; }
+#money-bar .held { background: #e8a000; } #money-bar .hotel { background: var(--accent); } #money-bar .back { background: var(--ok); }
+@media (prefers-reduced-motion: reduce) { #money-bar span { transition: none; } }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem; overflow-x: auto; }
+pre code { word-break: normal; }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; word-break: break-all; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
 dt { font-weight: 600; color: var(--muted); }

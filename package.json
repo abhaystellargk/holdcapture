@@ -5,6 +5,11 @@
   "type": "module",
   "license": "MIT",
   "description": "Card-style authorize/capture holds for stablecoins on Stellar (Soroban)",
+  "exports": {
+    ".": { "types": "./sdk/index.d.mts", "default": "./sdk/index.mjs" },
+    "./paid-api": { "types": "./sdk/paid-api.d.mts", "default": "./sdk/paid-api.mjs" }
+  },
+  "files": ["sdk", "client", "x402", "wasm", "examples", "!client/*.test.mjs"],
   "engines": {
     "node": ">=22.12"
   },
@@ -13,6 +18,8 @@
     "demo:offline": "node demo.mjs --offline",
     "facilitator": "node x402/facilitator-server.mjs",
     "meter-api": "node x402/meter-api-server.mjs",
+    "example:hotel": "node examples/hotel.mjs",
+    "example:paid-api": "node examples/paid-api.mjs",
     "test": "node --test client/*.test.mjs",
     "secret-scan": "node scripts/secret-scan.mjs",
     "check": "sh scripts/check.sh",
@@ -21,6 +28,7 @@
     "bindings": "sh scripts/gen-bindings.sh",
     "qa-long": "bash scripts/qa-long.sh",
     "deploy-paths-check": "node scripts/deploy-paths-check.mjs",
+    "sdk:check": "node scripts/sdk-check.mjs",
     "x402:check": "node scripts/x402-standalone-check.mjs",
     "x402:parallel": "node scripts/x402-parallel-check.mjs",
     "web:build": "cd web && npm ci --no-audit --no-fund && npm run build",

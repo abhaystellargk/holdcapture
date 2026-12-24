@@ -52,6 +52,7 @@
 - Explorer: refresh no longer empties the list on slow connections; readable wallet errors; wallet network check; tested in Chromium, Firefox and WebKit.
 - Client: retries reads and resends when the network is busy. `axios` and `semver` pinned to patched versions.
 - Live page: https://abhaystellargk.github.io/holdcapture/ (one-click testnet payment; pages.yml publishes it from `main`). Capture and void also work through `POST /settle`.
+- Developer kit: `sdk/` (`hold-capture`, `hold-capture/paid-api`), examples and docs/QUICKSTART.md. The live page has three scenarios and a bill slider.
 
 ## Next steps
 1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).

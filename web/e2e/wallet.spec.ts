@@ -49,8 +49,8 @@ test('wallet payer: signs a trustline and its own auth entry, then capture and v
   const log = await startWalletDemo(page);
   await expect(log).toContainText(/Done\. Reloading|Demo stopped/, { timeout: 120_000 });
   await expect(log).not.toContainText('Demo stopped');
-  await expect(log).toContainText('Payer authorized a 5.00 hold');
-  await expect(log).toContainText('payer ' + w.address.slice(0, 8));
+  await expect(log).toContainText('The guest signed once: 5.00 is held');
+  await expect(log).toContainText('guest ' + w.address.slice(0, 8));
   expect(w.asked.filter((t) => t.startsWith('SUBMIT_'))).toEqual(['SUBMIT_TRANSACTION', 'SUBMIT_AUTH_ENTRY']);
 });
 
@@ -60,7 +60,7 @@ test('wallet payer: a rejected signature is reported in words', async ({ page })
   await expect(log).toContainText('Demo stopped', { timeout: 120_000 });
   await expect(log).toContainText('The user rejected this request.');
   await expect(log).not.toContainText('[object Object]');
-  await expect(log).not.toContainText('Payer authorized');
+  await expect(log).not.toContainText('The guest signed');
 });
 
 test('wallet payer: a wallet on another network is stopped before anything is signed', async ({ page }) => {

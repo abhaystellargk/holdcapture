@@ -47,13 +47,14 @@ export async function signPayment({ chain, hold, payer, requirements, limits }) 
   };
 }
 
-/** Full client flow against the meter API. Returns { status, body, paymentResponse, payloadHeader, requirements }. */
+/** Full client flow against the meter API. hold may be a function (requirements) => hold. Returns { status, body, paymentResponse, payloadHeader, requirements }. */
 export async function payForJob({ chain, hold, payer, url, limits }) {
   const first = await fetch(url);
   if (first.status !== 402) throw new Error('agent: expected 402, got ' + first.status);
   const required = decodeHeader(first.headers.get(HEADERS.required));
   const requirements = required.accepts.find((a) => a.scheme === SCHEME && a.network === NETWORK);
   if (!requirements) throw new Error('agent: the server offers no ' + SCHEME + ' payment on ' + NETWORK);
+  if (typeof hold === 'function') hold = await hold(requirements);
   const payload = await signPayment({ chain, hold, payer, requirements, limits });
   const payloadHeader = encodeHeader(payload);
   const second = await fetch(url, { headers: { [HEADERS.signature]: payloadHeader } });
