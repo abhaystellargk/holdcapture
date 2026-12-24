@@ -1,4 +1,4 @@
-# Build status (stage 3 done; last updated 23 Dec 2026, about 23:55 MUT)
+# Build status (stage 3 done; last updated 24 Dec 2026, about 00:10 MUT)
 
 ## Done
 - **Contract:** the full SPEC §5 contract. WASM 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (unchanged in stage 3).
@@ -41,7 +41,7 @@
 - **Checks:** `npm run check` exit 0 (67 Rust + 36 Node tests, secret scan clean); Playwright e2e 7/7. Contract source and judged WASM (`7dbd2d5e…4624`) unchanged since `c2cdeb9`.
 
 ## 23 Dec 2026 updates
-- Pushed to GitHub. CI failed twice in the Rust job while building stellar-cli (missing dbus-1, then libudev). The web and node jobs passed. `libudev-dev` added; **not yet run**.
+- Pushed to GitHub. CI failed twice in the Rust job while building stellar-cli (missing dbus-1, then libudev). The web and node jobs passed. `libudev-dev` added; the third run (`39d037d`) **passed**, with an identical WASM rebuild.
 - x402: the facilitator now requires the full hold and the issued pre-approval deadline; the meter API returns a result only after capture; `FACILITATOR_TOKEN` protects `/capture` and `/void` (VERIFICATION D11).
 - `npm run demo:offline` now works on Windows (`node demo.mjs --offline`); 43/43 Node tests on Windows 11.
 - Contract source and judged WASM unchanged.
@@ -51,7 +51,7 @@
    - Run `node scripts/archive-restore-check.mjs | tee docs/evidence/archive-restore-result.txt`.
    - Fill VERIFICATION row D5 and commit the result files.
 2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
-3. Push the local commits and get CI #19 green, then a reproducible release #20.
+3. Reproducible release #20 (CI #19 passed on 24 Dec).
 4. Clean-clone review on a different machine, plus macOS (#21). Also a screen-reader pass and Firefox/Safari.
 
 ## Open points

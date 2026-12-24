@@ -249,10 +249,6 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
   (`node scripts/archive-restore-check.mjs`) has not been run yet. See [docs/evidence/archive-restore-setup.md](docs/evidence/archive-restore-setup.md).
 - **Varial (formerly Freighter).** The wallet path in demo mode has not been run with the browser extension. The manual script is
   [docs/freighter-manual-test.md](docs/freighter-manual-test.md).
-- **A green CI run.** [.github/workflows/ci.yml](.github/workflows/ci.yml) ran twice on GitHub on 23 Dec 2026 and failed both times
-  ([run 1](https://github.com/abhaystellargk/holdcapture/actions/runs/51411995948), [run 2](https://github.com/abhaystellargk/holdcapture/actions/runs/51414592983)) while building the stellar CLI, for lack of system libraries. The web and
-  Node jobs passed, as did the Rust format, lint and test steps; the WASM hash comparison was skipped. A fix for the second
-  failure is in the workflow but has not run yet (VERIFICATION #19).
 - **Screen readers** (NVDA, VoiceOver), 200% zoom and reflow were not tested. Automated checks used axe-core and keyboard tests only.
 - **Browsers other than Chromium** were not tested.
 - **Other operating systems and machines.** Runs up to 19 Dec were on one Linux box, including the "clean clone" runs with only
@@ -260,6 +256,9 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
   Windows 11 laptop from a working checkout, not a clean clone, without Rust. macOS was not tested.
 
 ## Optional checks (need Rust)
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) passed on GitHub at commit `39d037d` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51424684453)): format,
+clippy, 67 Rust tests, 43 Node tests, secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
+
 ```
 npm run check            # cargo fmt --check, clippy (pedantic, -D warnings), cargo test, Node tests, secret scan
 npm run wasm-check       # rebuild with stellar CLI 30.0.1 and compare with wasm/SHA256SUMS
