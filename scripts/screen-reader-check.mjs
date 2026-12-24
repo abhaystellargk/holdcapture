@@ -8,7 +8,7 @@ const PAGE = process.env.PAGE_URL || 'https://abhaystellargk.github.io/holdcaptu
 const mac = process.platform === 'darwin';
 const reader = mac ? voiceOver : nvda;
 // one phrase per thing a blind visitor needs to find: page title, section, choice, slider value, action
-const WANT = [/HoldCapture/, /Run a live payment/, /What happens after the hold/, /The guest checks out/, /The hotel disappears/, /Final bill/, /Run demo payment/];
+const WANT = [/Hold ?Capture/, /Run a live payment/, /What happens after the hold/, /The guest checks out/, /The hotel disappears/, /Final bill/, /Run demo payment/];
 
 const browser = await (mac ? webkit : chromium).launch({ headless: false });
 const page = await browser.newPage();

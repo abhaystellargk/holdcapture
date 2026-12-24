@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -28,7 +28,7 @@ jobs:
       - run: npm run x402:check
 
   safari:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, browser: webkit }
+          - { os: macos-15-intel, browser: webkit }
           - { os: windows-latest, browser: chromium }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

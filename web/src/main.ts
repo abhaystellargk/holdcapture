@@ -97,7 +97,7 @@ async function renderPayment(contractId: string, p: any, scene: string[], n: num
   const title = sceneTitle(scene, n);
   const hid = 'pay-' + p.id.slice(0, 12);
   const card = el('article', { class: 'card', 'aria-labelledby': hid });
-  card.append(el('h3', { id: hid }, title, el('span', { class: 'badge' }, p.status)));
+  card.append(el('h3', { id: hid }, title, ' ', el('span', { class: 'badge' }, p.status)));
   card.append(el('p', { class: 'mono help' }, 'id ' + p.id));
   const t = el('table');
   t.append(el('caption', { class: 'help' }, 'Token amounts (7 decimals)'));
