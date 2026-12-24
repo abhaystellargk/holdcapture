@@ -78,3 +78,11 @@ STANDALONE X402 PAID-FLOW RESULT: PASS
 ℹ tests 61
 ℹ pass 61
 ℹ fail 0
+
+== Page tests, local build, Chromium, Firefox and WebKit ==
+First run: 51 passed, 2 skipped, 1 failed: at 320 px wide the page scrolled sideways in Firefox.
+The contract details list was fixed (web/src/style.css); the 18 layout and accessibility tests then passed in all three browsers.
+The whole suite was not rerun locally after that; it was run on the published page: platforms-24dec.txt.
+
+== node demo.mjs --fast ==
+RESULT: PASS (all balances, attacks, fee bars and invariants as expected)

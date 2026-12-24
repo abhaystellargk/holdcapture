@@ -53,12 +53,13 @@
 - Client: retries reads and resends when the network is busy. `axios` and `semver` pinned to patched versions.
 - Live page: https://abhaystellargk.github.io/holdcapture/ (one-click testnet payment; pages.yml publishes it from `main`). Capture and void also work through `POST /settle`.
 - Developer kit: `sdk/` (`hold-capture`, `hold-capture/paid-api`), examples and docs/QUICKSTART.md. The live page has three scenarios and a bill slider.
+- Known limits (later on 24 Dec): several payments at a time, x402 PR #4124 format, 320 px layout, NVDA, clean Windows machine, dependency audit workflow (VERIFICATION D18–D21).
 
 ## Next steps
 1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).
 2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
 3. Done 24 Dec: reproducible release `v0.1.0` (VERIFICATION #20).
-4. Clean-clone review on a different machine, plus macOS (#21). Also a screen-reader pass and Safari itself.
+4. macOS: clean clone, Safari and VoiceOver (`gh workflow run platforms.yml`; no Mac runner was available on 24 Dec).
 
 ## Open points
 - The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy, up to about 20 XLM.

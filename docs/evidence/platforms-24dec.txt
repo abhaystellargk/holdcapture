@@ -1,0 +1,151 @@
+The project on machines other than the author's, 24 Dec 2026. Workflow: .github/workflows/platforms.yml (GitHub-hosted runners).
+
+== Clean clone on Windows Server 2025, run 51597716413: npm ci, npm test, offline demo, demo.mjs --fast, sdk:check, x402:check ==
+win32 x64 v24.24.0 10.0.26100
+ℹ pass 61
+ℹ fail 0
+ℹ pass 61
+ℹ fail 0
+OFFLINE RESULT: PASS
+RESULT: PASS (all balances, attacks, fee bars and invariants as expected)
+SDK RESULT: PASS
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+
+== NVDA with Chromium on the published page, run 51597716413 ==
+NVDA said, in order:
+  banner landmark, heading, level 1, Hold Capture
+  Card-style holds for stablecoins on Stellar: hold the maximum, charge what is owed, return the
+  rest., Testnet only, unaudited., No tracking., link, Source code
+  main landmark, region, heading, level 2, Run a live payment
+  A hotel holds, 5.00, on a guest's account. Pick what happens next. These are real transactions on
+  Stellar testnet: about 45 seconds the first time, less after that, nothing to install.
+  grouping, What happens after the hold?
+  radio button, checked
+  The guest checks out, 
+  The hotel charges the bill and the rest goes straight back.
+  radio button, not checked
+  The hotel disappears, 
+  Nobody charges or releases. The guest takes the money back alone.
+  radio button, not checked
+  The hotel tries to cheat, 
+  Four attempts to take more or send it elsewhere. Watch each one fail.
+  out of grouping, Final bill
+  slider, charge 2.00, return 3.00
+  charge 2.00, return 3.00
+  button, Run demo payment
+  ok   announced: Hold ?Capture
+  ok   announced: Run a live payment
+  ok   announced: What happens after the hold
+  ok   announced: The guest checks out
+  ok   announced: The hotel disappears
+  ok   announced: Final bill
+  ok   announced: Run demo payment
+SCREEN READER RESULT: PASS
+
+== The run before it (51596657201), kept because it read further: FAIL ==
+The check looked for "HoldCapture"; NVDA says "Hold Capture". The check was corrected. It also showed headings such as
+"refundcaptured" running together, which was fixed in web/src/main.ts.
+NVDA said, in order:
+  Skip to content, same page, link. Hold Capture: card-style holds on Stellar (testnet), document. same page, link, Skip to content. banner landmark, heading, lev
+  Card-style holds for stablecoins on Stellar: hold the maximum, charge what is owed, return the
+  rest., Testnet only, unaudited., No tracking., link, Source code
+  main landmark, region, heading, level 2, Run a live payment
+  A hotel holds, 5.00, on a guest's account. Pick what happens next. These are real transactions on
+  Stellar testnet: about 45 seconds the first time, less after that, nothing to install.
+  grouping, What happens after the hold?
+  radio button, checked
+  The guest checks out, 
+  The hotel charges the bill and the rest goes straight back.
+  radio button, not checked
+  The hotel disappears, 
+  Nobody charges or releases. The guest takes the money back alone.
+  radio button, not checked
+  The hotel tries to cheat, 
+  Four attempts to take more or send it elsewhere. Watch each one fail.
+  out of grouping, Final bill
+  slider, charge 2.00, return 3.00
+  charge 2.00, return 3.00
+  button, Run demo payment
+  check box, unavailable, not checked, Use Varial (formerly Freighter) as the payer (optional)
+  Uses throwaway accounts and a test token created in this tab. Keys live only in memory and are gone
+  on reload., Varial (formerly Freighter) not detected (optional). Demo mode works without it.
+  Demo progress, list
+  out of list, out of region, region, heading, level 2, Add holds to your app
+  Node 22.12 or newer. No contract to deploy: a shared testnet contract with no owner is ready to use.
+  npm install github:abhaystellargk slash holdcapture
+  import connect Holds, sign Hold from hold-capture';
+  blank
+  const holds equals await connect Holds( operator, token );
+  const request equals await holds dot request( payer, receiver, amount: 100' );
+  blank
+  slash slash on the customer's device
+  const authorization equals await sign Hold(request, wallet, token, max Amount: 100' );
+  blank
+  slash slash back on your server
+  const hold equals await holds dot place(request, authorization);
+  await holds dot settle(hold, 63.20'); slash slash charge 63.20, return 36.80
+  link, Quickstart, , including how to bill any API by usage for AI agents.
+  out of region, region, heading, level 2, Explore a contract
+  section, Contract ID
+  edit, CCZI 6U 6XRTBA 5PE 4N 64EDEQ 5JWMWROWGFALOQ 5S 3DIPKPUUUBZ 5LTBLV
+  button, Load contract
+  button, Load latest demo run
+  A Hold Capture contract on testnet, or the one from the last, node demo dot mjs, run.
+  out of section, check box, not checked, Refresh every 5 seconds
+  Loaded 66 payments from 173 events.
+  out of region, region, heading, level 2, Contract
+  list, with 8 items, Contract
+  link, CCZI 6U 6XRTBA 5PE 4N 64EDEQ 5JWMWROWGFALOQ 5S 3DIPKPUUUBZ 5LTBLV
+  Source
+  last node demo dot mjs run, 2026-12-24T 06:37:22.182Z
+  Token
+  CAJ 22RI 6UMPM 7LUTYSFP 5WLIJYOIK 2NCKVHE 6VYJHWDNHM 23Z 7ZM 3WUA
+  Payments
+  66
+  out of list, out of region, region, heading, level 2, Payments
+  heading, level 3, Scene A: hotel hold plus Scene B: refundcaptured, partly refunded
+  id 5fd 1ed 2c 9dfff 5113cdeaafa 824526ac 83df 68f 672f 6a 50b 9449a 2f 30dfd 3f 4e
+  table, with 2 rows and 7 columns, caption, Token amounts (7 decimals)
+  out of caption, row 1, column 1, held
+  column 2, captured
+  column 3, fees
+  column 4, released
+  column 5, refunded
+  column 6, still held
+  column 7, refundable
+  row 2, held, column 1, 100.00
+  captured, column 2, 63.20
+  fees, column 3, 0.632
+  released, column 4, 36.80
+  refunded, column 5, 20.00
+  still held, column 6, 0.00
+  refundable, column 7, 43.20
+  out of table, On-chain state: capturable 0.00, refundable 43.20, fee paid 0.632
+  Timeline, list, with 4 items, 1. Hold placed: 100.00, ledger 6414079, link, tx 11bf 1edf...
+  2. Captured 63.20 (fee 0.632), ledger 6414080, link, tx 6826e 6fd...
+  3. Voided to payer: 36.80, ledger 6414083, link, tx 38d 361d 1...
+  4. Refunded 20.00, ledger 6414087, link, tx 0624f 8df...
+  out of list, heading, level 3, Scene A: hotel holdcaptured
+  id 41e 343c 0c 6f 024bca 7511a 871ed 137e 574d 91ee 39ccfa 77c 7f 4efeae 1cd 0a 3b 9
+  table, with 2 rows and 7 columns, caption, Token amounts (7 decimals)
+  out of caption, row 1, column 1, held
+  column 2, captured
+  column 3, fees
+  column 4, released
+  column 5, refunded
+  column 6, still held
+  column 7, refundable
+  row 2, held, column 1, 1.00
+  FAIL announced: HoldCapture
+  ok   announced: Run a live payment
+  ok   announced: What happens after the hold
+  ok   announced: The guest checks out
+  ok   announced: The hotel disappears
+  ok   announced: Final bill
+  ok   announced: Run demo payment
+SCREEN READER RESULT: FAIL
+
+== Published page after the fixes: E2E_URL=https://abhaystellargk.github.io/holdcapture/ npm run web:e2e:all ==
+  2 skipped
+  52 passed (7.9m)

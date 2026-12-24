@@ -286,15 +286,15 @@ extension. This was checked on-chain afterwards; see [docs/VERIFICATION.md](docs
 ### Not tested (stated plainly)
 - **Varial (formerly Freighter).** The wallet path in demo mode passes with a stand-in wallet (`web/e2e/wallet.spec.ts`) but has not been run with the real browser extension. The manual script is
   [docs/freighter-manual-test.md](docs/freighter-manual-test.md).
-- **Screen readers** (NVDA, VoiceOver), 200% zoom and reflow were not tested. Automated checks used axe-core and keyboard tests only.
+- **Screen readers.** NVDA reads the page (automated run, 24 Dec, [docs/evidence/platforms-24dec.txt](docs/evidence/platforms-24dec.txt)). VoiceOver was not run, and no blind user has tried the page.
 - **Safari itself** was not tested. Playwright's WebKit passes, except two keyboard tests that are skipped because WebKit does not move focus to links with Tab by default.
 - **Other operating systems and machines.** Runs up to 19 Dec were on one Linux box, including the "clean clone" runs with only
   node, npm and git on PATH. On 23 Dec the Node tests, offline mode, `npm run x402:check` and `node demo.mjs --fast` passed on a
-  Windows 11 laptop without Rust, and on 24 Dec from a clean clone too. macOS was not tested.
+  Windows 11 laptop without Rust, and on 24 Dec from a clean clone too. On 24 Dec a clean clone also passed on a GitHub Windows machine. macOS was not tested.
 
 ## Optional checks (need Rust)
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) passed on GitHub at commit `39d037d` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51424684453)): format,
-clippy, 67 Rust tests, 43 Node tests, secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
+clippy, 67 Rust tests, 43 Node tests (now 61), secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
 The [v0.1.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.1.0) carries a WASM rebuilt from its tag with the same hash.
 
 ```
