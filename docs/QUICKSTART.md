@@ -71,8 +71,9 @@ const answer = await payAndFetch(api.url + '/?q=hello', { payer: customer, token
 - If `run` throws, nothing is charged and the hold goes back.
 - A cost above `maxHold` is charged as `maxHold`, the most the caller signed for.
 - The caller's own `maxAmount` decides what is signed, whatever the server asks for.
-- It listens on 127.0.0.1 unless you pass `host`. One operator handles about one paid call every 15 seconds.
-- The wire format is a draft and does not work with the contract in x402 PR #4124.
+- It listens on 127.0.0.1 unless you pass `host`. A paid call takes about 15 seconds.
+- To serve several callers at the same time, use `connectHolds({ operator, token, parallel: 4 })`. It opens extra testnet accounts that only pay network fees.
+- The wire format is a draft. The one in x402 PR #4124 is supported separately, in `x402/pr4124.mjs`.
 
 ## Run the examples
 

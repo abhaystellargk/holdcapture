@@ -6,6 +6,7 @@
 //   HOST                      bind host (default 127.0.0.1)
 //   FACILITATOR_TOKEN         bearer token required on /capture and /void (required if HOST is not loopback)
 //   OPERATOR_SECRET           Stellar secret seed for the operator (optional; ephemeral Friendbot account if omitted)
+//   FACILITATOR_LANES         accounts that send transactions (default 4: that many payments at a time; 1 = operator only)
 //   CONTRACT_ID               HoldCapture contract ID (optional; deploys verified wasm/hold_capture.wasm if omitted)
 //   RPC_URL, HORIZON_URL, FRIENDBOT_URL, DEMO_MAX_DEPLOY_XLM
 import { join, dirname } from 'node:path';
@@ -14,7 +15,9 @@ import { Keypair, StrKey } from '@stellar/stellar-sdk';
 import { Chain, TESTNET } from '../client/chain.mjs';
 import { loadVerifiedWasm, deployContract } from '../client/deploy.mjs';
 import { HoldClient } from '../client/ops.mjs';
+import { Lanes } from '../client/lanes.mjs';
 import { createFacilitator } from './facilitator.mjs';
+import { createPr4124Facilitator, openPr4124 } from './pr4124.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -31,6 +34,8 @@ Environment:
                             Required if HOST is not a loopback address; without it, anyone who can reach the
                             port can capture or void.
   OPERATOR_SECRET           Operator secret seed S... (optional; funds a fresh testnet account if omitted)
+  FACILITATOR_LANES         How many payments can be sent at the same time, 1 to 20 (default: 4). Above 1, extra accounts
+                            are created and funded by Friendbot. They only pay network fees; the operator still signs.
   CONTRACT_ID               Deployed HoldCapture contract C... (optional; deploys verified WASM if omitted)
   RPC_URL / HORIZON_URL / FRIENDBOT_URL / DEMO_MAX_DEPLOY_XLM
 
@@ -52,6 +57,12 @@ const port = Number(process.env.FACILITATOR_PORT || process.env.PORT || 4021);
 const host = process.env.HOST || '127.0.0.1';
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
   console.error('Invalid port: ' + port);
+  process.exit(2);
+}
+
+const laneCount = Number(process.env.FACILITATOR_LANES || 4);
+if (!Number.isInteger(laneCount) || laneCount < 1 || laneCount > 20) {
+  console.error('Invalid FACILITATOR_LANES: ' + process.env.FACILITATOR_LANES);
   process.exit(2);
 }
 
@@ -90,7 +101,16 @@ if (contractId) {
 }
 
 const hold = await HoldClient.create(chain, operator, wasm, contractId);
-const fac = await createFacilitator({ chain, operator, hold, port, host, authToken });
+const lanes = new Lanes([hold, ...await hold.openLanes(laneCount - 1, wasm)]);
+console.log('  sending accounts: ' + laneCount);
+let pr4124 = null;
+try {
+  pr4124 = createPr4124Facilitator({ chain, operator, binding: await openPr4124(chain) });
+  console.log('  also accepts the format of x402 PR #4124');
+} catch (e) {
+  console.log('  x402 PR #4124 format is off: ' + ((e && e.message) || e));
+}
+const fac = await createFacilitator({ chain, operator, hold, port, host, authToken, lanes, pr4124 });
 console.log('Facilitator listening on ' + fac.url);
 console.log('  GET  ' + fac.url + '/health');
 console.log('  GET  ' + fac.url + '/supported');

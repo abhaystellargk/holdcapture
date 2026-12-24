@@ -147,8 +147,10 @@ Use `node x402/facilitator-server.mjs --help` and `node x402/meter-api-server.mj
 
 `FACILITATOR_TOKEN` protects the facilitator's `/capture` and `/void` (set the same value for both servers). It is optional on the default loopback address and required for any other `HOST`. The meter API returns a job result only after the capture succeeds.
 
-Agents that pay at the same moment are queued, because the facilitator sends every transaction from one operator account:
-`npm run x402:parallel` has 4 agents pay at once (4/4 on 24 Dec, 68 s in total; before the queue only 1 of 4 succeeded, [docs/evidence/audit-24dec.txt](docs/evidence/audit-24dec.txt)).
+Agents that pay at the same moment are served in parallel: the facilitator sends from several accounts (`FACILITATOR_LANES`, default 4), while the operator still signs every action and the steps of one payment stay in order.
+`npm run x402:parallel` has 4 agents pay at once: 26 s in total with 4 sending accounts, 69 s with one ([docs/evidence/limits-24dec.txt](docs/evidence/limits-24dec.txt)).
+
+The facilitator, the meter API (demo mode) and the agent also speak the format of the other Stellar proposal, [x402 PR #4124](https://github.com/x402-foundation/x402/pull/4124), through that proposal's own testnet contract: `npm run x402:pr4124`.
 The agent signs only within its own limits (`{ asset, maxAmount, maxLockSeconds }`), whatever the 402 answer asks for.
 
 ### Verify on testnet (latest verified run)
@@ -259,10 +261,11 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
 ## Limitations
 - The payer trusts the operator up to the signed maximum: the contract limits how much can be captured and who receives it, but cannot judge
   whether the goods or the job were delivered. Refunds need the operator or the receiver to act.
-- One facilitator handles roughly one transaction per ledger (about 5 s), so about 15 s per paid job. More throughput needs more operator accounts.
+- A paid job takes about 15 s, because hold, capture and void are three transactions one ledger (about 5 s) apart. Several jobs run at the same time, one per sending account (`FACILITATOR_LANES`).
 - Testnet only and unaudited. Stellar merchant demand is unproven; the commercial checkout precedent above is from EVM.
-- The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style. It accepts capture and void through `POST /settle` with `payload.type`, as upstream v1.1 and PR #4124 do, but it is **not interoperable** with PR #4124:
-  the contracts, `PaymentInfo` and consent rules differ.
+- The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style. It accepts capture and void through `POST /settle` with `payload.type`, as upstream v1.1 and PR #4124 do, but HoldCapture's own format and contract are **not interoperable** with PR #4124:
+  the contracts, `PaymentInfo` and consent rules differ. `x402/pr4124.mjs` therefore adds the proposal's format and contract next to ours (escrow flow only: no `charge`, no `refund`).
+  It passes on testnet against their contract, but was not run against their TypeScript packages, and the proposal is not merged and may change.
   The standalone facilitator is local/self-hosted, not a hosted production service.
 - Official testnet USDC requires a pre-funded `PAYER_SECRET` (Friendbot only mints XLM); `--token usdc --check-token` verifies SAC compatibility without one.
 - The payer needs an XLM minimum balance and a token trustline even though the operator pays the fees.
@@ -273,7 +276,8 @@ Sources and dates checked: [docs/evidence/prior-art-check.md](docs/evidence/prio
 - The explorer's content security policy is a `<meta>` tag, so `frame-ancestors` cannot be enforced there.
 - `cargo audit` reports two advisories (crypto-bigint 0.5.5, curve25519-dalek 4.1.3) and two "unmaintained" warnings.
   All of them are in the local Soroban **test host** only, not in the deployed WASM's dependency tree.
-  Triage: [docs/evidence/audit.md](docs/evidence/audit.md). `npm audit` reports 0 vulnerabilities (24 Dec),
+  No fix is available yet: the newest `soroban-env-host` (30.0.1) still needs both versions.
+  Triage: [docs/evidence/audit.md](docs/evidence/audit.md); [audit.yml](.github/workflows/audit.yml) fails on any other advisory. `npm audit` reports 0 vulnerabilities (24 Dec),
   with `axios` and `semver` pinned to patched versions through `overrides`, because the Stellar packages request older ones.
 
 **Archived code restore:** a probe WASM left to expire was restored on testnet on 24 Dec, followed by a contract creation and

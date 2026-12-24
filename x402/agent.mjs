@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { authorizeEntry } from '@stellar/stellar-sdk';
 import { HEADERS, SCHEME, NETWORK, X402_VERSION, encodeHeader, decodeHeader, infoToJson } from './encoding.mjs';
 import { addressEntries, checkPayerEntry } from '../client/sign.mjs';
+import { PR4124_ESCROW, isPr4124, signPr4124 } from './pr4124.mjs';
 
 /**
  * The payer's own limits, checked before anything is signed. The 402 answer comes from the server being paid, so it
@@ -12,7 +13,8 @@ import { addressEntries, checkPayerEntry } from '../client/sign.mjs';
 export function checkLimits(requirements, limits, contractId, now) {
   if (!limits || !limits.asset || limits.maxAmount === undefined) throw new Error('agent: set limits { asset, maxAmount } before paying');
   const ex = requirements.extra || {};
-  if (ex.contractId !== contractId) throw new Error('agent: the server names another HoldCapture contract (' + ex.contractId + ')');
+  const named = ex.authCaptureEscrow || ex.contractId;
+  if (named !== contractId) throw new Error('agent: the server names another contract (' + named + ')');
   if (requirements.asset !== limits.asset) throw new Error('agent: the server asks for another token (' + requirements.asset + ')');
   if (BigInt(requirements.amount) > BigInt(limits.maxAmount)) throw new Error('agent: the server asks for a hold of ' + requirements.amount + ', above the limit of ' + limits.maxAmount);
   const lock = Number(ex.captureDeadline) - now;
@@ -23,6 +25,11 @@ export function checkLimits(requirements, limits, contractId, now) {
 /** Builds the payment payload for one requirements object. hold is a HoldClient whose invoker is the operator. */
 export async function signPayment({ chain, hold, payer, requirements, limits }) {
   if (requirements.scheme !== SCHEME || requirements.network !== NETWORK) throw new Error('agent: unsupported scheme/network');
+  if (isPr4124(requirements)) {
+    const now = await chain.ledgerTime();
+    checkLimits(requirements, limits, PR4124_ESCROW, now);
+    return signPr4124({ chain, payer, requirements, now });
+  }
   const contractId = hold.client.options.contractId;
   checkLimits(requirements, limits, contractId, await chain.ledgerTime());
   const ex = requirements.extra;
@@ -47,14 +54,19 @@ export async function signPayment({ chain, hold, payer, requirements, limits }) 
   };
 }
 
-/** Full client flow against the meter API. hold may be a function (requirements) => hold. Returns { status, body, paymentResponse, payloadHeader, requirements }. */
-export async function payForJob({ chain, hold, payer, url, limits }) {
+/**
+ * Full client flow against the meter API. hold may be a function (requirements) => hold.
+ * If the server offers several formats, HoldCapture's own is used; prefer: 'pr4124' picks the format of x402 PR #4124 instead.
+ * Returns { status, body, paymentResponse, payloadHeader, requirements }.
+ */
+export async function payForJob({ chain, hold, payer, url, limits, prefer = 'holdcapture' }) {
   const first = await fetch(url);
   if (first.status !== 402) throw new Error('agent: expected 402, got ' + first.status);
   const required = decodeHeader(first.headers.get(HEADERS.required));
-  const requirements = required.accepts.find((a) => a.scheme === SCHEME && a.network === NETWORK);
+  const usable = required.accepts.filter((a) => a.scheme === SCHEME && a.network === NETWORK);
+  const requirements = usable.find((a) => isPr4124(a) === (prefer === 'pr4124')) || usable[0];
   if (!requirements) throw new Error('agent: the server offers no ' + SCHEME + ' payment on ' + NETWORK);
-  if (typeof hold === 'function') hold = await hold(requirements);
+  if (typeof hold === 'function' && !isPr4124(requirements)) hold = await hold(requirements);
   const payload = await signPayment({ chain, hold, payer, requirements, limits });
   const payloadHeader = encodeHeader(payload);
   const second = await fetch(url, { headers: { [HEADERS.signature]: payloadHeader } });

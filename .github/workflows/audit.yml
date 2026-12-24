@@ -1,0 +1,26 @@
+# Known vulnerabilities in the Rust and npm dependencies. The two ignored Rust advisories are explained in .cargo/audit.toml.
+name: audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['**/Cargo.lock', '**/package-lock.json', '.cargo/audit.toml', '.github/workflows/audit.yml']
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo install --locked cargo-audit --version 0.23.0
+      - run: cargo audit
+      - name: The flagged crates are not in the contract
+        run: |
+          rustup show active-toolchain || rustup toolchain install 1.100.1
+          cargo tree -p hold_capture -e normal --target wasm32v1-none > tree.txt
+          test -s tree.txt
+          ! grep -E 'crypto-bigint v0\.5|curve25519-dalek v4' tree.txt
+      - run: npm audit
+      - run: npm audit
+        working-directory: web

@@ -14,6 +14,7 @@ import { Asset, Keypair, Operation, StrKey } from '@stellar/stellar-sdk';
 import { Chain, TESTNET } from '../client/chain.mjs';
 import { resolveTokenOption, inspectSep41Token, TESTNET_USDC } from '../client/token.mjs';
 import { createMeterApi, MAX_FEE_BPS } from './meter-api.mjs';
+import { openPr4124 } from './pr4124.mjs';
 
 const HELP = `HoldCapture standalone x402 metered API (Stellar testnet)
 
@@ -122,6 +123,7 @@ async function sacTrustline(tokenMetaName, pub) {
 let tokenId;
 let payTo = (process.env.PAY_TO || '').trim();
 let feeReceiver = (process.env.FEE_RECEIVER || '').trim();
+let consent = null;
 let demo = null; // { issuer, asset }
 const setupTxs = [];
 
@@ -155,6 +157,7 @@ if (demoMode) {
     }
   }
   demo = { issuer, asset };
+  consent = payKp;
 } else {
   if (!payTo || !feeReceiver) {
     fail('TOKEN_ID=' + rawTok + ' needs PAY_TO and FEE_RECEIVER: existing accounts that can receive this token (a trustline for a classic asset such as USDC).\n' +
@@ -201,10 +204,21 @@ async function demoFund({ method, path, body }) {
   return { body: { ok: true, account, tokenId, minted: '100000000', mintTx: pay.hash, balance: balance.toString() } };
 }
 
+// Demo mode holds PAY_TO's key, so it can also offer the format of x402 PR #4124, where the receiver signs each capture.
+let pr4124 = null;
+if (demoMode && consent) {
+  try {
+    const { kinds } = await (await fetch(facilitatorUrl + '/supported')).json();
+    if (kinds.some((k) => k.extra && k.extra.authCaptureEscrow)) pr4124 = { binding: await openPr4124(chain), consent };
+  } catch (e) {
+    console.log('x402 PR #4124 format is off: ' + ((e && e.message) || e));
+  }
+}
+
 const api = await createMeterApi({
   chain, facilitatorUrl, contractId, operatorPub, tokenId, payTo, feeReceiver, pricePerUnit, maxHold, feeBps, port, host,
   healthExtra: { demoMode, tokenLabel: tokOpt.label, ...(demo ? { demoAsset: { code: 'TUSDC', issuer: demo.issuer.publicKey() } } : {}) },
-  extraRoutes: demoFund, facilitatorToken: (process.env.FACILITATOR_TOKEN || '').trim(),
+  pr4124, extraRoutes: demoFund, facilitatorToken: (process.env.FACILITATOR_TOKEN || '').trim(),
 });
 
 console.log('Metered API listening on ' + api.url);

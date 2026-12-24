@@ -1,0 +1,59 @@
+# The project on machines other than the author's: a fresh macOS and a fresh Windows runner, with only Node installed by us.
+# Started by hand, because it uses the public testnet and Friendbot. No secrets are used.
+name: platforms
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  clean-clone:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node -p "[process.platform, process.arch, process.version, os.release()].join(String.fromCharCode(32))"
+      - run: npm ci
+      - run: npm test
+      - run: npm run demo:offline
+      - run: node demo.mjs --fast
+      - run: npm run sdk:check
+      - run: npm run x402:check
+
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo safaridriver --enable
+      - run: node scripts/safari-check.mjs
+
+  screen-reader:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, browser: webkit }
+          - { os: windows-latest, browser: chromium }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Screen reader tools (only for this job)
+        run: npm install --no-save --no-audit --no-fund @guidepup/guidepup@0.41.1 @guidepup/setup@0.30.0 @playwright/test@1.66.0
+      - run: npx playwright install ${{ matrix.browser }}
+      - run: npx @guidepup/setup --ci
+      - run: node scripts/screen-reader-check.mjs

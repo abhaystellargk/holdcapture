@@ -15,7 +15,7 @@ import { toUnits } from '../client/format.mjs';
  */
 export async function servePaidApi({ holds, payTo, maxHold, run, path = '/', description = 'paid API', port = 0, host = '127.0.0.1' }) {
   const facilitatorToken = randomBytes(32).toString('hex');
-  const facilitator = await createFacilitator({ chain: holds.chain, operator: holds.client.operator, hold: holds.client, authToken: facilitatorToken });
+  const facilitator = await createFacilitator({ chain: holds.chain, operator: holds.client.operator, hold: holds.client, lanes: holds.lanes, authToken: facilitatorToken });
   try {
     const api = await createMeterApi({
       chain: holds.chain, facilitatorUrl: facilitator.url, facilitatorToken, contractId: holds.contractId, operatorPub: holds.operator,

@@ -1,0 +1,80 @@
+Work on the known limits, 24 Dec 2026, Windows 11, Node v24.22.3, Stellar testnet.
+
+== npm run x402:parallel -- 4 1  (one sending account, as before) ==
+4 agents paying at once, 1 sending account(s), contract CAJKQJLFPQ6X3GNFS6DDKQD3SOHQRAPH6DVFR4IS4XLZPZIM5QWF74O7, 2026-12-24T13:08:22.953Z
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+4/4 paid in 69 s; still held 0; receiver got 5425200
+PARALLEL X402 RESULT: PASS
+
+== npm run x402:parallel -- 4    (four sending accounts) ==
+4 agents paying at once, 4 sending account(s), contract CAJKQJLFPQ6X3GNFS6DDKQD3SOHQRAPH6DVFR4IS4XLZPZIM5QWF74O7, 2026-12-24T13:08:29.645Z
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+  HTTP 200 paid 1370000
+4/4 paid in 26 s; still held 0; receiver got 5425200
+PARALLEL X402 RESULT: PASS
+
+The two runs above and the next one ran at the same time on the same machine.
+
+== npm run x402:pr4124 ==
+escrow contract of x402 PR #4124: CCB3W5542IQIVWT3ZDTSQIN2LPRMVYLZ2KKQOJT2CTIIDDTYIQVHHCCI, 2026-12-24T13:08:23.596Z
+  ok   paid request: hold 0.50, capture 0.137 and return the rest in one transaction
+       authorize a74067226d7c197556c8304f4bef4951d2c910858c4ae644a02a632e19c67103
+       capture   a94af85f36ae48148d2132f70fbdf6639e896f00ef9343724be2035da76159df
+  ok   exact balances: payer -0.137, receiver +0.13563, fee +0.00137
+  ok   the same payment twice is refused
+  ok   a changed payment is refused
+  ok   second hold placed
+  ok   capturing more than the receiver approved is refused
+  ok   finishing without the receiver's approval is refused
+  ok   void returns the hold
+  ok   the same server still takes HoldCapture payments
+PR #4124 RESULT: PASS
+
+== npm run sdk:check  (now with parallel: 3) ==
+  ok   request shows the terms
+  ok   customer refuses more than their limit
+  ok   customer refuses another token
+  ok   customer refuses another receiver
+  ok   customer refuses when the terms shown are not the terms signed
+  ok   a signature for one hold does not place another
+  ok   two holds placed at the same time
+  ok   the same signature cannot be used twice
+  ok   charging more than the hold
+  ok   a fee the customer did not sign for
+  ok   settle takes 12.50 and returns 7.50
+  ok   refund from the merchant
+  ok   customer takes an abandoned hold back alone
+  (the next line prints one expected error)
+paid job failed, returning the hold: Error: on purpose
+  ok   paid API charges what the call cost
+  ok   a job that throws costs nothing
+  ok   a free answer costs nothing
+  ok   a cost above the hold is charged as the hold
+  ok   agent refuses a price above its limit
+  ok   balances add up
+  ok   a contract with other code is refused
+SDK RESULT: PASS
+
+== npm run x402:check  (default servers, 4 sending accounts) ==
+  PASS meter API default is demo mode (fresh TUSDC)  (CCLV3OY6FTGOCRB64MEPGH4OPC6YFC7IAUYWNO7PIJIHAZW2WUGRLJYA)
+  PASS meter API discovered the facilitator contract
+  PASS demo payer funded with 10 TUSDC
+  PASS unpaid GET /job -> 402 with paymentFlow "escrow"  (HTTP 402, paymentFlow=escrow)
+  PASS paid run 1: HTTP 200, hold + capture + void successful on Horizon  (HTTP 200)
+  PASS paid run 2: HTTP 200, hold + capture + void successful on Horizon  (HTTP 200)
+  PASS paid run 3: HTTP 200, hold + capture + void successful on Horizon  (HTTP 200)
+  PASS replay rejected (not HTTP 200)  (HTTP 402)
+  PASS final balances exact (payer paid only captured amounts; voided remainder returned; contract holds 0)
+  PASS 3/3 consecutive paid runs passed
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+
+== npm test ==
+ℹ tests 61
+ℹ pass 61
+ℹ fail 0

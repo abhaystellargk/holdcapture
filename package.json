@@ -31,6 +31,7 @@
     "sdk:check": "node scripts/sdk-check.mjs",
     "x402:check": "node scripts/x402-standalone-check.mjs",
     "x402:parallel": "node scripts/x402-parallel-check.mjs",
+    "x402:pr4124": "node scripts/x402-pr4124-check.mjs",
     "web:build": "cd web && npm ci --no-audit --no-fund && npm run build",
     "web:e2e": "cd web && npx playwright test --project=chromium",
     "web:e2e:all": "cd web && npx playwright test"

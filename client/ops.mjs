@@ -1,7 +1,8 @@
 // HoldCapture client: every call is simulated, contract errors are read with result.isErr(), the
 // non-invoker parties (payer / refunding receiver) sign only their own auth entries, and the operator
-// is the transaction source that signs the envelope and pays all fees.
-import { contract, Operation, rpc } from '@stellar/stellar-sdk';
+// is the transaction source that signs the envelope and pays all fees. A client can also send from another account
+// (source, see lanes.mjs): then the operator signs its own auth entry and only the fee and sequence number are the source's.
+import { Address, Keypair, authorizeEntry, contract, Operation, rpc } from '@stellar/stellar-sdk';
 import { signOwnEntries, addressEntries } from './sign.mjs';
 import { rentOf, retryRead } from './chain.mjs';
 
@@ -17,7 +18,8 @@ export function errorTable(spec) {
 
 export class HoldClient {
   /** use HoldClient.create(...) */
-  constructor(chain, operator, client) {
+  constructor(chain, operator, client, source = operator) {
+    this.source = source;
     this.chain = chain;
     this.operator = operator;
     this.client = client;
@@ -26,16 +28,25 @@ export class HoldClient {
     this.byMessage = Object.fromEntries(Object.values(this.errors).map((e) => [e.message, e]));
   }
 
-  static async create(chain, operator, wasm, contractId) {
-    const signer = contract.basicNodeSigner(operator, chain.passphrase);
+  static async create(chain, operator, wasm, contractId, source = operator) {
+    const signer = contract.basicNodeSigner(source, chain.passphrase);
     const client = await contract.Client.fromWasm(wasm, {
       contractId,
       networkPassphrase: chain.passphrase,
       rpcUrl: chain.cfg.rpcUrl,
-      publicKey: operator.publicKey(),
+      publicKey: source.publicKey(),
       signTransaction: signer.signTransaction,
     });
-    return new HoldClient(chain, operator, client);
+    return new HoldClient(chain, operator, client, source);
+  }
+
+  /** count more clients for the same operator, each sending from a fresh account funded by Friendbot (testnet only). */
+  async openLanes(count, wasm) {
+    return Promise.all(Array.from({ length: count }, async () => {
+      const source = Keypair.random();
+      await this.chain.friendbot(source.publicKey());
+      return HoldClient.create(this.chain, this.operator, wasm, this.contractId, source);
+    }));
   }
 
   /** Map an Err(...) from the SDK to { code, name, message }. */
@@ -46,10 +57,12 @@ export class HoldClient {
 
   /**
    * Simulate method(args); if the contract returns an error, return it without sending.
-   * Otherwise sign the listed parties' own entries, sign + send as the operator, and wait.
+   * Otherwise sign the listed parties' own entries, sign + send from the source account, and wait.
    * Returns { ok, error?, hash?, fee?, value?, tx }.
    */
   async call(method, args, signers = []) {
+    // reclaim is the payer's own call; everything else needs the operator, whose envelope signature is not there from another source
+    if (this.source !== this.operator && method !== 'reclaim') signers = [...signers, this.operator];
     const tx = await retryRead(() => this.client[method](args)); // simulation only, nothing is sent yet
     const res = tx.result;
     if (res && typeof res.isErr === 'function' && res.isErr()) {
@@ -110,32 +123,54 @@ export class HoldClient {
 }
 
 /**
- * Simulates authorize(info, amount) carrying an entry the payer signed elsewhere, with the operator as the source.
- * First checks that the entry covers exactly this call, then that the network accepts its signature and nonce.
- * Returns { tx, sim } ready to assemble and submit, or { error: { code, name, message }, stage }.
+ * Simulates authorize(info, amount) carrying an entry the payer signed elsewhere. See simulateEntries for the result.
  */
-export async function simulateSigned(chain, hold, info, amount, signed) {
+export function simulateSigned(chain, hold, info, amount, signed) {
   const args = hold.client.spec.funcArgsToScVals('authorize', { info, amount });
-  const source = hold.operator.publicKey();
-  const build = (auth) => chain.build(source, [Operation.invokeContractFunction({ contract: hold.contractId, function: 'authorize', args, auth })]);
+  return simulateEntries(chain, { contractId: hold.contractId, errors: hold.errors, operator: hold.operator, source: hold.source || hold.operator, fn: 'authorize', args, signed: [signed] });
+}
+
+const credentialsOf = (e) => e.credentials.address || e.credentials.addressV2;
+const signerOf = (e) => (credentialsOf(e) ? Address.fromScAddress(credentialsOf(e).address).toString() : null);
+
+/**
+ * Simulates a contract call carrying entries other parties signed. First checks that the call needs exactly those entries
+ * and that each covers exactly this call, then that the network accepts their signatures and nonces. When the
+ * transaction is sent from another account than the operator's, the operator's own entry is signed here.
+ * Returns { tx, sim } ready to assemble and submit with source, or { error: { code, name, message }, stage }.
+ */
+export async function simulateEntries(chain, { contractId, errors, operator, source, fn, args, signed }) {
+  const build = (auth) => chain.build(source.publicKey(), [Operation.invokeContractFunction({ contract: contractId, function: fn, args, auth })]);
   const enc = (v) => v.toXDR('base64');
   const rec = await chain.server.simulateTransaction(await build());
-  if (rpc.Api.isSimulationError(rec)) return { error: simulationError(hold, rec.error), stage: 'call' };
-  const isSource = (e) => e.credentials.type === 'sorobanCredentialsSourceAccount';
-  const wanted = rec.result.auth.find((e) => !isSource(e));
-  if (!wanted || enc(wanted.rootInvocation) !== enc(signed.rootInvocation)) {
-    return { error: { code: null, name: 'WrongAuthorization', message: 'the signed entry does not authorize exactly this hold' }, stage: 'entry' };
+  if (rpc.Api.isSimulationError(rec)) return { error: simulationError(errors, rec.error), stage: 'call' };
+  const wrong = { error: { code: null, name: 'WrongAuthorization', message: 'the signed entry does not authorize exactly this call' }, stage: 'entry' };
+  const left = [...signed];
+  const auth = [];
+  for (const e of rec.result.auth) {
+    if (e.credentials.type === 'sorobanCredentialsSourceAccount') {
+      if (e.rootInvocation.subInvocations.length) return wrong; // the operator approves the call itself, never a token transfer
+      auth.push(e);
+    } else if (source !== operator && signerOf(e) === operator.publicKey()) {
+      if (e.rootInvocation.subInvocations.length) return wrong;
+      auth.push(await authorizeEntry(e, operator, (await chain.server.getLatestLedger()).sequence + 60, chain.passphrase));
+    } else {
+      const i = left.findIndex((g) => signerOf(g) === signerOf(e) && enc(g.rootInvocation) === enc(e.rootInvocation));
+      if (i < 0) return wrong;
+      auth.push(...left.splice(i, 1));
+    }
   }
-  const tx = await build([...rec.result.auth.filter(isSource), signed]);
+  if (left.length) return wrong;
+  const tx = await build(auth);
   const sim = await chain.server.simulateTransaction(tx);
-  if (rpc.Api.isSimulationError(sim)) return { error: simulationError(hold, sim.error), stage: 'signature' };
+  if (rpc.Api.isSimulationError(sim)) return { error: simulationError(errors, sim.error), stage: 'signature' };
   return { tx, sim };
 }
 
 /** Names the contract error, or the host's authorization error, in a failed simulation. */
-function simulationError(hold, text) {
+function simulationError(errors, text) {
   const m = /Error\(Contract, #(\d+)\)/.exec(String(text));
-  if (m && hold.errors[m[1]]) return hold.errors[m[1]];
+  if (m && errors[m[1]]) return errors[m[1]];
   const a = /Error\(Auth, \w+\)/.exec(String(text));
   if (a) return { code: null, name: 'HostAuthError', message: 'host auth error: ' + a[0] };
   return { code: null, name: 'SimulationFailed', message: String(text).split('\n')[0].slice(0, 200) };

@@ -40,7 +40,9 @@ legend { font-weight: 600; padding: 0; margin-bottom: 0.4rem; }
 pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem; overflow-x: auto; }
 pre code { word-break: normal; }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; word-break: break-all; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 1rem; }
+dd { overflow-wrap: anywhere; }
+@media (max-width: 30rem) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-left: 0; } }
 dt { font-weight: 600; color: var(--muted); }
 #status.error { color: var(--bad); font-weight: 600; }
 footer { margin: 3rem auto 1rem; color: var(--muted); font-size: 0.9rem; }

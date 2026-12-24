@@ -1,0 +1,7 @@
+# Used by .github/workflows/audit.yml. Both advisories are in the local Soroban test host only, not in the deployed WASM,
+# and soroban-env-host 30.0.1 (the newest) still needs these versions. Reasons and dates: docs/evidence/audit.md.
+[advisories]
+ignore = [
+  "RUSTSEC-2026-0387", # crypto-bigint 0.5.5: fixed only in 0.7.6+, which elliptic-curve 0.13 cannot use
+  "RUSTSEC-2026-0620", # curve25519-dalek 4.1.3: needs a nightly compiler and AVX-512; this project builds on stable
+]

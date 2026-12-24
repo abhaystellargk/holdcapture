@@ -119,11 +119,30 @@ test('the published run still shows after the RPC has forgotten its events', asy
   for (const s of 'ABCDE') await expect(page.getByRole('heading', { level: 3, name: new RegExp('Scene ' + s + ':') }).first()).toBeVisible();
 });
 
-test('on a phone the page does not scroll sideways', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('./');
-  await expect(page.getByRole('status')).toContainText(/Loaded/);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+// 320 px is what 400% zoom leaves of a 1280 px window (WCAG 1.4.10); 640 px is 200% zoom
+for (const width of [320, 375, 640]) {
+  test('at ' + width + ' px wide the page does not scroll sideways and passes axe', async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('./');
+    await expect(page.getByRole('status')).toContainText(/Loaded/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  });
+}
+
+test('keyboard focus is visible on every kind of control, also in high contrast mode', async ({ page, browserName }) => {
+  for (const forcedColors of ['none', 'active'] as const) {
+    if (forcedColors === 'active' && browserName === 'webkit') continue; // WebKit has no forced-colours mode
+    await page.emulateMedia({ forcedColors });
+    await page.goto('./');
+    for (const [name, control] of [['button', page.getByRole('button', { name: 'Load latest demo run' })], ['field', page.getByRole('textbox').first()], ['radio', page.getByRole('radio').first()]] as const) {
+      await page.keyboard.press('Tab'); // the browser now shows focus as it does for keyboard users
+      await control.focus();
+      const outline = await control.evaluate((e) => { const c = getComputedStyle(e); return { style: c.outlineStyle, width: parseFloat(c.outlineWidth) }; });
+      expect(outline.style, name + ', forced colours ' + forcedColors).not.toBe('none');
+      expect(outline.width, name).toBeGreaterThanOrEqual(2);
+    }
+  }
 });
 
 async function run(page: any, option: RegExp, done: string) {

@@ -17,5 +17,14 @@ Raw output: `audit-raw.txt` (cargo audit 0.23.0, advisory DB of 1,651 advisories
 | RUSTSEC-2026-0543 unmaintained | chrono 0.4.46 | host/test tooling | No | Informational. |
 | RUSTSEC-2024-0436 unmaintained | paste 1.0.15 | soroban-sdk macros (build time) | No runtime code | Informational. |
 
+## 24 Dec 2026: can they be fixed?
+Not yet. Checked on crates.io: soroban-env-host 30.0.1 is the newest release and still pulls in both crates.
+- crypto-bigint is fixed from 0.7.6; elliptic-curve 0.13 (used by k256 and p256) needs 0.5.
+- curve25519-dalek is fixed from 5.1.0; ed25519-dalek 2.2.0 needs 4.x. The advisory says 4.1.3 is affected only when built with a nightly
+  compiler on a CPU with AVX-512. This project builds with stable 1.100.1, so the bug cannot occur here.
+
+`.cargo/audit.toml` ignores exactly these two, and `.github/workflows/audit.yml` fails on any other vulnerability or if either crate
+version enters the contract's dependency tree.
+
 The contract's WASM dependency tree (`--target wasm32v1-none -e normal`) contains none of the flagged crates.
 Earlier note: cargo-scout-audit's bundled advisory parser fails on RUSTSEC-2026-0323 (see scout.txt); cargo audit 0.23.0 parses the current DB fine.

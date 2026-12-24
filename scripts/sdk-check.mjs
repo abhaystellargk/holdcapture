@@ -14,7 +14,7 @@ const refuses = async (name, promise, pattern) => {
 const json = (v) => JSON.parse(JSON.stringify(v)); // everything crosses the wire as JSON in real use
 
 const { operator, customer, merchant, token } = await testnetSandbox();
-const holds = await connectHolds({ operator, token });
+const holds = await connectHolds({ operator, token, parallel: 3 });
 const limits = { token, maxAmount: '20', receiver: merchant.publicKey() };
 const terms = { payer: customer.publicKey(), receiver: merchant.publicKey(), amount: '20' };
 const balance = (k) => holds.chain.tokenBalance(token, k.publicKey(), operator.publicKey());

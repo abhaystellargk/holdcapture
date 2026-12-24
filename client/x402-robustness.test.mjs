@@ -63,7 +63,7 @@ test('agent limits: refuses an unlimited, oversized, wrong-token, wrong-contract
   assert.throws(() => checkLimits(req, undefined, CONTRACT_ID, now), /set limits/);
   assert.throws(() => checkLimits({ ...req, amount: '5000001' }, limits, CONTRACT_ID, now), /above the limit/);
   assert.throws(() => checkLimits({ ...req, asset: CONTRACT_ID }, limits, CONTRACT_ID, now), /another token/);
-  assert.throws(() => checkLimits(req, limits, TOKEN_ID, now), /another HoldCapture contract/);
+  assert.throws(() => checkLimits(req, limits, TOKEN_ID, now), /another contract/);
   assert.throws(() => checkLimits({ ...req, extra: { ...req.extra, captureDeadline: String(now + 90 * 86_400) } }, limits, CONTRACT_ID, now), /locked/);
   assert.throws(() => checkLimits({ ...req, extra: { contractId: CONTRACT_ID } }, limits, CONTRACT_ID, now), /locked/);
 });

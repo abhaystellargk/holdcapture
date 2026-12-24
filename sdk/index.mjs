@@ -11,6 +11,7 @@ import { Buffer } from 'buffer';
 import { Keypair, authorizeEntry, hash, rpc, scValToNative, xdr } from '@stellar/stellar-sdk';
 import { Chain, TESTNET, retryRead } from '../client/chain.mjs';
 import { HoldClient, simulateSigned } from '../client/ops.mjs';
+import { Lanes, paymentKey } from '../client/lanes.mjs';
 import { addressEntries, checkPayerEntry, describeEntry } from '../client/sign.mjs';
 import { fromUnits, toUnits } from '../client/format.mjs';
 import { inspectSep41Token, issueTestToken } from '../client/token.mjs';
@@ -44,21 +45,14 @@ async function wasmBytes(given) {
 
 export class Holds {
   /** Use connectHolds(). */
-  constructor(chain, client, token, decimals) {
+  constructor(chain, client, token, decimals, lanes = new Lanes([client])) {
     this.chain = chain;
     this.client = client;
     this.token = token;
     this.decimals = decimals;
     this.contractId = client.contractId;
     this.operator = client.operator.publicKey();
-    this.tail = Promise.resolve();
-  }
-
-  /** One operator account can have one transaction in flight, so calls are sent one after another. */
-  inTurn(fn) {
-    const run = this.tail.then(fn);
-    this.tail = run.catch(() => {});
-    return run;
+    this.lanes = lanes;
   }
 
   /**
@@ -84,24 +78,24 @@ export class Holds {
 
   /** Step 3, server: places the hold. Pass YOUR copy of the request, not one sent back by the customer. */
   place(request, authorization) {
-    return this.inTurn(async () => {
+    return this.lanes.run(async (client) => {
       const info = infoFromJson(request.info);
-      const r = await simulateSigned(this.chain, this.client, info, BigInt(request.amount), xdr.SorobanAuthorizationEntry.fromXDR(authorization, 'base64'));
+      const r = await simulateSigned(this.chain, client, info, BigInt(request.amount), xdr.SorobanAuthorizationEntry.fromXDR(authorization, 'base64'));
       if (r.error) throw new HoldError(r.error);
-      const sent = await this.chain.submit(rpc.assembleTransaction(r.tx, r.sim).build(), [this.client.operator], 'place hold');
+      const sent = await this.chain.submit(rpc.assembleTransaction(r.tx, r.sim).build(), [client.source], 'place hold');
       return { id: await this.client.paymentId(info), contractId: this.contractId, decimals: this.decimals, info: request.info, transaction: sent.hash };
-    });
+    }, { key: paymentKey(request.info) });
   }
 
   /** Takes part or all of the hold. Can be called again until the hold is used up or released. */
   async capture(hold, amount, { feeBps = 0 } = {}) {
-    const r = await this.inTurn(() => this.client.capture(infoFromJson(hold.info), toUnits(amount, this.decimals), feeBps));
+    const r = await this.lanes.run((client) => client.capture(infoFromJson(hold.info), toUnits(amount, this.decimals), feeBps), { key: paymentKey(hold.info) });
     return { transaction: must(r).hash };
   }
 
   /** Gives everything still held back to the customer. */
   async release(hold) {
-    return { transaction: must(await this.inTurn(() => this.client.voidHold(infoFromJson(hold.info)))).hash };
+    return { transaction: must(await this.lanes.run((client) => client.voidHold(infoFromJson(hold.info)), { key: paymentKey(hold.info) })).hash };
   }
 
   /**
@@ -120,7 +114,7 @@ export class Holds {
 
   /** Sends captured money back. from: keypair of the receiver (or the operator). */
   async refund(hold, amount, from) {
-    return { transaction: must(await this.inTurn(() => this.client.refund(infoFromJson(hold.info), toUnits(amount, this.decimals), from))).hash };
+    return { transaction: must(await this.lanes.run((client) => client.refund(infoFromJson(hold.info), toUnits(amount, this.decimals), from), { key: paymentKey(hold.info) })).hash };
   }
 
   /** What the chain says now: { held, refundable, captureBy }. */
@@ -133,14 +127,17 @@ export class Holds {
 
 /**
  * operator: the keypair that sends transactions and pays network fees. token: contract ID of any SEP-41 token.
+ * parallel: how many payments can be sent at the same moment; above 1 it opens extra testnet accounts that only pay network fees.
  * In a browser or a bundler, pass the bytes of wasm/hold_capture.wasm as wasm.
  */
-export async function connectHolds({ operator, token, contractId = TESTNET_CONTRACT, wasm, chain = new Chain(TESTNET) }) {
+export async function connectHolds({ operator, token, contractId = TESTNET_CONTRACT, wasm, parallel = 1, chain = new Chain(TESTNET) }) {
+  if (!Number.isInteger(parallel) || parallel < 1 || parallel > 20) throw new Error('parallel must be 1 to 20');
   const bytes = await wasmBytes(wasm);
   const onChain = await retryRead(() => chain.server.getContractWasmByContractId(contractId));
   if (sha256Hex(onChain) !== WASM_SHA256) throw new Error(contractId + ' does not run the published HoldCapture build');
   const { decimals } = await inspectSep41Token(chain, token, operator.publicKey());
-  return new Holds(chain, await HoldClient.create(chain, operator, bytes, contractId), token, Number(decimals));
+  const client = await HoldClient.create(chain, operator, bytes, contractId);
+  return new Holds(chain, client, token, Number(decimals), new Lanes([client, ...await client.openLanes(parallel - 1, bytes)]));
 }
 
 /** The terms in a request, for showing to the customer before they sign. */
