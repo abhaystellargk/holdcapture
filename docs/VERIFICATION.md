@@ -56,6 +56,7 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 | D12 | Payments arriving together | `npm run x402:parallel` | every payment succeeds; nothing left held | PASS 4/4 on testnet. Before the fix 1/4: concurrent operator transactions reused one sequence number | docs/evidence/audit-24dec.txt | 24 Dec |
 | D13 | x402 failure handling and agent limits | `npm test` | operator actions run in turn; unknown settle outcome or lost capture leads to a void attempt; agent refuses over-limit, wrong-token, wrong-contract and long-lock holds; 64 kB body limit; resend on TRY_AGAIN_LATER | PASS: 52/52 Node tests (chain mocked) | docs/evidence/audit-24dec.txt | 24 Dec |
 | D14 | Explorer: browsers, wallet code, slow refresh | `npm run web:e2e:all` | all pass in Chromium, Firefox and WebKit | PASS: 31 passed, 2 skipped (link focus with Tab in WebKit). Wallet tests use a stand-in, not the real extension. Before the fix, wallet errors showed as [object Object], a wallet on another network was not stopped, and auto-refresh on a slow RPC emptied the list | docs/evidence/audit-24dec.txt | 24 Dec |
+| D15 | Published live page | `E2E_URL=https://abhaystellargk.github.io/holdcapture/ npm run web:e2e:all` | all pass against the public URL; the saved run still shows when RPC returns no events | PASS: 37 passed over two runs (3 WebKit wallet tests were cut off by a time limit in the first run and passed in the rerun), 2 skipped (WebKit link focus) | docs/evidence/live-page-24dec.txt | 24 Dec |
 
 ## Notes
 - Evidence lives in `docs/evidence/` (the QA plan said `evidence/`; the stage-1 brief put it under docs/).
@@ -69,3 +70,4 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 - 24 Dec: row 20 filled, release v0.1.0 published.
 - 24 Dec: row 21, Windows clean-clone run added (still partial).
 - 24 Dec: audit; rows D12, D13 and D14 added, row 18 updated.
+- 24 Dec: row D15 added, live page published.

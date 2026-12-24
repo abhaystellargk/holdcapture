@@ -51,6 +51,7 @@
 - x402: operator transactions are queued (4 agents paying at once: 1/4 before, 4/4 after); agent spending limits; body limit; void attempt when an outcome is unknown.
 - Explorer: refresh no longer empties the list on slow connections; readable wallet errors; wallet network check; tested in Chromium, Firefox and WebKit.
 - Client: retries reads and resends when the network is busy. `axios` and `semver` pinned to patched versions.
+- Live page: https://abhaystellargk.github.io/holdcapture/ (one-click testnet payment; pages.yml publishes it from `main`). Capture and void also work through `POST /settle`.
 
 ## Next steps
 1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).
