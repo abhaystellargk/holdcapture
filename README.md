@@ -25,7 +25,7 @@ await holds.settle(hold, '63.20');                                  // charge 63
 - **Funds can't be redirected.** Held money can go only to the payer, the receiver and the fee receiver the payer signed for. There is no admin key and no upgrade.
 - **An exit for the payer.** If the operator disappears, the payer takes the hold back after a deadline.
 - **Works for AI agents.** A runnable x402 `auth-capture` server holds 0.50, captures the 0.137 a job cost and voids the rest.
-- **Checkable.** The [v0.1.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.1.0) WASM was rebuilt by CI with the same hash as the deployed one. Every claim is tracked in [docs/VERIFICATION.md](docs/VERIFICATION.md), including what failed or was not tested.
+- **Checkable.** The [v0.2.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.2.0) WASM was rebuilt by CI with the same hash as the deployed one. Every claim is tracked in [docs/VERIFICATION.md](docs/VERIFICATION.md), including what failed or was not tested.
 
 > **Status:** Stellar Hacks: Full Orbit entry. **Testnet only, unaudited.** Not the first or only auth-capture proposal for Stellar: see [prior art](#prior-art--comparison-no-claim-of-being-first).
 
@@ -293,9 +293,9 @@ extension. This was checked on-chain afterwards; see [docs/VERIFICATION.md](docs
   Windows 11 laptop without Rust, and on 24 Dec from a clean clone too. On 24 Dec a clean clone also passed on a GitHub Windows machine. macOS was not tested.
 
 ## Optional checks (need Rust)
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) passed on GitHub at commit `39d037d` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51424684453)): format,
-clippy, 67 Rust tests, 43 Node tests (now 61), secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
-The [v0.1.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.1.0) carries a WASM rebuilt from its tag with the same hash.
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) passed on GitHub at commit `ed212f0` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51637571682)): format,
+clippy, 67 Rust tests, 61 Node tests, secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
+The [v0.2.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.2.0) carries a WASM rebuilt from its tag with the same hash.
 
 ```
 npm run check            # cargo fmt --check, clippy (pedantic, -D warnings), cargo test, Node tests, secret scan
