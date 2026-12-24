@@ -49,7 +49,7 @@
 ## Next steps
 1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).
 2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
-3. Reproducible release #20 (CI #19 passed on 24 Dec).
+3. Done 24 Dec: reproducible release `v0.1.0` (VERIFICATION #20).
 4. Clean-clone review on a different machine, plus macOS (#21). Also a screen-reader pass and Firefox/Safari.
 
 ## Open points

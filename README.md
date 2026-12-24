@@ -258,6 +258,7 @@ extension. This was checked on-chain afterwards; see [docs/VERIFICATION.md](docs
 ## Optional checks (need Rust)
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) passed on GitHub at commit `39d037d` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51424684453)): format,
 clippy, 67 Rust tests, 43 Node tests, secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
+The [v0.1.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.1.0) carries a WASM rebuilt from its tag with the same hash.
 
 ```
 npm run check            # cargo fmt --check, clippy (pedantic, -D warnings), cargo test, Node tests, secret scan
