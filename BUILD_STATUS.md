@@ -59,7 +59,7 @@
 1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).
 2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
 3. Done 24 Dec: reproducible releases `v0.1.0` and `v0.2.0` (VERIFICATION #20).
-4. macOS: clean clone, Safari and VoiceOver (`gh workflow run platforms.yml`; no Mac runner was available on 24 Dec).
+4. Done 25 Dec: macOS clean clone and Safari (VERIFICATION D21). Open: VoiceOver (`gh workflow run platforms.yml -f job=screen-reader`).
 
 ## Open points
 - The first deploy of a new WASM hash costs about 20 test XLM (code-entry rent). The deploy top-up grows by about 0.64 XLM per day without a deploy, up to about 20 XLM.

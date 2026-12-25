@@ -286,11 +286,11 @@ extension. This was checked on-chain afterwards; see [docs/VERIFICATION.md](docs
 ### Not tested (stated plainly)
 - **Varial (formerly Freighter).** The wallet path in demo mode passes with a stand-in wallet (`web/e2e/wallet.spec.ts`) but has not been run with the real browser extension. The manual script is
   [docs/freighter-manual-test.md](docs/freighter-manual-test.md).
-- **Screen readers.** NVDA reads the page (automated run, 24 Dec, [docs/evidence/platforms-24dec.txt](docs/evidence/platforms-24dec.txt)). VoiceOver was not run, and no blind user has tried the page.
-- **Safari itself** was not tested. Playwright's WebKit passes, except two keyboard tests that are skipped because WebKit does not move focus to links with Tab by default.
+- **Screen readers.** NVDA reads the page (automated run, 24 Dec, [docs/evidence/platforms-24dec.txt](docs/evidence/platforms-24dec.txt)). VoiceOver gave no result (its run on 25 Dec stopped without output), and no blind user has tried the page.
+- **Safari.** Safari 27.2 on macOS completed a demo payment on the live page (25 Dec, [docs/evidence/platforms-25dec.txt](docs/evidence/platforms-25dec.txt)); the wallet path was not tried in it. The full browser suite runs in Playwright's WebKit and passes, except two keyboard tests that are skipped because WebKit does not move focus to links with Tab by default.
 - **Other operating systems and machines.** Runs up to 19 Dec were on one Linux box, including the "clean clone" runs with only
   node, npm and git on PATH. On 23 Dec the Node tests, offline mode, `npm run x402:check` and `node demo.mjs --fast` passed on a
-  Windows 11 laptop without Rust, and on 24 Dec from a clean clone too. On 24 Dec a clean clone also passed on a GitHub Windows machine. macOS was not tested.
+  Windows 11 laptop without Rust, and on 24 Dec from a clean clone too. On 24 Dec a clean clone also passed on a GitHub Windows machine, and on 25 Dec on a GitHub Mac (Intel, macOS 15).
 
 ## Optional checks (need Rust)
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) passed on GitHub at commit `ed212f0` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51637571682)): format,

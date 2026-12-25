@@ -1,0 +1,26 @@
+macOS checks, 25 Dec 2026, commit 13397f6. Workflow: .github/workflows/platforms.yml, run 51600354252 attempt 3 (GitHub-hosted macos-15-intel).
+Attempts 1 and 2 on 24 Dec were cancelled by GitHub because no Mac runner was free.
+
+== Clean clone: npm ci, npm test, offline demo, demo.mjs --fast, sdk:check, x402:check ==
+darwin x64 v24.24.0 24.6.0
+ℹ pass 61
+ℹ fail 0
+ℹ pass 61
+ℹ fail 0
+OFFLINE RESULT: PASS
+RESULT: PASS (all balances, attacks, fee bars and invariants as expected)
+SDK RESULT: PASS
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+
+== Real Safari on the published page (safaridriver, scripts/safari-check.mjs) ==
+Safari 27.2 on macOS, https://abhaystellargk.github.io/holdcapture/, 2026-12-25T05:40:10.051Z
+  ok   the saved run is shown
+  ok   the demo button is ready
+  ok   the demo payment finished
+  ok   the bill was charged and the rest returned
+SAFARI RESULT: PASS
+
+== VoiceOver with WebKit: NO RESULT ==
+The script printed nothing for 18 minutes and the job reached its 20 minute limit. The page was neither confirmed nor faulted.
+The script now has a limit on every step and prints as it goes.
