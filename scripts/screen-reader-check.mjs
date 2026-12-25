@@ -26,13 +26,19 @@ let stopped = '';
 try {
   await limit('start', 60_000, reader.start({ capture: true }));
   console.log((mac ? 'VoiceOver' : 'NVDA') + ' said, in order:');
+  const heard = [];
   await page.bringToFront();
   await page.locator('a.skip').focus();
-  if (mac) await limit('interact', 30_000, reader.interact());
-  const heard = [];
-  const deadline = Date.now() + 6 * 60_000;
+  if (mac) {
+    // VoiceOver starts on whatever window is in front (a Finder window on the runner). Guidepup's own helper moves it into the page.
+    const { navigateVoiceOverToWebContent } = (await import('@guidepup/playwright/lib/navigateVoiceOverToWebContent.js')).default;
+    await limit('move to the page', 180_000, navigateVoiceOverToWebContent({ voiceOver: reader, page, applicationId: 'org.webkit.Playwright', capture: 'initial' }));
+    heard.push(...await reader.spokenPhraseLog());
+    for (const h of heard) if (h) console.log('  ' + h.replace(/\s+/g, ' ').slice(0, 160));
+  }
+  const deadline = Date.now() + 9 * 60_000;
   for (let i = 0; i < 90 && missing.length && Date.now() < deadline; i++) {
-    await limit('next', 30_000, reader.next());
+    await limit('next', 30_000, reader.next(mac ? { capture: 'initial' } : undefined));
     const said = await limit('lastSpokenPhrase', 30_000, reader.lastSpokenPhrase());
     heard.push(said);
     if (said) console.log('  ' + said.replace(/\s+/g, ' ').slice(0, 160));
