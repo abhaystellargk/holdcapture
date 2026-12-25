@@ -23,4 +23,10 @@ SAFARI RESULT: PASS
 
 == VoiceOver with WebKit: NO RESULT ==
 The script printed nothing for 18 minutes and the job reached its 20 minute limit. The page was neither confirmed nor faulted.
-The script now has a limit on every step and prints as it goes.
+The script then got a limit on every step and prints as it goes (b6ef032).
+Run 51736579168 ended in FAIL, but VoiceOver was reading a Finder window ("In guidepup-voiceover-preferences-macos-15 Volume
+content is empty", 41 times), not the browser. That is a fault of the script, not a finding about the page.
+0ad76a9 moves VoiceOver into the page with Guidepup's own helper. Its first run (51739419173, attempt 1) got no Mac runner, so this is untested.
+
+== NVDA with Chromium, updated script, runs 51736579168 and 51739419173 ==
+SCREEN READER RESULT: PASS (both)
