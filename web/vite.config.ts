@@ -34,6 +34,21 @@ function repoFiles(): Plugin {
   };
 }
 
+// The x402 modules are written for Node. In the page, their HTTP layer is replaced by calls inside the tab (src/tab-http.ts).
+function x402InTab(): Plugin {
+  const src = (f: string) => resolve(ROOT, 'web/src', f).replaceAll('\\', '/'); // Vite's module ids use /, also on Windows
+  return {
+    name: 'holdcapture-x402-in-tab',
+    enforce: 'pre',
+    resolveId(id, importer) {
+      if (!importer || !/[\\/]x402[\\/][^\\/]+\.mjs$/.test(importer.split('?')[0])) return null;
+      if (id === './http.mjs') return src('tab-http.ts');
+      if (id === 'node:crypto') return src('tab-crypto.ts');
+      return null;
+    },
+  };
+}
+
 // Strict Content-Security-Policy in the built page: only this origin and the public Stellar testnet endpoints.
 function csp(): Plugin {
   const policy = [
@@ -56,7 +71,7 @@ function csp(): Plugin {
 
 export default defineConfig({
   base: './', // relative URLs, so the build also works under https://<user>.github.io/<repo>/
-  plugins: [repoFiles(), csp()],
+  plugins: [x402InTab(), repoFiles(), csp()],
   resolve: { dedupe: ['@stellar/stellar-sdk', 'buffer'] },
   server: { fs: { allow: [ROOT] } },
   build: { target: 'es2022', chunkSizeWarningLimit: 4000 },

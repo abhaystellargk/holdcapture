@@ -1,0 +1,20 @@
+Live page redesign and AI agent scenario, 26 Dec 2026 (Windows 11, Node 24.22.3), before publishing.
+
+== What changed ==
+- Fourth story, "An AI agent pays by use": x402/agent.mjs, meter-api.mjs and facilitator.mjs run in the tab. Only x402/http.mjs and three
+  node:crypto functions are replaced (web/src/tab-http.ts, tab-crypto.ts). Hold, charge and return are testnet transactions.
+- The job result for 10 units starts a942a0c776b657b2, the same as the standalone server returns in x402:check.
+- Events are read in parallel ranges, the saved run shows at once, and a payment's state is read when it is opened.
+- Fixed: the "Final bill" slider stayed visible in stories without a bill; loading another contract left the old payments in place.
+- The contract and its WASM are unchanged.
+
+== Fresh page loads in Chromium (build served from this machine) ==
+button ready 607 ms; saved run shown 630 ms; full list 2549 ms
+button ready 209 ms; saved run shown 215 ms; full list 2064 ms
+button ready 216 ms; saved run shown 222 ms; full list 2096 ms
+
+== Browsers, 23 tests each, against that build ==
+Chromium 23 passed. Firefox 23 passed. WebKit 21 passed, 2 skipped (Tab does not focus links there by default).
+
+== Rerun because x402/agent.mjs takes an optional request function now ==
+Node 62/62. x402:check PASS. x402:pr4124 PASS. sdk:check PASS.

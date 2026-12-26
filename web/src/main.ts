@@ -2,6 +2,7 @@ import './polyfill';
 import { reduce, displayOrder, sceneTitle, units, isContractId } from './reducer.js';
 import { fetchEvents, getState, loadLatest, loadWasm, type RawEvent } from './explorer';
 import { runDemo, type Scenario } from './demo-mode';
+import { AGENT_HOLD, UNIT_PRICE } from './agent-terms';
 import * as freighter from './freighter';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -12,13 +13,16 @@ const demoBtn = $<HTMLButtonElement>('demo-btn');
 const useFreighter = $<HTMLInputElement>('use-freighter');
 const demoLog = $<HTMLOListElement>('demo-log');
 const moreBtn = $<HTMLButtonElement>('more-btn');
-/** Cards shown at a time. Each card reads its state from the chain, and the shared contract has a long history. */
+/** Cards shown at a time: the shared contract has a long history. */
 const PAGE = 10;
 const mine = new Set<string>(); // transactions sent from this tab, so the visitor's own payment can come first
 let running = false; // a demo payment is in progress
-let ordered: { p: any; n: number; scene: string[]; own: boolean }[] = [];
+interface Item { p: any; n: number; scene: string[]; own: boolean }
+let ordered: Item[] = [];
+/** Cards by payment; a card is rebuilt only when its payment changed, so a refresh keeps opened details open. */
+const cards = new Map<string, { key: string; card: HTMLElement }>();
 let limit = PAGE;
-let current: { contractId: string; txs: any[]; latest: any | null } | null = null;
+let current: { contractId: string; latest: any | null } | null = null;
 let timer: number | undefined;
 let loadSeq = 0; // only the newest load may touch the page
 let shown = ''; // what the payment list currently shows; an unchanged refresh leaves the DOM (and keyboard focus) alone
@@ -54,35 +58,51 @@ async function load(contractId: string, latest: any | null, quiet = false) {
   }
   input.removeAttribute('aria-invalid');
   if (!quiet) status('Loading events for ' + contractId.slice(0, 8) + '…');
-  const txs = latest ? [...(latest.txs || [])] : [];
-  if (!current || current.contractId !== contractId) limit = PAGE;
-  current = { contractId, txs, latest };
+  const fresh = !shown.startsWith(contractId);
+  if (fresh) { // never leave one contract's payments under another's ID
+    limit = PAGE;
+    cards.clear();
+    ordered = [];
+    shown = contractId;
+    payments.replaceChildren();
+    $<HTMLDListElement>('summary-dl').replaceChildren();
+    showMoreButton();
+  }
+  current = { contractId, latest };
   demoBtn.disabled = running; // a payment needs only the contract ID, not the list below
   const seq = ++loadSeq;
-  if (!quiet) moreBtn.disabled = true; // the button must never mix two contracts
+  if (fresh && latest) show(contractId, latest, withSaved([], latest)); // the saved run is here at once
   try {
     const events = withSaved(await fetchEvents(contractId), latest);
-    const list = reduce(events);
-    const now = contractId + '|' + txs.length + '|' + events.map((e) => e.txHash + e.type).join();
-    if (seq !== loadSeq || (quiet && now === shown)) return;
-    // build every card first, then swap them in at once, so a refresh never blanks or half-fills the list
-    const next = displayOrder(list, txs, mine);
-    const cards = await Promise.all(next.slice(0, limit).map((x) => renderPayment(contractId, x)));
     if (seq !== loadSeq) return;
-    ordered = next;
-    renderSummary(contractId, latest, list.length);
-    payments.replaceChildren(...cards);
-    shown = now;
-    showMoreButton();
-    $<HTMLParagraphElement>('pay-empty').hidden = list.length > 0;
-    if (!list.length) $<HTMLParagraphElement>('pay-empty').textContent = 'No HoldCapture events found for this contract in the RPC retention window (about 7 days).';
-    if (!quiet) status('Loaded ' + list.length + ' payment' + (list.length === 1 ? '' : 's') + ' from ' + events.length + ' events.');
+    const count = show(contractId, latest, events);
+    if (!count) $<HTMLParagraphElement>('pay-empty').textContent = 'No HoldCapture events found for this contract in the RPC retention window (about 7 days).';
+    if (!quiet) status('Loaded ' + count + ' payment' + (count === 1 ? '' : 's') + ' from ' + events.length + ' events.');
   } catch (e: any) {
     if (seq !== loadSeq) return;
     status('Could not load the contract: ' + (e && e.message ? e.message : e), true);
-  } finally {
-    if (seq === loadSeq) moreBtn.disabled = false;
   }
+}
+
+/** Puts these events on the page and returns the number of payments. The same events again leave the page alone. */
+function show(contractId: string, latest: any | null, events: RawEvent[]): number {
+  const list = reduce(events);
+  const now = contractId + '|' + mine.size + '|' + events.map((e) => e.txHash + e.type).join();
+  if (now === shown) return list.length;
+  ordered = displayOrder(list, latest ? latest.txs || [] : [], mine);
+  payments.replaceChildren(...ordered.slice(0, limit).map((x) => cardFor(contractId, x)));
+  shown = now;
+  renderSummary(contractId, latest, list.length);
+  $<HTMLParagraphElement>('pay-empty').hidden = list.length > 0;
+  showMoreButton();
+  return list.length;
+}
+
+function cardFor(contractId: string, item: Item): HTMLElement {
+  const key = [item.p.txs.length, item.own, item.n, ...item.scene].join('|');
+  let made = cards.get(item.p.id);
+  if (!made || made.key !== key) cards.set(item.p.id, made = { key, card: renderPayment(contractId, item) });
+  return made.card;
 }
 
 function showMoreButton() {
@@ -97,38 +117,48 @@ function renderSummary(contractId: string, latest: any | null, count: number) {
   const add = (k: string, v: Node | string) => dl.append(el('dt', {}, k), el('dd', {}, v));
   add('Contract', el('a', { href: 'https://stellar.expert/explorer/testnet/contract/' + contractId, target: '_blank', rel: 'noopener noreferrer', class: 'mono' }, contractId));
   if (latest && latest.contractId === contractId) {
-    add('Source', 'last node demo.mjs run, ' + latest.at);
+    add('Scenes from', 'a node demo.mjs run, ' + latest.at.slice(0, 10));
     add('Token', el('span', { class: 'mono' }, latest.tokenId));
   }
   add('Payments', String(count));
-  $<HTMLElement>('summary').hidden = false;
 }
 
-/** Where the 5.00 is now, as a bar and in words. */
-function showMoney(held: bigint, hotel: bigint) {
-  const all = 50_000_000n;
-  const parts: Record<string, bigint> = { held, hotel, back: all - held - hotel };
-  for (const [k, v] of Object.entries(parts)) (document.querySelector('#money-bar .' + k) as HTMLElement).style.width = Number((v * 100n) / all) + '%';
+/** The words and amounts of each story. */
+const STORY = {
+  hotel: { payer: 'Guest', receiver: 'Hotel', hold: 50_000_000n },
+  agent: { payer: 'Agent', receiver: 'API', hold: AGENT_HOLD },
+};
+type Story = (typeof STORY)['hotel'];
+
+/** Where the held amount is now, as a bar and in words. */
+function showMoney({ payer, receiver, hold }: Story, held: bigint, paid: bigint) {
+  const parts: Record<string, bigint> = { held, hotel: paid, back: hold - held - paid };
+  for (const [k, v] of Object.entries(parts)) (document.querySelector('#money-bar .' + k) as HTMLElement).style.width = Number((v * 1000n) / hold) / 10 + '%';
   $<HTMLDivElement>('money').hidden = false;
-  $<HTMLParagraphElement>('money-text').textContent = 'Of the 5.00: ' + units(held) + ' held (orange), ' + units(hotel) + ' paid to the hotel (blue), ' + units(parts.back) + ' back with the guest (green).';
+  const who = (name: string) => 'the ' + (name === 'API' ? name : name.toLowerCase());
+  $<HTMLParagraphElement>('money-text').textContent = 'Of the ' + units(hold) + ': ' + units(held) + ' held (orange), ' + units(paid) + ' paid to ' + who(receiver) + ' (blue), ' + units(parts.back) + ' back with ' + who(payer) + ' (green).';
 }
 
-async function renderPayment(contractId: string, { p, n, scene, own }: { p: any; n: number; scene: string[]; own: boolean }) {
+function renderPayment(contractId: string, { p, n, scene, own }: Item): HTMLElement {
   const title = own ? 'Your payment' : sceneTitle(scene, n);
   const hid = 'pay-' + p.id.slice(0, 12);
-  const card = el('article', { class: 'card', 'aria-labelledby': hid });
+  const card = el('article', { class: own ? 'card own' : 'card', 'aria-labelledby': hid });
   card.append(el('h3', { id: hid, tabindex: '-1' }, title, ' ', el('span', { class: 'badge' }, p.status)));
-  card.append(el('p', { class: 'mono help' }, 'id ' + p.id));
-  const t = el('table');
-  t.append(el('caption', { class: 'help' }, 'Token amounts (7 decimals)'));
-  const head = el('tr', {}, ...['held', 'captured', 'fees', 'released', 'refunded', 'still held', 'refundable'].map((h) => el('th', { scope: 'col' }, h)));
-  const row = el('tr', {}, ...[p.held, p.captured, p.fees, p.released, p.refunded, p.capturable, p.refundable].map((v) => el('td', {}, units(v))));
-  t.append(head, row);
-  card.append(t);
-  try {
-    const st: any = await getState(contractId, p.id);
-    if (st) card.append(el('p', { class: 'help' }, 'On-chain state: capturable ' + units(st.capturable) + ', refundable ' + units(st.refundable) + ', fee paid ' + units(st.fee_paid)));
-  } catch { /* state is optional */ }
+  const flow = ['Held ' + units(p.held)];
+  if (p.captured) flow.push('charged ' + units(p.captured));
+  if (p.released) flow.push('returned ' + units(p.released));
+  if (p.refunded) flow.push('refunded ' + units(p.refunded));
+  if (p.capturable) flow.push('still held ' + units(p.capturable));
+  card.append(el('p', { class: 'flow' }, flow.join(', ')));
+  const more = el('details', {}, el('summary', { 'aria-label': 'Details and transactions of ' + title }, 'Details and transactions')) as HTMLDetailsElement;
+  const state = el('p', { class: 'help' });
+  // read from the contract only when someone looks, not for every payment in the list
+  more.addEventListener('toggle', async () => {
+    if (!more.open || state.textContent) return;
+    state.textContent = 'Reading the contract…';
+    const st: any = await getState(contractId, p.id).catch(() => null);
+    state.textContent = st ? 'On-chain state: capturable ' + units(st.capturable) + ', refundable ' + units(st.refundable) + ', fee paid ' + units(st.fee_paid) : 'The contract state could not be read just now.';
+  });
   const ol = el('ol', { class: 'timeline', 'aria-label': 'Timeline' });
   for (const e of p.timeline) {
     const what = e.type === 'authorized' ? 'Hold placed: ' + units(e.amount)
@@ -137,7 +167,8 @@ async function renderPayment(contractId: string, { p, n, scene, own }: { p: any;
       : 'Refunded ' + units(e.amount);
     ol.append(el('li', {}, what + ', ledger ' + e.ledger + ' ', txLink(e.txHash, 'tx ' + e.txHash.slice(0, 8) + '…')));
   }
-  card.append(ol);
+  more.append(ol, state, el('p', { class: 'mono help' }, 'Payment ID ' + p.id));
+  card.append(more);
   return card;
 }
 
@@ -152,22 +183,12 @@ $<HTMLButtonElement>('latest-btn').addEventListener('click', async () => {
   input.value = latest.contractId;
   await load(latest.contractId, latest);
 });
-moreBtn.addEventListener('click', async () => {
-  if (!current) return;
-  const from = payments.childElementCount;
-  const seq = ++loadSeq; // a refresh still running would replace the list with the shorter one
-  limit = from + PAGE;
-  moreBtn.disabled = true;
-  try {
-    const id = current.contractId;
-    const cards = await Promise.all(ordered.slice(from, limit).map((x) => renderPayment(id, x)));
-    if (seq !== loadSeq) return;
-    payments.append(...cards);
-    showMoreButton();
-    cards[0]?.querySelector('h3')?.focus();
-  } finally {
-    moreBtn.disabled = false;
-  }
+moreBtn.addEventListener('click', () => {
+  const next = ordered.slice(limit, limit + PAGE).map((x) => cardFor(current!.contractId, x));
+  limit += PAGE;
+  payments.append(...next);
+  showMoreButton();
+  next[0]?.querySelector('h3')?.focus();
 });
 $<HTMLInputElement>('poll').addEventListener('change', (ev) => {
   window.clearTimeout(timer);
@@ -181,6 +202,7 @@ $<HTMLInputElement>('poll').addEventListener('change', (ev) => {
 });
 const scenario = () => (document.querySelector('input[name=scenario]:checked') as HTMLInputElement).value as Scenario;
 const bill = $<HTMLInputElement>('bill');
+const jobUnits = $<HTMLInputElement>('units');
 let walletFound = false;
 function showChoice() {
   const s = scenario();
@@ -189,12 +211,18 @@ function showChoice() {
   const text = 'charge ' + units(charge) + ', return ' + units(50_000_000n - charge);
   $<HTMLSpanElement>('bill-out').textContent = text;
   bill.setAttribute('aria-valuetext', text);
-  // the other two scenarios need the payer to send its own transaction or reuse its signature
+  $<HTMLDivElement>('units-row').hidden = $<HTMLParagraphElement>('agent-note').hidden = s !== 'agent';
+  const cost = BigInt(jobUnits.value) * UNIT_PRICE;
+  const job = jobUnits.value + (jobUnits.value === '1' ? ' unit' : ' units') + ': charge ' + units(cost) + ', return ' + units(AGENT_HOLD - cost);
+  $<HTMLSpanElement>('units-out').textContent = job;
+  jobUnits.setAttribute('aria-valuetext', job);
+  // the other scenarios need the payer to send its own transaction or reuse its signature
   useFreighter.disabled = !walletFound || s !== 'bill';
   if (s !== 'bill') useFreighter.checked = false;
 }
 $<HTMLFieldSetElement>('scenarios').addEventListener('change', showChoice);
 bill.addEventListener('input', showChoice);
+jobUnits.addEventListener('input', showChoice);
 showChoice();
 
 demoBtn.addEventListener('click', async () => {
@@ -207,11 +235,15 @@ demoBtn.addEventListener('click', async () => {
   rows.replaceChildren();
   balances.hidden = true;
   $<HTMLDivElement>('money').hidden = true;
+  const choice = { scenario: scenario(), bill: units(BigInt(Math.round(Number(bill.value) * 10)) * 1_000_000n), units: Number(jobUnits.value) };
+  const story = choice.scenario === 'agent' ? STORY.agent : STORY.hotel;
+  $('col-payer').textContent = story.payer;
+  $('col-receiver').textContent = story.receiver;
   let start: bigint[] | null = null;
   const step = (label: string, ...v: bigint[]) => {
     balances.hidden = false;
     if (!start) start = v;
-    else showMoney(v[1] - start[1], v[2] - start[2]);
+    else showMoney(story, v[1] - start[1], v[2] - start[2]);
     rows.append(el('tr', {}, el('th', { scope: 'row' }, label), ...v.map((x) => el('td', {}, units(x)))));
   };
   const log = (text: string, hash?: string) => {
@@ -220,7 +252,7 @@ demoBtn.addEventListener('click', async () => {
   };
   const { contractId, latest } = current;
   try {
-    await runDemo(contractId, await loadWasm(), log, step, useFreighter.checked, scenario(), units(BigInt(Math.round(Number(bill.value) * 10)) * 1_000_000n));
+    await runDemo(contractId, await loadWasm(), log, step, useFreighter.checked, choice);
     log('Done. Reloading the payment list.');
   } catch (e: any) {
     log('Demo stopped: ' + (e && e.message ? e.message : e));

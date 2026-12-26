@@ -1,9 +1,20 @@
 :root { color-scheme: light; --fg: #111; --muted: #444; --bg: #fff; --card: #f6f7f9; --line: #c9ced6; --accent: #0b5cad; --ok: #0a6b2d; --bad: #a40e26; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* also for elements with a display of their own, such as .row */
 body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
-header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
-h1 { font-size: 1.6rem; margin: 1rem 0 0.25rem; }
-h2 { font-size: 1.25rem; margin-top: 2rem; }
+header, main, footer { max-width: 66rem; margin: 0 auto; padding: 0 1.25rem; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.bar nav { display: flex; gap: 1.25rem; }
+h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 1.4rem; margin: 3rem 0 0.75rem; letter-spacing: -0.01em; }
+.lead { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; max-width: 22ch; margin: 2.25rem 0 0.75rem; text-wrap: balance; }
+.sub { max-width: 60ch; margin: 0 0 2rem; font-size: 1.05rem; }
+.panel { border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem clamp(1rem, 3vw, 1.75rem) 1.5rem; box-shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 8px 24px rgb(16 24 40 / 6%); }
+.panel h2 { margin-top: 0; }
+.panel .primary { font-weight: 600; padding: 0.65rem 1.4rem; }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
+.steps li { counter-increment: step; border-top: 3px solid var(--accent); padding-top: 0.75rem; }
+.steps li::before { content: counter(step) ". "; font-weight: 700; color: var(--accent); }
 h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 h3:focus { outline: 3px solid #e8a000; outline-offset: 2px; }
 .sub, .help { color: var(--muted); }
@@ -26,15 +37,25 @@ button:disabled { opacity: 1; border-color: #8a8f98; color: #555; background: #e
 table { border-collapse: collapse; margin: 0.25rem 0 0.5rem; }
 th, td { text-align: left; padding: 0.15rem 0.8rem 0.15rem 0; }
 th { font-weight: 600; color: var(--muted); }
+#payments { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 0.75rem; align-items: start; }
+#payments .card { margin: 0; min-width: 0; }
+.flow { margin: 0; font-variant-numeric: tabular-nums; }
+#payments .own { grid-column: 1 / -1; border: 2px solid var(--accent); background: #eef5fc; }
+summary { cursor: pointer; color: var(--accent); width: fit-content; }
+details[open] summary { margin-bottom: 0.4rem; }
+#more-btn { margin: 1rem 0; }
 ol.timeline { margin: 0.25rem 0; padding-left: 1.25rem; }
 a { color: var(--accent); }
-fieldset { border: 0; padding: 0; margin: 0.5rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.6rem; min-width: 0; }
+fieldset { border: 0; padding: 0; margin: 0.5rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.6rem; min-width: 0; }
 legend { font-weight: 600; padding: 0; margin-bottom: 0.4rem; }
 .option { font-weight: 400; display: flex; gap: 0.6rem; align-items: flex-start; border: 2px solid var(--line); border-radius: 8px; padding: 0.6rem 0.8rem; cursor: pointer; }
 .option input { margin-top: 0.35rem; }
 .option:has(input:checked) { border-color: var(--accent); background: #eef5fc; }
-#bill { width: 14rem; accent-color: var(--accent); }
-#money-bar { display: flex; height: 1.6rem; border-radius: 6px; overflow: hidden; background: var(--card); border: 1px solid var(--line); margin-top: 0.75rem; }
+#bill, #units { width: 14rem; accent-color: var(--accent); }
+#result { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 2.5rem; align-items: start; }
+#demo-log { margin: 0.75rem 0 0; padding-left: 1.5rem; }
+#demo-log li { padding: 0.15rem 0; overflow-wrap: anywhere; }
+#money-bar { display: flex; height: 2rem; border-radius: 6px; overflow: hidden; background: var(--card); border: 1px solid var(--line); margin-top: 0.75rem; }
 #money-bar span { width: 0; transition: width 0.6s; }
 #money-bar .held { background: #e8a000; } #money-bar .hotel { background: var(--accent); } #money-bar .back { background: var(--ok); }
 @media (prefers-reduced-motion: reduce) { #money-bar span { transition: none; } }

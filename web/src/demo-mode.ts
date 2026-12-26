@@ -1,6 +1,6 @@
 // Demo mode: throwaway testnet keys created in this tab, a fresh test token, and one hold with the ending the visitor picked,
-import { Buffer } from 'buffer';
 // against the loaded contract. Reuses the repo's Node client modules (same code path as node demo.mjs).
+import { Buffer } from 'buffer';
 import { Keypair, Operation, TransactionBuilder, Networks } from '@stellar/stellar-sdk';
 import { Chain, TESTNET } from '../../client/chain.mjs';
 import { issueTestToken } from '../../client/token.mjs';
@@ -12,7 +12,9 @@ export type Log = (text: string, hash?: string) => void;
 /** Token balances (base units) read from the chain after a step. */
 export type Step = (label: string, payer: bigint, held: bigint, receiver: bigint) => void;
 
-export type Scenario = 'bill' | 'gone' | 'cheat';
+export type Scenario = 'bill' | 'gone' | 'cheat' | 'agent';
+/** What the visitor chose: the hotel's final bill, or the size of the agent's job. */
+export interface Choice { scenario: Scenario; bill: string; units: number }
 
 /** Accounts from the last run in this tab. Reused while the payer still has 5.00, so later runs skip the setup. */
 let session: { operator: Keypair; receiver: Keypair; payerKp: Keypair; tokenId: string } | null = null;
@@ -20,11 +22,11 @@ const HOLD = toUnits('5');
 /** How long the "hotel disappears" hold lasts. */
 const SHORT_HOLD_S = 30;
 
-export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, step: Step, useFreighter: boolean, scenario: Scenario = 'bill', bill = '2.00'): Promise<void> {
+export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, step: Step, useFreighter: boolean, choice: Choice): Promise<void> {
   const chain: any = new Chain(TESTNET);
   if (!useFreighter && session && (await chain.tokenBalance(session.tokenId, session.payerKp.publicKey(), session.operator.publicKey())) >= HOLD) {
     log('Same throwaway accounts as your last run');
-    await payment(chain, contractId, wasm, log, step, session.operator, session.receiver, session.payerKp.publicKey(), session.payerKp, session.tokenId, scenario, bill);
+    await payment(chain, contractId, wasm, log, step, session.operator, session.receiver, session.payerKp.publicKey(), session.payerKp, session.tokenId, choice);
     return;
   }
   const issuer = Keypair.random();
@@ -32,7 +34,8 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, st
   const receiver = Keypair.random();
   const payerKp = useFreighter ? null : Keypair.random();
   const payerPub = useFreighter ? await freighter.address() : payerKp!.publicKey();
-  log('Throwaway accounts: hotel operator ' + operator.publicKey().slice(0, 8) + '…, hotel ' + receiver.publicKey().slice(0, 8) + '…, guest ' + payerPub.slice(0, 8) + '…' + (useFreighter ? ' (Varial)' : ''));
+  const [runs, gets, pays] = choice.scenario === 'agent' ? ['payment service', 'API', 'agent'] : ['hotel operator', 'hotel', 'guest'];
+  log('Throwaway accounts: ' + runs + ' ' + operator.publicKey().slice(0, 8) + '…, ' + gets + ' ' + receiver.publicKey().slice(0, 8) + '…, ' + pays + ' ' + payerPub.slice(0, 8) + '…' + (useFreighter ? ' (Varial)' : ''));
   const fund = [issuer, operator, receiver].map((k) => chain.friendbot(k.publicKey()));
   if (payerKp) fund.push(chain.friendbot(payerKp.publicKey()));
   else fund.push(chain.friendbot(payerPub).catch(() => log('Friendbot skipped the Varial account (probably already funded)')));
@@ -43,11 +46,11 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, st
   if (payerKp) {
     const t = await issueTestToken(chain, issuer, [payerKp, receiver], payerKp, '10');
     tokenId = t.tokenId;
-    for (const x of t.txs) log(x.label, x.hash);
+    logSetup(t.txs, log);
   } else {
     const t = await issueTestToken(chain, issuer, [receiver], null, '');
     tokenId = t.tokenId;
-    for (const x of t.txs) log(x.label, x.hash);
+    logSetup(t.txs, log);
     // Varial signs the payer's trustline; the issuer then mints 10 to it
     const acct = await chain.server.getAccount(payerPub);
     const tl = new TransactionBuilder(acct, { fee: '1000', networkPassphrase: Networks.TESTNET })
@@ -61,11 +64,16 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, st
   }
 
   if (payerKp) session = { operator, receiver, payerKp, tokenId };
-  await payment(chain, contractId, wasm, log, step, operator, receiver, payerPub, payerKp, tokenId, scenario, bill);
+  await payment(chain, contractId, wasm, log, step, operator, receiver, payerPub, payerKp, tokenId, choice);
+}
+
+/** The token setup in plain words, in the order issueTestToken sends it. */
+function logSetup(txs: { label: string; hash: string }[], log: Log) {
+  for (const x of txs) log(x.label.startsWith('deploy') ? 'Created a test dollar for this demo' : 'Set up the accounts to hold it' + (/mint/.test(x.label) ? ' and gave the payer 10.00' : ''), x.hash);
 }
 
 async function payment(chain: any, contractId: string, wasm: Uint8Array, log: Log, step: Step, operator: Keypair, receiver: Keypair,
-  payerPub: string, payerKp: Keypair | null, tokenId: string, scenario: Scenario, bill: string): Promise<void> {
+  payerPub: string, payerKp: Keypair | null, tokenId: string, { scenario, bill, units }: Choice): Promise<void> {
   const balances = async (label: string) => {
     const [p, h, r] = await Promise.all([payerPub, contractId, receiver.publicKey()].map((a) => chain.tokenBalance(tokenId, a, operator.publicKey())));
     step(label, p, h, r);
@@ -73,6 +81,10 @@ async function payment(chain: any, contractId: string, wasm: Uint8Array, log: Lo
   await balances('Start');
 
   const hc: any = await HoldClient.create(chain, operator, Buffer.from(wasm), contractId);
+  if (scenario === 'agent') {
+    const { agentPays } = await import('./agent-demo'); // loaded only when chosen
+    return agentPays({ chain, contractId, wasm, hc, operator, receiver, agent: payerKp!, tokenId, units, log, balances });
+  }
   const now = await chain.ledgerTime(); // the contract's clock; this computer's may be wrong
   const deadline = now + (scenario === 'gone' ? SHORT_HOLD_S : 3600);
   const info = {

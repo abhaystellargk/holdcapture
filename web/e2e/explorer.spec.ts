@@ -89,8 +89,8 @@ test('every enabled control is reachable with Tab and has an accessible name', a
   await page.goto('./');
   await page.getByRole('button', { name: 'Load latest demo run' }).click();
   await expect(page.getByRole('status')).toContainText(/Loaded/);
-  const controls = await page.locator('a[href], button:not([disabled]), input:not([disabled]):not([type=radio]:not(:checked))').evaluateAll((els) =>
-    els.filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => (e as HTMLElement).outerHTML.slice(0, 80)));
+  const controls = await page.locator('a[href], summary, button:not([disabled]), input:not([disabled]):not([type=radio]:not(:checked))').evaluateAll((els) =>
+    els.filter((e) => (e as HTMLElement).offsetParent !== null && (e.tagName === 'SUMMARY' || !e.closest('details:not([open])'))).map((e) => (e as HTMLElement).outerHTML.slice(0, 80)));
   await page.locator('body').focus();
   const seen = new Set<string>();
   for (let i = 0; i < controls.length + 5; i++) {
@@ -206,14 +206,57 @@ test('demo mode: cheating is blocked four times, then a second run with another 
   await page.getByRole('radio', { name: /guest checks out/ }).check();
   await page.getByRole('slider', { name: 'Final bill' }).fill('5');
   await expect(page.locator('#bill-out')).toHaveText('charge 5.00, return 0.00');
-  await run(page, /guest checks out/, '0.00 held (orange), 5.00 paid to the hotel (blue), 0.00 back');
+  await run(page, /guest checks out/, 'Of the 5.00: 0.00 held (orange), 5.00 paid to the hotel (blue), 0.00 back');
   await expect(log).toContainText('Same throwaway accounts');
+});
+
+test('demo mode: an AI agent pays by use through the real x402 code, and a used payment is refused', async ({ page }) => {
+  test.setTimeout(240_000);
+  const hosts = new Set<string>();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+  await page.goto('./');
+  await page.getByRole('radio', { name: /AI agent pays by use/ }).check();
+  await expect(page.locator('#bill-row')).toBeHidden();
+  await expect(page.locator('#units-out')).toHaveText('10 units: charge 0.137, return 0.363');
+  const log = await run(page, /AI agent pays by use/, 'Of the 0.50: 0.00 held (orange), 0.137 paid to the API (blue), 0.363 back with the agent (green).');
+  await expect(log).toContainText('402 Payment Required');
+  await expect(log).toContainText('The API delivered the result');
+  await expect(log).toContainText('Blocked: the same payment sent a second time (AlreadyCollected)');
+  await expect(page.locator('#demo-balances thead')).toContainText('Agent');
+  const rows = await page.locator('#demo-balances tbody tr').allInnerTexts();
+  expect(rows.map((r) => r.split(/\s*\t\s*/))).toEqual([
+    ['Start', '10.00', '0.00', '0.00'], ['0.50 held', '9.50', '0.50', '0.00'],
+    ['0.137 charged', '9.50', '0.363', '0.137'], ['Rest returned', '9.863', '0.00', '0.137'],
+  ]);
+  for (const h of hosts) expect(ALLOWED.has(h), 'unexpected host ' + h).toBe(true);
+});
+
+test('opening a payment reads its state from the contract, and a refresh keeps it open', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  const card = page.locator('article.card').first();
+  await card.locator('summary').click();
+  await expect(card).toContainText(/On-chain state: capturable 0\.00, refundable \d/);
+  await page.getByLabel('Refresh every 5 seconds').check();
+  await page.waitForTimeout(8_000);
+  await expect(card.locator('details')).toHaveAttribute('open', '');
+});
+
+test("loading another contract removes the previous contract's payments at once", async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
+  await page.getByLabel('Contract ID').fill('CCDN4GEQITUZQWJDF2CLPIVNJMPIFAF37UE4UJGJWUILH3DDHCKGQ4BM');
+  await page.getByRole('button', { name: 'Load contract' }).click();
+  await expect(page.getByRole('heading', { level: 3, name: /Scene/ })).toHaveCount(0, { timeout: 500 });
+  await expect(page.getByRole('status')).toContainText(/Loaded/);
 });
 
 test('demo mode: when the hotel disappears the guest takes the hold back alone', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('./');
   const log = await run(page, /hotel disappears/, '0.00 held (orange), 0.00 paid to the hotel (blue), 5.00 back');
+  await expect(page.locator('#bill-row')).toBeHidden();
+  await expect(page.locator('#units-row')).toBeHidden();
   await expect(log).toContainText('NotYetExpired');
   await expect(log).toContainText('The guest took the 5.00 back');
   await expect(log).toContainText('tries to charge');

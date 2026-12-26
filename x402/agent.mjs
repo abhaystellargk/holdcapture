@@ -57,10 +57,11 @@ export async function signPayment({ chain, hold, payer, requirements, limits }) 
 /**
  * Full client flow against the meter API. hold may be a function (requirements) => hold.
  * If the server offers several formats, HoldCapture's own is used; prefer: 'pr4124' picks the format of x402 PR #4124 instead.
+ * request replaces fetch, for a server that is not reached over the network (the live page).
  * Returns { status, body, paymentResponse, payloadHeader, requirements }.
  */
-export async function payForJob({ chain, hold, payer, url, limits, prefer = 'holdcapture' }) {
-  const first = await fetch(url);
+export async function payForJob({ chain, hold, payer, url, limits, prefer = 'holdcapture', request = fetch }) {
+  const first = await request(url);
   if (first.status !== 402) throw new Error('agent: expected 402, got ' + first.status);
   const required = decodeHeader(first.headers.get(HEADERS.required));
   const usable = required.accepts.filter((a) => a.scheme === SCHEME && a.network === NETWORK);
@@ -69,7 +70,7 @@ export async function payForJob({ chain, hold, payer, url, limits, prefer = 'hol
   if (typeof hold === 'function' && !isPr4124(requirements)) hold = await hold(requirements);
   const payload = await signPayment({ chain, hold, payer, requirements, limits });
   const payloadHeader = encodeHeader(payload);
-  const second = await fetch(url, { headers: { [HEADERS.signature]: payloadHeader } });
+  const second = await request(url, { headers: { [HEADERS.signature]: payloadHeader } });
   const pr = second.headers.get(HEADERS.response);
   return { status: second.status, body: await second.json(), paymentResponse: pr ? decodeHeader(pr) : null, payloadHeader, requirements, payload };
 }
