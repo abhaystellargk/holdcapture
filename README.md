@@ -5,6 +5,8 @@ Card-style holds for stablecoins on Stellar (Soroban), for hotels, fuel, deliver
 
 ### ▶ [Run a live payment in your browser](https://abhaystellargk.github.io/holdcapture/) (testnet, one click, about 45 seconds, nothing to install)
 
+[<img src="docs/images/live-payment.png" width="640" alt="The live page after a payment: a hotel holds 5.00, charges 2.00 and the other 3.00 goes back to the guest, with balances read from the chain after each step">](https://abhaystellargk.github.io/holdcapture/)
+
 Or run every scenario and attack yourself. You need only Node 22.12+; the exit code is 0 only if every balance and rejection is exact:
 ```
 git clone https://github.com/abhaystellargk/holdcapture && cd holdcapture
@@ -170,13 +172,14 @@ Published at https://abhaystellargk.github.io/holdcapture/ (built from `main` by
 npm run web:build && (cd web && npm run preview)     # http://localhost:4173
 ```
 The explorer is a read-only page in Vite and plain TypeScript. It reads contract events and `get_state` from testnet and shows scenes A–E
-of the last demo run as soon as it opens, or of any contract ID you enter. Demo mode places a 5.00 hold with throwaway keys created in the tab, and
+of the last demo run as soon as it opens, or of any contract ID you enter, 10 payments at a time with your own first. Demo mode places a 5.00 hold with throwaway keys created in the tab, and
 the visitor picks the ending: a final bill, a hotel that disappears (the guest reclaims alone), or four cheating attempts that must fail; **Varial (formerly Freighter)** is optional (`@stellar/freighter-api` continues to work unchanged).
 The page has a content security policy that allows only this origin and the Stellar testnet endpoints. It uses no cookies, no storage, no trackers and no analytics.
 Evidence:
 - [docs/evidence/web-build.txt](docs/evidence/web-build.txt);
 - Playwright: [docs/evidence/e2e-run-1.txt](docs/evidence/e2e-run-1.txt), [e2e-run-3.txt](docs/evidence/e2e-run-3.txt), 7/7, including axe WCAG 2.1 AA and the allowed-hosts check;
 - 24 Dec: 31 passed and 2 skipped in Chromium, Firefox and WebKit, including the wallet path with a stand-in wallet ([docs/evidence/audit-24dec.txt](docs/evidence/audit-24dec.txt));
+- 26 Dec: every check rerun, and a slow start on the live page fixed ([docs/evidence/recheck-26dec.txt](docs/evidence/recheck-26dec.txt));
 - [docs/evidence/a11y.md](docs/evidence/a11y.md).
 
 ## Judging criteria → evidence
@@ -185,7 +188,7 @@ Evidence:
 | Working product | `node demo.mjs` from a clean clone with only Node; standalone `npm run facilitator` + `npm run meter-api`; official testnet USDC SAC check; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-14.txt, x402-standalone-testnet.txt, testnet-usdc-check.txt, independent-run*.md; e2e-run-3.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; runnable Stellar x402 `auth-capture` services (`paymentFlow: "escrow"`), contrasted transparently against upstream open PR #4124, Rail402 `upto`, and Stellar `exact` | docs/x402-auth-capture-stellar.md; Scene E + standalone HTTP servers; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) integration via `@stellar/freighter-api` | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 61 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 62 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
 
 ## Fees
 The operator pays every fee and the payer pays none: the demo checks that the payer's XLM balance is unchanged.
@@ -238,10 +241,10 @@ More checks:
     [powers Shopify's USDC checkout](https://www.base.org/blog/commerce-payments-protocol). HoldCapture's operation names follow it.
   - Circle [Refund Protocol](https://github.com/circlefin/refund-protocol).
 - **x402 & Stellar:**
-  - Upstream `x402-foundation/x402` `main` has an EVM binding of `auth-capture` only (`scheme_auth_capture_stellar.md` on `main` returns 404 as of 18 Dec 2026),
+  - Upstream `x402-foundation/x402` `main` has an EVM binding of `auth-capture` only (`scheme_auth_capture_stellar.md` on `main` returns 404 as of 26 Dec 2026),
     and supports Stellar today via the [`exact` scheme](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_stellar.md).
   - An **open, unmerged upstream proposal** for Stellar `auth-capture` exists: [issue #4122](https://github.com/x402-foundation/x402/issues/4122) and
-    [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, still open on 24 Dec 2026; testnet escrow `CCB3W554…HCCI`). Its author also has a TypeScript client, server and
+    [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, still open on 26 Dec 2026; testnet escrow `CCB3W554…HCCI`). Its author also has a TypeScript client, server and
     facilitator on a [branch](https://github.com/enliven17/x402/tree/feat/stellar-auth-capture).
   - [Rail402 `x402-upto-stellar`](https://docs.rail402.dev/reference/upto-contract) settles capped one-shot charges on Stellar without holding funds.
   - [Trustless Work](https://docs.trustlesswork.com/trustless-work) offers milestone and dispute escrows on Soroban.

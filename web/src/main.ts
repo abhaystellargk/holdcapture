@@ -1,5 +1,5 @@
 import './polyfill';
-import { reduce, sceneOf, sceneTitle, units, isContractId } from './reducer.js';
+import { reduce, displayOrder, sceneTitle, units, isContractId } from './reducer.js';
 import { fetchEvents, getState, loadLatest, loadWasm, type RawEvent } from './explorer';
 import { runDemo, type Scenario } from './demo-mode';
 import * as freighter from './freighter';
@@ -11,6 +11,13 @@ const payments = $<HTMLDivElement>('payments');
 const demoBtn = $<HTMLButtonElement>('demo-btn');
 const useFreighter = $<HTMLInputElement>('use-freighter');
 const demoLog = $<HTMLOListElement>('demo-log');
+const moreBtn = $<HTMLButtonElement>('more-btn');
+/** Cards shown at a time. Each card reads its state from the chain, and the shared contract has a long history. */
+const PAGE = 10;
+const mine = new Set<string>(); // transactions sent from this tab, so the visitor's own payment can come first
+let running = false; // a demo payment is in progress
+let ordered: { p: any; n: number; scene: string[]; own: boolean }[] = [];
+let limit = PAGE;
 let current: { contractId: string; txs: any[]; latest: any | null } | null = null;
 let timer: number | undefined;
 let loadSeq = 0; // only the newest load may touch the page
@@ -48,27 +55,40 @@ async function load(contractId: string, latest: any | null, quiet = false) {
   input.removeAttribute('aria-invalid');
   if (!quiet) status('Loading events for ' + contractId.slice(0, 8) + '…');
   const txs = latest ? [...(latest.txs || [])] : [];
+  if (!current || current.contractId !== contractId) limit = PAGE;
   current = { contractId, txs, latest };
+  demoBtn.disabled = running; // a payment needs only the contract ID, not the list below
   const seq = ++loadSeq;
+  if (!quiet) moreBtn.disabled = true; // the button must never mix two contracts
   try {
     const events = withSaved(await fetchEvents(contractId), latest);
     const list = reduce(events);
     const now = contractId + '|' + txs.length + '|' + events.map((e) => e.txHash + e.type).join();
     if (seq !== loadSeq || (quiet && now === shown)) return;
     // build every card first, then swap them in at once, so a refresh never blanks or half-fills the list
-    const cards = await Promise.all(list.map((p, i) => renderPayment(contractId, p, sceneOf(p, txs), i + 1)));
+    const next = displayOrder(list, txs, mine);
+    const cards = await Promise.all(next.slice(0, limit).map((x) => renderPayment(contractId, x)));
     if (seq !== loadSeq) return;
+    ordered = next;
     renderSummary(contractId, latest, list.length);
     payments.replaceChildren(...cards);
     shown = now;
+    showMoreButton();
     $<HTMLParagraphElement>('pay-empty').hidden = list.length > 0;
     if (!list.length) $<HTMLParagraphElement>('pay-empty').textContent = 'No HoldCapture events found for this contract in the RPC retention window (about 7 days).';
-    demoBtn.disabled = false;
     if (!quiet) status('Loaded ' + list.length + ' payment' + (list.length === 1 ? '' : 's') + ' from ' + events.length + ' events.');
   } catch (e: any) {
     if (seq !== loadSeq) return;
     status('Could not load the contract: ' + (e && e.message ? e.message : e), true);
+  } finally {
+    if (seq === loadSeq) moreBtn.disabled = false;
   }
+}
+
+function showMoreButton() {
+  const left = ordered.length - payments.childElementCount;
+  moreBtn.hidden = left <= 0;
+  moreBtn.textContent = 'Show ' + Math.min(PAGE, left) + ' more (' + payments.childElementCount + ' of ' + ordered.length + ' shown)';
 }
 
 function renderSummary(contractId: string, latest: any | null, count: number) {
@@ -93,11 +113,11 @@ function showMoney(held: bigint, hotel: bigint) {
   $<HTMLParagraphElement>('money-text').textContent = 'Of the 5.00: ' + units(held) + ' held (orange), ' + units(hotel) + ' paid to the hotel (blue), ' + units(parts.back) + ' back with the guest (green).';
 }
 
-async function renderPayment(contractId: string, p: any, scene: string[], n: number) {
-  const title = sceneTitle(scene, n);
+async function renderPayment(contractId: string, { p, n, scene, own }: { p: any; n: number; scene: string[]; own: boolean }) {
+  const title = own ? 'Your payment' : sceneTitle(scene, n);
   const hid = 'pay-' + p.id.slice(0, 12);
   const card = el('article', { class: 'card', 'aria-labelledby': hid });
-  card.append(el('h3', { id: hid }, title, ' ', el('span', { class: 'badge' }, p.status)));
+  card.append(el('h3', { id: hid, tabindex: '-1' }, title, ' ', el('span', { class: 'badge' }, p.status)));
   card.append(el('p', { class: 'mono help' }, 'id ' + p.id));
   const t = el('table');
   t.append(el('caption', { class: 'help' }, 'Token amounts (7 decimals)'));
@@ -132,6 +152,23 @@ $<HTMLButtonElement>('latest-btn').addEventListener('click', async () => {
   input.value = latest.contractId;
   await load(latest.contractId, latest);
 });
+moreBtn.addEventListener('click', async () => {
+  if (!current) return;
+  const from = payments.childElementCount;
+  const seq = ++loadSeq; // a refresh still running would replace the list with the shorter one
+  limit = from + PAGE;
+  moreBtn.disabled = true;
+  try {
+    const id = current.contractId;
+    const cards = await Promise.all(ordered.slice(from, limit).map((x) => renderPayment(id, x)));
+    if (seq !== loadSeq) return;
+    payments.append(...cards);
+    showMoreButton();
+    cards[0]?.querySelector('h3')?.focus();
+  } finally {
+    moreBtn.disabled = false;
+  }
+});
 $<HTMLInputElement>('poll').addEventListener('change', (ev) => {
   window.clearTimeout(timer);
   const box = ev.target as HTMLInputElement;
@@ -161,7 +198,8 @@ bill.addEventListener('input', showChoice);
 showChoice();
 
 demoBtn.addEventListener('click', async () => {
-  if (!current) return;
+  if (!current || running) return;
+  running = true;
   demoBtn.disabled = true;
   demoLog.replaceChildren();
   const balances = $<HTMLTableElement>('demo-balances');
@@ -176,16 +214,23 @@ demoBtn.addEventListener('click', async () => {
     else showMoney(v[1] - start[1], v[2] - start[2]);
     rows.append(el('tr', {}, el('th', { scope: 'row' }, label), ...v.map((x) => el('td', {}, units(x)))));
   };
-  const log = (text: string, hash?: string) => demoLog.append(el('li', {}, text + ' ', ...(hash ? [txLink(hash)] : [])));
+  const log = (text: string, hash?: string) => {
+    if (hash) mine.add(hash);
+    demoLog.append(el('li', {}, text + ' ', ...(hash ? [txLink(hash)] : [])));
+  };
+  const { contractId, latest } = current;
   try {
-    await runDemo(current.contractId, await loadWasm(), log, step, useFreighter.checked, scenario(), units(BigInt(Math.round(Number(bill.value) * 10)) * 1_000_000n));
+    await runDemo(contractId, await loadWasm(), log, step, useFreighter.checked, scenario(), units(BigInt(Math.round(Number(bill.value) * 10)) * 1_000_000n));
     log('Done. Reloading the payment list.');
-    await load(current.contractId, current.latest);
   } catch (e: any) {
     log('Demo stopped: ' + (e && e.message ? e.message : e));
+    return;
   } finally {
+    running = false;
     demoBtn.disabled = false;
   }
+  // the visitor may have loaded another contract meanwhile; do not switch it back
+  if (current.contractId === contractId) await load(contractId, latest);
 });
 freighter.available().then((ok) => {
   walletFound = ok;

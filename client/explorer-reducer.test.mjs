@@ -1,7 +1,7 @@
 // Unit tests for the explorer's pure event reducer (web/src/reducer.js). Run: node --test client/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reduce, statusOf, sceneOf, sceneTitle, units, isContractId } from '../web/src/reducer.js';
+import { reduce, statusOf, sceneOf, sceneTitle, displayOrder, units, isContractId } from '../web/src/reducer.js';
 
 const ev = (type, id, amount, ledger, txHash, extra = {}) => ({ type, id, amount: BigInt(amount), ledger, txHash, ...extra });
 
@@ -51,6 +51,15 @@ test('scenes: a payment touched by scenes A and B gets both names; unknown gets 
   assert.deepEqual(s, ['A', 'B']);
   assert.equal(sceneTitle(s, 1), 'Scene A: hotel hold + Scene B: refund');
   assert.equal(sceneTitle(sceneOf(p, []), 7), 'Payment 7');
+});
+
+test('display order: own payments first, then the demo scenes, then the others, newest first', () => {
+  const list = reduce([1, 2, 3, 4, 5, 6].map((n) => ev('authorized', 'p' + n, 5, n, 'h' + n)));
+  const txs = [{ scene: 'A', hash: 'h1' }, { scene: 'C', hash: 'h2' }];
+  const order = (mine) => displayOrder(list, txs, new Set(mine)).map((x) => x.p.id + '#' + x.n);
+  assert.deepEqual(order([]), ['p1#1', 'p2#2', 'p6#6', 'p5#5', 'p4#4', 'p3#3']);
+  assert.deepEqual(order(['h3', 'h5']), ['p5#5', 'p3#3', 'p1#1', 'p2#2', 'p6#6', 'p4#4']);
+  assert.equal(displayOrder([], txs, new Set()).length, 0);
 });
 
 test('units formatting and contract ID check', () => {

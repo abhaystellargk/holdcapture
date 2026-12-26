@@ -79,8 +79,9 @@ test('demo mode: one click on a fresh page runs authorize 5.00 -> capture 2.00 -
     ['2.00 charged', '5.00', '3.00', '2.00'], ['Rest returned', '8.00', '0.00', '2.00'],
   ]);
   await expect(page.getByRole('status')).toContainText(/Loaded/);
-  const card = page.locator('article.card').filter({ hasText: 'Captured 2.00' }).filter({ hasText: 'Voided to payer: 3.00' }).last();
+  const card = page.locator('article.card').filter({ hasText: 'Captured 2.00' }).filter({ hasText: 'Voided to payer: 3.00' }).filter({ hasText: 'Your payment' });
   await expect(card).toContainText('captured, rest voided');
+  await expect(page.locator('article.card').first()).toContainText('Your payment');
 });
 
 test('every enabled control is reachable with Tab and has an accessible name', async ({ page, browserName }) => {
@@ -117,6 +118,47 @@ test('the published run still shows after the RPC has forgotten its events', asy
   });
   await page.goto('./');
   for (const s of 'ABCDE') await expect(page.getByRole('heading', { level: 3, name: new RegExp('Scene ' + s + ':') }).first()).toBeVisible();
+});
+
+test('a payment can start while the list below is still loading, and also when it cannot load', async ({ page }) => {
+  await page.route('https://soroban-testnet.stellar.org/**', async (r) => {
+    if (r.request().postDataJSON()?.method === 'getHealth') return r.abort();
+    await r.continue();
+  });
+  await page.goto('./');
+  await expect(page.getByRole('status')).toContainText('Could not load the contract');
+  await expect(page.getByRole('button', { name: 'Run demo payment' })).toBeEnabled();
+  await page.unroute('https://soroban-testnet.stellar.org/**');
+  await page.route('https://soroban-testnet.stellar.org/**', () => {}); // never answers
+  await page.reload();
+  await expect(page.getByRole('status')).toContainText('Loading');
+  await expect(page.getByRole('button', { name: 'Run demo payment' })).toBeEnabled();
+});
+
+test('a long history is shown 10 payments at a time, newest after the scenes, and "Show more" adds the next 10', async ({ page }) => {
+  const saved = JSON.parse(readFileSync(new URL('../hosted/latest.json', import.meta.url), 'utf8'));
+  const extra = Array.from({ length: 25 }, (_, i) => ({ type: 'authorized', id: (i + 1).toString(16).padStart(2, '0').padEnd(64, '0'), amount: '50000000', ledger: 9_000_000 + i, txHash: (i + 1).toString(16).padStart(64, 'f') }));
+  await page.route('**/latest.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...saved, events: [...saved.events, ...extra] }) }));
+  await page.route('https://soroban-testnet.stellar.org/**', async (r) => {
+    const req = r.request().postDataJSON();
+    if (req?.method !== 'getEvents') return r.continue();
+    await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ jsonrpc: '2.0', id: req.id, result: { events: [], latestLedger: 1 } }) });
+  });
+  await page.goto('./');
+  const cards = page.locator('article.card');
+  await expect(cards).toHaveCount(10);
+  const total = new Set(saved.events.map((e: any) => e.id)).size + 25;
+  await expect(cards.first()).toContainText('Scene A');
+  await expect(cards.locator('h3').filter({ hasText: /^Payment/ }).first()).toContainText('Payment ' + total);
+  const more = page.getByRole('button', { name: /^Show \d+ more/ });
+  await expect(more).toHaveText('Show 10 more (10 of ' + total + ' shown)');
+  await more.click();
+  await expect(cards).toHaveCount(20);
+  await expect(cards.nth(10).locator('h3')).toBeFocused();
+  for (let shown = 20; shown < total; shown += 10) await more.click().then(() => expect(cards).toHaveCount(Math.min(shown + 10, total)));
+  await expect(more).toBeHidden();
+  const ids = await cards.locator('h3').evaluateAll((els) => els.map((e) => e.id));
+  expect(new Set(ids).size).toBe(total);
 });
 
 // 320 px is what 400% zoom leaves of a 1280 px window (WCAG 1.4.10); 640 px is 200% zoom

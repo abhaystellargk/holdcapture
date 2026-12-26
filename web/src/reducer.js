@@ -63,6 +63,21 @@ export function sceneTitle(scenes, n) {
   return names.length ? names.join(' + ') : 'Payment ' + n;
 }
 
+/**
+ * Display order for a long list: this visitor's own payments, then the demo run's scenes, then everything else.
+ * Own and other payments come newest first; scenes keep their A-E order. `n` is the payment's number by age.
+ * @param {Array<any>} list oldest first, as returned by reduce()
+ * @param {Array<any>} txs the demo run's transactions
+ * @param {Set<string>} mine transaction hashes sent from this tab
+ */
+export function displayOrder(list, txs, mine) {
+  const all = list.map((p, i) => ({ p, n: i + 1, scene: sceneOf(p, txs), own: p.txs.some((h) => mine.has(h)) }));
+  const own = all.filter((x) => x.own).reverse();
+  const scenes = all.filter((x) => !x.own && x.scene.length);
+  const rest = all.filter((x) => !x.own && !x.scene.length).reverse();
+  return [...own, ...scenes, ...rest];
+}
+
 /** 7-decimal base units -> "62.568" (at least 2 decimals). */
 export function units(v) {
   const n = BigInt(v);

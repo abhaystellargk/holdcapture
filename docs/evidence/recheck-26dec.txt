@@ -1,0 +1,28 @@
+Recheck, 26 Dec 2026 (Windows 11, Node 24.22.3).
+
+== Fresh public clone at bd4c18f ==
+npm ci: 0 vulnerabilities. node demo.mjs: exit 0, RESULT: PASS. node demo.mjs --offline: exit 0, 61/61 Node tests.
+x402:check: 10/10, PASS. x402:pr4124: 9/9, PASS. x402:parallel: 4/4 paid in 26 s, PASS. sdk:check: PASS.
+npm install github:abhaystellargk/holdcapture in an empty project: both entry points import. npm audit there reports 3 high
+(axios, through the Stellar SDK); docs/QUICKSTART.md has the override.
+Secret scan clean over 57 commits. The 12 transactions linked in README.md and docs/VERIFICATION.md are successful on Horizon.
+Published page, before the change below: Chromium 18/18, Firefox 18/18, WebKit 16 passed and 2 skipped.
+Rust tests were not rerun on this machine; CI run 51827786027 on bd4c18f passed 67/67.
+
+== Finding: the live page slowed down as the shared contract filled up ==
+It read the state of every payment before "Run demo payment" became usable, stayed unusable if that failed, and listed
+payments oldest first, so a visitor's own payment came last. With auto-refresh on, the button could also become usable in the
+middle of a payment.
+Now the button is usable at once, 10 payments are shown at a time, and the visitor's own payment comes first.
+
+Fresh page loads in Chromium. Before (published page):
+button ready 8572 ms; list ready 8584 ms; 171 RPC calls; 156 cards
+button ready 7508 ms; list ready 7519 ms; 171 RPC calls; 156 cards
+button ready 7646 ms; list ready 7655 ms; 171 RPC calls; 156 cards
+After (the new build, served from this machine):
+button ready 101 ms; list ready 6030 ms; 25 RPC calls; 10 cards
+button ready 81 ms; list ready 6563 ms; 25 RPC calls; 10 cards
+button ready 99 ms; list ready 6538 ms; 25 RPC calls; 10 cards
+
+Tests on the new build: Node 62/62. Browsers, 20 tests each: 19 passed in Chromium and Firefox, 17 passed and 2 skipped in WebKit.
+The one failure in each was a mistake in the data of the new "long history" test; corrected, it passes in all three.

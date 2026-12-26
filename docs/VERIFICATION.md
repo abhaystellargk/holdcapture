@@ -63,6 +63,7 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 | D19 | x402 PR #4124 format | `npm run x402:pr4124` | pay through that proposal's own testnet contract with exact balances; altered, repeated or unapproved requests refused | PASS: 9/9. Escrow flow only (no `charge`, no `refund`); not run against the proposal's TypeScript packages | docs/evidence/limits-24dec.txt | 24 Dec |
 | D20 | Zoom, reflow and focus | `npm run web:e2e:all` | no sideways scrolling and no axe violations at 320, 375 and 640 px; visible focus | PASS after a fix: the first run found sideways scrolling at 320 px in Firefox. Published page: 52 passed, 2 skipped in three browsers | docs/evidence/limits-24dec.txt, platforms-24dec.txt | 24 Dec |
 | D21 | Other machines and screen readers | `platforms.yml` on GitHub | clean clone passes; the screen reader announces title, sections, choices, slider and button | PASS on Windows Server 2025 (clean clone; NVDA with Chromium). PASS on macOS 15 Intel: clean clone, and a demo payment on the live page in Safari 27.2. **NO RESULT for VoiceOver**: the script never reached the page | docs/evidence/platforms-24dec.txt, platforms-25dec.txt | 24 Dec, 25 Dec |
+| D22 | Live page with a long history | `npm run web:e2e:all` | a payment can start while the list loads or when it cannot load; 10 payments at a time; the visitor's own payment first | PASS after a fix: the button waited for every payment on the shared contract to load (139 on 26 Dec) and a new payment appeared last | docs/evidence/recheck-26dec.txt | 26 Dec |
 
 ## Notes
 - Evidence lives in `docs/evidence/` (the QA plan said `evidence/`; the stage-1 brief put it under docs/).
@@ -81,3 +82,4 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 - 24 Dec: rows D18–D21 added, rows 18, 21, 23 and 24 updated.
 - 24 Dec: row 20 updated, release v0.2.0 published.
 - 25 Dec: rows 21 and D21 updated, macOS clean clone and Safari passed; VoiceOver gave no result.
+- 26 Dec: every Node and testnet check rerun from a fresh clone; row D22 added.

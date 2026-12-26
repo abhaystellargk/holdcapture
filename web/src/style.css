@@ -5,6 +5,7 @@ header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
 h1 { font-size: 1.6rem; margin: 1rem 0 0.25rem; }
 h2 { font-size: 1.25rem; margin-top: 2rem; }
 h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+h3:focus { outline: 3px solid #e8a000; outline-offset: 2px; }
 .sub, .help { color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.25rem 0; }
 label { font-weight: 600; }
