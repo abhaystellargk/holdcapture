@@ -1,0 +1,34 @@
+Real Varial (formerly Freighter) wallet extension on the published page, 29 Dec 2026.
+Run by hand by Abhay with docs/freighter-manual-test.md. Page: https://abhaystellargk.github.io/holdcapture/ (commit 276e4e5).
+Varial Wallet 5.55.0, Microsoft Edge 159.0.4402.78, Windows 11. Test-only account on Test Net:
+GABDCO7XMIF42N2KI7JHMX6VGDI46II55TJSA7JBJS75AJD4VX555BHN
+Abhay took screenshots of the wallet screens and the results (not in the repo). The transactions below were read back from
+Horizon testnet afterwards. Times are UTC.
+
+== Before the runs ==
+The page first said "not detected" and the wallet box could not be ticked. After following steps to open or reload the page
+in Edge, where the extension is installed, the wallet was detected. No code was changed.
+
+== Run 1: approve everything ==
+Varial showed: a connection request from abhaystellargk.github.io on Test Net; "Add Trustline" for TUSDC;
+"Confirm Authorizations" listing authorize and transfer. The authorize details showed contract
+CCZI6U6XRTBA5PE4N64EDEQ5JWMWROWGFALOQ5S3DIPKPUUUBZ5LTBLV, max_amount 50000000 (5.00), fee 0 and no fee receiver.
+The transfer details showed 50000000 from the wallet to that same contract.
+13:10:21  trustline, signed in Varial    839bcc33c80a66686887caf58b0b5dd6c3355068271e293588009afdf07d048b
+13:10:26  10.00 TUSDC received           21be71c5d745b3c73f99586150296849532ba327505f19e692f7e93a5316a4ac
+13:12:06  authorize, 5.00 held           60534b986d0d41fc0db6a632ae142fc9aaeb72e4a91907f41e3cdfc57b0c2c98
+13:12:11  capture, 2.00 to the hotel     372b2f35eff19f3a865726cfe2ed82c5a399cfeddd020b0a366faf8cd5e4b6c9
+13:12:16  void_hold, 3.00 returned       85ecf9ab0f1e062f64632862ac98225ab91c0e3ad3f0e9ee2094756bf028761b
+The operator paid the network fee of authorize, capture and void_hold. The wallet paid 0.00001 XLM, for the trustline only.
+Varial showed 8 TUSDC. The page showed "Your payment", "Held 5.00, charged 2.00, returned 3.00".
+The message list of this run was not saved; its steps are confirmed by the transactions, the balance and the payment card.
+The three contract transactions opened from the card on stellar.expert, each marked Successful.
+
+== Run 2: reject the authorization ==
+13:18:06  trustline for a new test token bc276e055760588ff3b141e9df293221827be2cd6eb37619da0a4cdff72a4fe2
+13:18:11  10.00 TUSDC received           868e9ea883e87eb6b86aef26b98e22ac490161284bdca62fb28bc15b13b723d1
+"Confirm Authorizations" was cancelled in Varial. The page said:
+"Demo stopped: Varial did not sign the auth entry: The user rejected this request."
+Checked at 13:19:37: no contract call from the wallet after that, and all 10.00 of the new token still in it.
+
+Result: PASS, 8 of 8 steps. Not covered: other browsers, the mobile app, hardware wallets.

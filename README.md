@@ -108,7 +108,8 @@ From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/dem
 - The x402 binding is an unofficial draft. HoldCapture's own format is **not interoperable** with the open upstream proposal; an adapter supports that proposal's escrow flow only.
 - A paid job takes about 15 s: hold, charge and return are three transactions.
 - The payer needs a small XLM balance and a token trustline. A token issuer can freeze or claw back funds.
-- **Not tested:** the real Varial (formerly Freighter) extension ([manual script](docs/freighter-manual-test.md); a stand-in wallet passes), VoiceOver, and use by a blind person.
+- The real Varial (formerly Freighter) extension passed a [manual test](docs/freighter-manual-test.md) in Edge on Windows only.
+- **Not tested:** VoiceOver, and use by a blind person.
 
 The full list, the attack table and the security checks: [docs/SECURITY.md](docs/SECURITY.md).
 

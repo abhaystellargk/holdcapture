@@ -49,7 +49,7 @@ Deadlines are set in `request`: `captureWithin` (default 7 days), `refundWithin`
 A refused call throws a `HoldError` whose `name` says why, for example `ExceedsCapturable`, `AuthorizationExpired` or `FeeOutOfBounds`.
 
 **Browser wallet.** Instead of a keypair, `signHold` takes `{ address, signAuthEntry(preimage) }`, the shape Varial (formerly Freighter) uses.
-The real extension has not been tested yet; see [freighter-manual-test.md](freighter-manual-test.md).
+The real extension passed a manual test on the live page (Edge on Windows only); see [freighter-manual-test.md](freighter-manual-test.md).
 
 **Your own token.** Pass any SEP-41 contract ID as `token`. The customer and the merchant need a trustline if it is a classic asset.
 

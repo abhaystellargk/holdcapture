@@ -57,7 +57,7 @@
 
 ## Next steps
 1. Done 24 Dec: archived-restore on testnet (VERIFICATION D5, checked on-chain).
-2. Abhay runs `docs/freighter-manual-test.md` with Varial (formerly Freighter) (VERIFICATION #17).
+2. Done 29 Dec: real Varial (formerly Freighter) wallet test, 8/8 (VERIFICATION #17).
 3. Done 24 Dec: reproducible releases `v0.1.0` and `v0.2.0` (VERIFICATION #20).
 4. Done 25 Dec: macOS clean clone and Safari (VERIFICATION D21). Open: VoiceOver (`gh workflow run platforms.yml -f job=screen-reader`).
 
