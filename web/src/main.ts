@@ -130,13 +130,24 @@ const STORY = {
 };
 type Story = (typeof STORY)['hotel'];
 
-/** Where the held amount is now, as a bar and in words. */
-function showMoney({ payer, receiver, hold }: Story, held: bigint, paid: bigint) {
-  const parts: Record<string, bigint> = { held, hotel: paid, back: hold - held - paid };
-  for (const [k, v] of Object.entries(parts)) (document.querySelector('#money-bar .' + k) as HTMLElement).style.width = Number((v * 1000n) / hold) / 10 + '%';
-  $<HTMLDivElement>('money').hidden = false;
-  const who = (name: string) => 'the ' + (name === 'API' ? name : name.toLowerCase());
-  $<HTMLParagraphElement>('money-text').textContent = 'Of the ' + units(hold) + ': ' + units(held) + ' held (orange), ' + units(paid) + ' paid to ' + who(receiver) + ' (blue), ' + units(parts.back) + ' back with ' + who(payer) + ' (green).';
+/** Where the hold's money is, as a bar and three amounts. Without amounts (nothing read from the chain yet) it shows dashes. */
+function showMoney({ payer, receiver, hold }: Story, held?: bigint, paid?: bigint) {
+  const known = held !== undefined && paid !== undefined;
+  for (const [k, v] of Object.entries({ held, paid, back: known ? hold - held - paid : undefined })) {
+    document.querySelector<HTMLElement>('#money-bar .' + k)!.style.width = Number(((v ?? 0n) * 1000n) / hold) / 10 + '%';
+    document.querySelector('#money-amounts .' + k + ' dd')!.textContent = v === undefined ? '–' : units(v);
+  }
+  const who = (name: string) => (name === 'API' ? name : name.toLowerCase());
+  $('money-title').textContent = 'Where the ' + units(hold) + ' is now';
+  $('money-payer').textContent = who(payer);
+  $('money-receiver').textContent = who(receiver);
+  $('money').hidden = false;
+}
+
+/** The result sits below the choices: bring it into view, with the Run button still at the top, unless it already fits. */
+function revealResult() {
+  if ($('result').getBoundingClientRect().top + 400 <= window.innerHeight) return;
+  $('run-row').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function renderPayment(contractId: string, { p, n, scene, own }: Item): HTMLElement {
@@ -233,17 +244,17 @@ demoBtn.addEventListener('click', async () => {
   const balances = $<HTMLTableElement>('demo-balances');
   const rows = balances.tBodies[0];
   rows.replaceChildren();
-  balances.hidden = true;
-  $<HTMLDivElement>('money').hidden = true;
+  balances.hidden = false;
   const choice = { scenario: scenario(), bill: units(BigInt(Math.round(Number(bill.value) * 10)) * 1_000_000n), units: Number(jobUnits.value) };
   const story = choice.scenario === 'agent' ? STORY.agent : STORY.hotel;
   $('col-payer').textContent = story.payer;
   $('col-receiver').textContent = story.receiver;
+  showMoney(story);
+  revealResult();
   let start: bigint[] | null = null;
   const step = (label: string, ...v: bigint[]) => {
-    balances.hidden = false;
-    if (!start) start = v;
-    else showMoney(story, v[1] - start[1], v[2] - start[2]);
+    start ??= v;
+    showMoney(story, v[1] - start[1], v[2] - start[2]);
     rows.append(el('tr', {}, el('th', { scope: 'row' }, label), ...v.map((x) => el('td', {}, units(x)))));
   };
   const log = (text: string, hash?: string) => {

@@ -19,7 +19,7 @@ export const isPr4124 = (requirements) => Boolean(requirements && requirements.e
 export async function openPr4124(chain) {
   const wasm = await retryRead(() => chain.server.getContractWasmByContractId(PR4124_ESCROW));
   if (createHash('sha256').update(wasm).digest('hex') !== PR4124_WASM_SHA256) throw new Error('the PR #4124 escrow contract has changed; this module has to be checked against it again');
-  const client = await contract.Client.fromWasm(Buffer.from(wasm), { contractId: PR4124_ESCROW, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl });
+  const client = await contract.Client.fromWasm(Buffer.from(wasm), { contractId: PR4124_ESCROW, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, server: chain.server });
   return { spec: client.spec, errors: errorTable(client.spec) };
 }
 
@@ -64,7 +64,7 @@ const signerOf = (e) => { const c = credentialsOf(e); return c ? Address.fromScA
 /** Simulates a call from the operator's account and returns the entry that `who` has to sign, unsigned. */
 async function entryFor(chain, operator, [fn, args], who, errors) {
   const tx = await chain.build(operator, [Operation.invokeContractFunction({ contract: PR4124_ESCROW, function: fn, args })]);
-  const sim = await retryRead(() => chain.server.simulateTransaction(tx));
+  const sim = await chain.server.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(sim)) {
     const m = /Error\(Contract, #(\d+)\)/.exec(sim.error);
     throw new Error(fn + ' would fail: ' + (m && errors[m[1]] ? errors[m[1]].name : String(sim.error).split('\n')[0].slice(0, 200)));

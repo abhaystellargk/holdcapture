@@ -23,7 +23,7 @@ export async function agentPays({ chain, contractId, wasm, hc, operator, receive
     feeReceiver: undefined, feeBps: 0, pricePerUnit: UNIT_PRICE, maxHold: AGENT_HOLD,
   } as any);
   // the agent's own view of the contract: public data only, no operator key
-  const view = { client: await contract.Client.fromWasm(Buffer.from(wasm), { contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, publicKey: operator.publicKey() }) };
+  const view = { client: await contract.Client.fromWasm(Buffer.from(wasm), { contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, server: chain.server, publicKey: operator.publicKey() }) };
   const url = api.url + '/job?units=' + units;
   try {
     watch(async (path, status, body) => {

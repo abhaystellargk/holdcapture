@@ -4,7 +4,7 @@
 // (source, see lanes.mjs): then the operator signs its own auth entry and only the fee and sequence number are the source's.
 import { Address, Keypair, authorizeEntry, contract, Operation, rpc } from '@stellar/stellar-sdk';
 import { signOwnEntries, addressEntries } from './sign.mjs';
-import { rentOf, retryRead } from './chain.mjs';
+import { rentOf } from './chain.mjs';
 
 /** Error code + name table read from the contract spec (the /// doc lines). */
 export function errorTable(spec) {
@@ -34,6 +34,7 @@ export class HoldClient {
       contractId,
       networkPassphrase: chain.passphrase,
       rpcUrl: chain.cfg.rpcUrl,
+      server: chain.server,
       publicKey: source.publicKey(),
       signTransaction: signer.signTransaction,
     });
@@ -63,7 +64,7 @@ export class HoldClient {
   async call(method, args, signers = []) {
     // reclaim is the payer's own call; everything else needs the operator, whose envelope signature is not there from another source
     if (this.source !== this.operator && method !== 'reclaim') signers = [...signers, this.operator];
-    const tx = await retryRead(() => this.client[method](args)); // simulation only, nothing is sent yet
+    const tx = await this.client[method](args); // simulation only, nothing is sent yet
     const res = tx.result;
     if (res && typeof res.isErr === 'function' && res.isErr()) {
       return { ok: false, error: this.decode(res.unwrapErr()), tx };
@@ -102,10 +103,10 @@ export class HoldClient {
   }
 
   async paymentId(info) {
-    return Buffer.from((await retryRead(() => this.client.payment_id({ info }))).result).toString('hex');
+    return Buffer.from((await this.client.payment_id({ info })).result).toString('hex');
   }
   async getState(idHex) {
-    const tx = await retryRead(() => this.client.get_state({ id: Buffer.from(idHex, 'hex') }));
+    const tx = await this.client.get_state({ id: Buffer.from(idHex, 'hex') });
     return tx.result ?? null;
   }
 

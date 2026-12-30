@@ -40,7 +40,7 @@ const api = await createMeterApi({
   chain, facilitatorUrl: fac.url, contractId, operatorPub: operator.publicKey(), tokenId, payTo: receiver.publicKey(),
   feeReceiver: feeReceiver.publicKey(), pricePerUnit: 137_000n, maxHold: 5_000_000n,
 });
-const agent = { client: await contract.Client.fromWasm(wasm, { contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, publicKey: operator.publicKey() }) };
+const agent = { client: await contract.Client.fromWasm(wasm, { contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, server: chain.server, publicKey: operator.publicKey() }) };
 console.log(N + ' agents paying at once, ' + LANES + ' sending account(s), contract ' + contractId + ', ' + new Date().toISOString());
 const t0 = Date.now();
 const runs = await Promise.allSettled(payers.map((payer) => payForJob({ chain, hold: agent, payer, url: api.url + '/job?units=10', limits: { asset: tokenId, maxAmount: 5_000_000n } })));

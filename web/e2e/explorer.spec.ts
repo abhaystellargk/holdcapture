@@ -187,13 +187,14 @@ test('keyboard focus is visible on every kind of control, also in high contrast 
   }
 });
 
-async function run(page: any, option: RegExp, done: string) {
+/** done: held by the contract, paid to the receiver, with the payer. */
+async function run(page: any, option: RegExp, done: string[]) {
   await page.getByRole('radio', { name: option }).check();
   await page.getByRole('button', { name: 'Run demo payment' }).click();
   const log = page.getByRole('list', { name: 'Demo progress' });
   await expect(log).toContainText(/Done\. Reloading|Demo stopped/, { timeout: 150_000 });
   await expect(log).not.toContainText('Demo stopped');
-  await expect(page.locator('#money-text')).toContainText(done);
+  await expect(page.locator('#money-amounts dd')).toHaveText(done);
   await expect(page.getByRole('button', { name: 'Run demo payment' })).toBeEnabled();
   return log;
 }
@@ -201,12 +202,12 @@ async function run(page: any, option: RegExp, done: string) {
 test('demo mode: cheating is blocked four times, then a second run with another bill reuses the accounts', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('./');
-  const log = await run(page, /tries to cheat/, '0.00 held (orange), 0.00 paid to the hotel (blue), 5.00 back');
+  const log = await run(page, /tries to cheat/, ['0.00', '0.00', '5.00']);
   for (const e of ['ExceedsCapturable', 'NotFound', 'FeeOutOfBounds', 'HostAuthError']) await expect(log).toContainText(e);
   await page.getByRole('radio', { name: /guest checks out/ }).check();
   await page.getByRole('slider', { name: 'Final bill' }).fill('5');
   await expect(page.locator('#bill-out')).toHaveText('charge 5.00, return 0.00');
-  await run(page, /guest checks out/, 'Of the 5.00: 0.00 held (orange), 5.00 paid to the hotel (blue), 0.00 back');
+  await run(page, /guest checks out/, ['0.00', '5.00', '0.00']);
   await expect(log).toContainText('Same throwaway accounts');
 });
 
@@ -218,7 +219,7 @@ test('demo mode: an AI agent pays by use through the real x402 code, and a used 
   await page.getByRole('radio', { name: /AI agent pays by use/ }).check();
   await expect(page.locator('#bill-row')).toBeHidden();
   await expect(page.locator('#units-out')).toHaveText('10 units: charge 0.137, return 0.363');
-  const log = await run(page, /AI agent pays by use/, 'Of the 0.50: 0.00 held (orange), 0.137 paid to the API (blue), 0.363 back with the agent (green).');
+  const log = await run(page, /AI agent pays by use/, ['0.00', '0.137', '0.363']);
   await expect(log).toContainText('402 Payment Required');
   await expect(log).toContainText('The API delivered the result');
   await expect(log).toContainText('Blocked: the same payment sent a second time (AlreadyCollected)');
@@ -254,10 +255,40 @@ test("loading another contract removes the previous contract's payments at once"
 test('demo mode: when the hotel disappears the guest takes the hold back alone', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('./');
-  const log = await run(page, /hotel disappears/, '0.00 held (orange), 0.00 paid to the hotel (blue), 5.00 back');
+  const log = await run(page, /hotel disappears/, ['0.00', '0.00', '5.00']);
   await expect(page.locator('#bill-row')).toBeHidden();
   await expect(page.locator('#units-row')).toBeHidden();
   await expect(log).toContainText('NotYetExpired');
   await expect(log).toContainText('The guest took the 5.00 back');
   await expect(log).toContainText('tries to charge');
+});
+
+test('pressing Run brings the money bar and the log into view, at laptop and phone size', async ({ page }) => {
+  await page.route('https://friendbot.stellar.org/**', () => {}); // never answers: only the first seconds matter here
+  for (const [width, height] of [[1366, 900], [375, 812]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Run demo payment' }).click();
+    await expect(page.locator('#money-amounts dd')).toHaveText(['–', '–', '–']);
+    await expect(page.locator('#money')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('list', { name: 'Demo progress' }).locator('li').first()).toBeInViewport({ ratio: 1 });
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([]);
+  }
+});
+
+test('demo mode: a busy network ("queue full", TRY_AGAIN_LATER) is waited out, not reported as a failure', async ({ page }) => {
+  test.setTimeout(240_000);
+  const refused = { simulateTransaction: 0, sendTransaction: 0 };
+  await page.route('https://soroban-testnet.stellar.org/**', async (r) => {
+    const req = r.request().postDataJSON();
+    const method = req?.method as keyof typeof refused;
+    if (!(method in refused) || refused[method] >= 6) return r.continue();
+    refused[method]++;
+    if (refused[method] % 2 === 0) return r.continue(); // every other call, so each kind of step meets a refusal
+    const busy = method === 'sendTransaction' ? { result: { status: 'TRY_AGAIN_LATER', hash: '0'.repeat(64), latestLedger: 1, latestLedgerCloseTime: '1' } } : { error: { code: -32603, message: 'preflight queue full; retry later' } };
+    await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ jsonrpc: '2.0', id: req.id, ...busy }) });
+  });
+  await page.goto('./');
+  await run(page, /guest checks out/, ['0.00', '2.00', '3.00']);
+  expect(refused).toEqual({ simulateTransaction: 6, sendTransaction: 6 });
 });

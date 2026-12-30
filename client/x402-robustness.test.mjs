@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Keypair, StrKey } from '@stellar/stellar-sdk';
-import { Chain, isTransient, retryRead } from './chain.mjs';
+import { Keypair, StrKey, rpc } from '@stellar/stellar-sdk';
+import { Chain, PatientServer, isTransient, retryRead } from './chain.mjs';
 import { createFacilitator } from '../x402/facilitator.mjs';
 import { createMeterApi } from '../x402/meter-api.mjs';
 import { checkLimits } from '../x402/agent.mjs';
@@ -111,19 +111,43 @@ test('meter API still voids, and withholds the result, when the facilitator drop
   assert.equal(r.calls.at(-1), '/void');
 });
 
-test('submit resends when the network says TRY_AGAIN_LATER, and gives up with a clear error', async () => {
+const queueFull = { code: -32603, message: 'preflight queue full; retry later' }; // as the testnet RPC sent it on 29 Dec
+
+/** A chain whose RPC server gives these replies in turn (an object without status is thrown), repeating the last one. */
+function flaky(t, method, replies) {
   const chain = new Chain({ rpcUrl: 'https://rpc.invalid', passphrase: 'x' });
-  chain.resendMs = 0;
-  const replies = ['TRY_AGAIN_LATER', 'TRY_AGAIN_LATER', 'PENDING'];
-  let sends = 0;
-  chain.server = {
-    sendTransaction: async () => ({ status: replies[Math.min(sends++, replies.length - 1)], hash: 'h' }),
-    getTransaction: async () => ({ status: 'SUCCESS', resultXdr: { feeCharged: '100' } }),
-  };
+  chain.server.waitMs = chain.server.resendMs = 0;
+  return { chain, mock: t.mock.method(rpc.Server.prototype, method, async () => {
+    const r = replies.length > 1 ? replies.shift() : replies[0];
+    if (!r.status) throw r;
+    return r;
+  }).mock };
+}
+
+test('a transaction the network did not take is sent again, and giving up has a clear error', async (t) => {
+  t.mock.method(rpc.Server.prototype, 'getTransaction', async () => ({ status: 'SUCCESS', resultXdr: { feeCharged: '100' } }));
+  const { chain, mock } = flaky(t, 'sendTransaction', [{ status: 'TRY_AGAIN_LATER', hash: 'h' }, queueFull, { status: 'PENDING', hash: 'h' }]);
   assert.equal((await chain.submit({}, [], 'pay')).hash, 'h');
-  assert.equal(sends, 3);
-  chain.server.sendTransaction = async () => ({ status: 'TRY_AGAIN_LATER', hash: 'h' });
-  await assert.rejects(chain.submit({}, [], 'pay'), /pay: the network is busy/);
+  assert.equal(mock.callCount(), 3);
+  const late = flaky(t, 'sendTransaction', [{ status: 'TRY_AGAIN_LATER', hash: 'h' }, { status: 'DUPLICATE', hash: 'h' }]);
+  assert.equal((await late.chain.server.sendTransaction({})).status, 'PENDING');
+  await assert.rejects(flaky(t, 'sendTransaction', [queueFull]).chain.submit({}, [], 'pay'), /the network is busy/);
+});
+
+test('a transaction is never sent again when the network may have taken it, or refused it', async (t) => {
+  const lost = flaky(t, 'sendTransaction', [new TypeError('fetch failed')]);
+  await assert.rejects(lost.chain.server.sendTransaction({}), /fetch failed/);
+  assert.equal(lost.mock.callCount(), 1);
+  const refused = flaky(t, 'sendTransaction', [{ status: 'ERROR' }]);
+  await assert.rejects(refused.chain.submit({}, [], 'pay'), /pay: send rejected/);
+  assert.equal(refused.mock.callCount(), 1);
+});
+
+test('contract clients wait out a full simulation queue too', async (t) => {
+  const { chain, mock } = flaky(t, 'simulateTransaction', [queueFull, queueFull, { status: 'done' }]);
+  assert.ok(chain.server instanceof PatientServer);
+  assert.equal((await chain.server.simulateTransaction({})).status, 'done');
+  assert.equal(mock.callCount(), 3);
 });
 
 test('reads are retried on connection and server errors only', async () => {
@@ -134,6 +158,7 @@ test('reads are retried on connection and server errors only', async () => {
   assert.equal(n, 1);
   assert.equal(isTransient({ response: { status: 503 } }), true);
   assert.equal(isTransient({ status: 404 }), false);
+  assert.equal(isTransient(queueFull), true);
 });
 
 test('meter API CLI rejects a fee above the signed maximum before touching the network', () => {

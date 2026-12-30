@@ -30,13 +30,16 @@ export function rentOf(res) {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** True for failures worth retrying: no connection, a timeout, rate limiting or a server error. */
+/** True for failures worth retrying: no connection, a timeout, rate limiting, a full queue or a server error. */
 export function isTransient(e) {
   const status = e && (e.status || (e.response && e.response.status));
   if (status) return status === 429 || status >= 500;
   const text = [e && e.code, e && e.message, e && e.cause && e.cause.code].join(' ');
-  return /fetch failed|network error|socket|timeout|ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|UND_ERR/i.test(text);
+  return /fetch failed|network error|socket|timeout|ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|UND_ERR/i.test(text) || queueFull(e);
 }
+
+/** The RPC server turned the request away unprocessed, e.g. "preflight queue full; retry later". */
+const queueFull = (e) => /queue full/i.test(String(e && e.message));
 
 /** Retries a READ-ONLY call on transient failures. Never wrap something that sends a transaction. */
 export async function retryRead(fn, tries = 4, waitMs = 800) {
@@ -47,6 +50,35 @@ export async function retryRead(fn, tries = 4, waitMs = 800) {
       if (i >= tries || !isTransient(e)) throw e;
       await sleep(waitMs * i);
     }
+  }
+}
+
+/**
+ * The RPC server as every Chain and contract client uses it: reads are retried on transient failures. A transaction is sent
+ * again only when the network said it did not take it (TRY_AGAIN_LATER or a full queue). That is safe: it is the same
+ * signed envelope, with one hash and one sequence number, so it can land only once.
+ */
+export class PatientServer extends rpc.Server {
+  waitMs = 800;
+  resendMs = 2000;
+
+  getAccount(...a) { return retryRead(() => super.getAccount(...a), 5, this.waitMs); }
+  getTransaction(...a) { return retryRead(() => super.getTransaction(...a), 5, this.waitMs); }
+  getLatestLedger(...a) { return retryRead(() => super.getLatestLedger(...a), 5, this.waitMs); }
+  simulateTransaction(...a) { return retryRead(() => super.simulateTransaction(...a), 5, this.waitMs); }
+
+  async sendTransaction(tx) {
+    for (let i = 0; i <= 10; i++) {
+      if (i) await sleep(this.resendMs);
+      try {
+        const sent = await super.sendTransaction(tx);
+        // a resend can find the first copy accepted after all: then it is simply pending
+        if (sent.status !== 'TRY_AGAIN_LATER') return i && sent.status === 'DUPLICATE' ? { ...sent, status: 'PENDING' } : sent;
+      } catch (e) {
+        if (!queueFull(e)) throw e;
+      }
+    }
+    throw new Error('the network is busy, transaction not accepted');
   }
 }
 
@@ -62,8 +94,7 @@ export class Chain {
   constructor(cfg = TESTNET) {
     this.cfg = cfg;
     this.passphrase = cfg.passphrase;
-    this.server = new rpc.Server(cfg.rpcUrl);
-    this.resendMs = 2000;
+    this.server = new PatientServer(cfg.rpcUrl);
   }
 
   async health() {
@@ -87,7 +118,7 @@ export class Chain {
   }
 
   async build(sourcePub, ops, { fee = '100000', timeout = 120 } = {}) {
-    const acct = await retryRead(() => this.server.getAccount(sourcePub));
+    const acct = await this.server.getAccount(sourcePub);
     const b = new TransactionBuilder(acct, { fee, networkPassphrase: this.passphrase }).setTimeout(timeout);
     for (const op of ops) b.addOperation(op);
     return b.build();
@@ -95,7 +126,7 @@ export class Chain {
 
   async waitTx(hash, tries = 60) {
     for (let i = 0; i < tries; i++) {
-      const r = await retryRead(() => this.server.getTransaction(hash));
+      const r = await this.server.getTransaction(hash);
       if (r.status !== 'NOT_FOUND') return r;
       await sleep(1000);
     }
@@ -105,13 +136,7 @@ export class Chain {
   /** Sign with every keypair, send, wait. Returns { hash, fee (stroops, bigint), res }. Throws on failure. */
   async submit(tx, signers, label) {
     for (const kp of signers) tx.sign(kp);
-    let sent = await this.server.sendTransaction(tx);
-    // TRY_AGAIN_LATER means it was not queued; the same envelope is safe to send again (one sequence number, one hash)
-    for (let i = 1; sent.status === 'TRY_AGAIN_LATER' && i <= 10; i++) {
-      await sleep(this.resendMs);
-      sent = await this.server.sendTransaction(tx);
-    }
-    if (sent.status === 'TRY_AGAIN_LATER') throw new Error(label + ': the network is busy, transaction not accepted');
+    const sent = await this.server.sendTransaction(tx);
     if (sent.status === 'ERROR') throw new Error(label + ': send rejected (' + JSON.stringify(sent.errorResult && sent.errorResult.result) + ')');
     const res = await this.waitTx(sent.hash);
     if (res.status !== 'SUCCESS') throw new Error(label + ': ' + res.status + ' ' + sent.hash);
@@ -138,7 +163,7 @@ export class Chain {
         if (readWrite) b.setReadWrite(readWrite);
         tx = TransactionBuilder.cloneFrom(tx, { fee: tx.fee, sorobanData: b.build() }).build();
       }
-      const sim = await retryRead(() => this.server.simulateTransaction(tx));
+      const sim = await this.server.simulateTransaction(tx);
       if (rpc.Api.isSimulationError(sim)) throw new Error(label + ': simulation failed: ' + sim.error);
       if (rpc.Api.isSimulationRestore(sim) && attempt === 0) {
         const pre = sim.restorePreamble;
@@ -169,7 +194,7 @@ export class Chain {
   /** SEP-41 balance(id) via read-only simulation (works for G and C addresses). */
   async tokenBalance(tokenId, who, sourcePub) {
     const tx = await this.build(sourcePub, [Operation.invokeContractFunction({ contract: tokenId, function: 'balance', args: [new Address(who).toScVal()] })]);
-    const sim = await retryRead(() => this.server.simulateTransaction(tx));
+    const sim = await this.server.simulateTransaction(tx);
     if (rpc.Api.isSimulationError(sim)) throw new Error('balance simulation failed: ' + sim.error);
     return BigInt(scValToNative(sim.result.retval));
   }

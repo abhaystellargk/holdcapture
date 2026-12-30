@@ -33,7 +33,7 @@ export async function servePaidApi({ holds, payTo, maxHold, run, path = '/', des
 export async function payAndFetch(url, { payer, token, maxAmount, decimals = 7, contractId = TESTNET_CONTRACT, chain = new Chain(TESTNET) }) {
   const wasm = await readFile(new URL('../wasm/hold_capture.wasm', import.meta.url));
   // simulated with the operator as the invoker; only its public key is needed
-  const hold = async (requirements) => ({ client: await contract.Client.fromWasm(wasm, { contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, publicKey: requirements.extra.operator }) });
+  const hold = async (requirements) => ({ client: await contract.Client.fromWasm(wasm, { contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, server: chain.server, publicKey: requirements.extra.operator }) });
   const r = await payForJob({ chain, hold, payer, url, limits: { asset: token, maxAmount: toUnits(maxAmount, decimals) } });
   return { status: r.status, body: r.body, payment: r.paymentResponse };
 }

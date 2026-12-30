@@ -7,7 +7,7 @@ on:
       job:
         description: Which checks to run
         type: choice
-        options: [all, clean-clone, safari, screen-reader]
+        options: [all, clean-clone, rust, safari, screen-reader]
         default: all
 permissions:
   contents: read
@@ -33,6 +33,20 @@ jobs:
       - run: node demo.mjs --fast
       - run: npm run sdk:check
       - run: npm run x402:check
+
+  rust:
+    if: inputs.job == 'all' || inputs.job == 'rust'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: cargo fetch   # once, with network; the offline demo then runs the Rust tests too
+      - run: cargo test --release
+      - run: node demo.mjs --offline
 
   safari:
     if: inputs.job == 'all' || inputs.job == 'safari'

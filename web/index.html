@@ -48,7 +48,7 @@
           <input type="range" id="units" min="1" max="36" step="1" value="10">
           <span id="units-out">10 units: charge 0.137, return 0.363</span>
         </div>
-        <div class="row">
+        <div class="row" id="run-row">
           <button type="button" id="demo-btn" class="primary" disabled>Run demo payment</button>
           <label class="check"><input type="checkbox" id="use-freighter" disabled> Use Varial (formerly Freighter) as the payer (optional)</label>
         </div>
@@ -58,17 +58,20 @@
           <a href="https://github.com/abhaystellargk/holdcapture/tree/main/x402">x402 code</a>, all running in this tab. They pass
           messages in memory here; <code>npm run x402:check</code> runs them as separate web servers.</p>
         <div id="result">
-          <div>
-            <div id="money" hidden>
-              <div id="money-bar" aria-hidden="true"><span class="held"></span><span class="hotel"></span><span class="back"></span></div>
-              <p id="money-text" class="help"></p>
-            </div>
-            <table id="demo-balances" hidden>
-              <caption>Balances read from the chain after each step</caption>
-              <thead><tr><th scope="col">Step</th><th scope="col" id="col-payer">Guest</th><th scope="col">Held by contract</th><th scope="col" id="col-receiver">Hotel</th></tr></thead>
-              <tbody></tbody>
-            </table>
+          <div id="money" hidden>
+            <p id="money-title"></p>
+            <div id="money-bar" aria-hidden="true"><span class="held"></span><span class="paid"></span><span class="back"></span></div>
+            <dl id="money-amounts">
+              <div class="held"><dt>Held by the contract</dt><dd></dd></div>
+              <div class="paid"><dt>Paid to the <span id="money-receiver"></span></dt><dd></dd></div>
+              <div class="back"><dt>With the <span id="money-payer"></span></dt><dd></dd></div>
+            </dl>
           </div>
+          <table id="demo-balances" hidden>
+            <caption>Balances read from the chain after each step</caption>
+            <thead><tr><th scope="col">Step</th><th scope="col" id="col-payer">Guest</th><th scope="col">Held by contract</th><th scope="col" id="col-receiver">Hotel</th></tr></thead>
+            <tbody></tbody>
+          </table>
           <ol id="demo-log" aria-live="polite" aria-label="Demo progress"></ol>
         </div>
       </section>

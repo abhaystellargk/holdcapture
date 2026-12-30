@@ -69,7 +69,7 @@ export class Holds {
       refund_expiry: BigInt(Math.max(now + refundWithin, captureBy)), min_fee_bps: 0, max_fee_bps: maxFeeBps, fee_receiver: feeReceiver,
       salt: BigInt('0x' + Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(6))).toString('hex')),
     };
-    const tx = await retryRead(() => this.client.client.authorize({ info, amount: units }));
+    const tx = await this.client.client.authorize({ info, amount: units });
     if (tx.result && tx.result.isErr && tx.result.isErr()) throw new HoldError(this.client.decode(tx.result.unwrapErr()));
     const entries = addressEntries(tx);
     if (entries.length !== 1) throw new Error('expected one entry for the customer to sign, got ' + entries.length);
@@ -175,7 +175,7 @@ export async function signHold(request, signer, { token, maxAmount, receiver, co
   const shown = JSON.stringify(infoToJson(info), Object.keys(infoToJson(info)).sort());
   const signed = infoToJson({ ...signedInfo, fee_receiver: signedInfo.fee_receiver ?? null });
   if (JSON.stringify(signed, Object.keys(signed).sort()) !== shown || signedAmount !== amount) no('the signed terms differ from the terms shown');
-  const latest = (await retryRead(() => chain.server.getLatestLedger())).sequence;
+  const latest = (await chain.server.getLatestLedger()).sequence;
   const left = Number(info.pre_approval_expiry) - (await chain.ledgerTime());
   if (left <= 0) no('the request has expired');
   const sign = signer instanceof Keypair ? signer : async (preimage) => {

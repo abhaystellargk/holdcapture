@@ -104,7 +104,7 @@ async function main() {
   check('unpaid GET /job -> 402 with paymentFlow "escrow"', unpaid.status === 402 && flow === 'escrow', 'HTTP ' + unpaid.status + ', paymentFlow=' + flow);
 
   const wasm = readFileSync(join(ROOT, 'wasm/hold_capture.wasm'));
-  const agentHold = { client: await contract.Client.fromWasm(wasm, { contractId: fh.contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, publicKey: fh.operator }) };
+  const agentHold = { client: await contract.Client.fromWasm(wasm, { contractId: fh.contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, server: chain.server, publicKey: fh.operator }) };
 
   const price = BigInt(ah.pricePerUnit);
   const feeBps = 100n;

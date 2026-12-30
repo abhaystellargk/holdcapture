@@ -15,7 +15,7 @@ export async function sceneE(ctx) {
     payTo: receiver.publicKey(), feeReceiver: feeRecv.publicKey(), pricePerUnit: U('0.0137'), maxHold: U('0.50'),
   });
   // the agent has only public data: an spec-aware client whose simulated invoker is the operator (no keys)
-  const agentHold = { client: await contract.Client.fromWasm(wasm, { contractId: C, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, publicKey: operator.publicKey() }) };
+  const agentHold = { client: await contract.Client.fromWasm(wasm, { contractId: C, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, server: chain.server, publicKey: operator.publicKey() }) };
   const limits = { asset: tok.tokenId, maxAmount: U('0.50') }; // the agent's own cap, whatever the server asks for
   try {
     const sup = await (await fetch(fac.url + '/supported')).json();
