@@ -1,0 +1,35 @@
+Retries on a busy network, and the live page's result view, 30 Dec 2026 (Windows 11, Node 24.22.3). Code: commit 339b23e.
+
+== The fault ==
+29 Dec: 1 of 23 WebKit tests failed on the published page. The testnet RPC answered a simulation with
+"preflight queue full; retry later", and the page stopped with "Demo stopped: preflight queue full; retry later".
+Nine test programs were using testnet at that moment. Two reruns passed.
+Two gaps in the code: that message did not count as temporary, and calls made inside the Stellar SDK's contract client
+(every send in the web demo, and some reads) were not retried at all, so one TRY_AGAIN_LATER would also have stopped it.
+
+== The fix (client/chain.mjs, PatientServer) ==
+All chain and contract calls now go through one server class. Reads are retried on temporary failures. A transaction is sent
+again only when the network said it did not take it (TRY_AGAIN_LATER or a full queue), as the same signed envelope, so it can
+land only once. A lost connection while sending is still not retried. The contract and its WASM are unchanged.
+
+== The live page ==
+Pressing Run scrolls the result into view. The money bar comes first, larger, with three amounts: held, paid, with the payer.
+
+== Tests ==
+Node: 64/64 (3 tests on this, one of them replacing an older one).
+Browsers, 25 tests each, against the new build: Chromium 25 passed, Firefox 25 passed, WebKit 23 passed and 2 skipped.
+- New: with three simulations refused as "queue full" and three sends answered TRY_AGAIN_LATER, a payment still finishes 0.00 / 2.00 / 3.00.
+- New: after Run, the money bar and the log are inside the window at 1366x900 and 375x812, with no axe violations.
+
+== Clean clone of 339b23e from GitHub ==
+npm ci: 0 vulnerabilities. node demo.mjs --offline: PASS (64/64 Node tests; no Rust on this machine).
+node demo.mjs: exit 0, RESULT: PASS, 207 s on its own (demo-run-16-cleanclone.txt).
+Side by side, the version before this change took 223 s and this one 214 s, so the retries do not slow it down.
+x402:check 10/10. x402:pr4124 PASS. sdk:check PASS.
+
+== Rust, same clean clone, on this Windows machine (Rust 1.100.1, x86_64-pc-windows-gnu, installed 30 Dec) ==
+cargo test --release: 67 passed, 0 failed. node demo.mjs --offline with cargo present: 67 Rust + 64 Node, OFFLINE RESULT: PASS.
+This GNU toolchain has no working dlltool of its own and its debug build exports too many names, so both runs used local
+settings that are not in the repo: -Cdlltool=<a wrapper around rust-lld /lib>, and for the debug build also
+-Clink-arg=-Wl,--exclude-all-symbols. The source was unchanged. CI on Linux needs neither setting.
+A GitHub job for the release tests (platforms.yml, job "rust") was started twice; both runs stayed queued and were cancelled.

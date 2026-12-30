@@ -1,15 +1,41 @@
 # HoldCapture
 
-**Hold up to $100, charge the $63.20 actually owed, and the other $36.80 goes back in seconds.**
-Card-style holds for stablecoins on Stellar (Soroban), for hotels, fuel, deliveries and AI agents that pay for metered work.
+**An AI agent signs for at most $0.50, the job costs $0.137, and the other $0.363 comes back in seconds.**
+Escrow with partial capture, refunds and an exit for the payer, for stablecoins on Stellar (Soroban). It is not a paywall with a price per request: the payer approves a maximum and pays only what the work cost.
 
 ### ▶ [Run a live payment in your browser](https://abhaystellargk.github.io/holdcapture/) (testnet, one click, about 45 seconds, nothing to install)
 
-[<img src="docs/images/live-payment.png" width="640" alt="The live page after a payment: a hotel holds 5.00, charges 2.00 and the other 3.00 goes back to the guest, with balances read from the chain after each step">](https://abhaystellargk.github.io/holdcapture/)
+[<img src="docs/images/live-payment.png" width="640" alt="The live page after a payment: an AI agent's hold of 0.50, of which 0.137 is paid to the API and 0.363 is back with the agent, with balances read from the chain after each step">](https://abhaystellargk.github.io/holdcapture/)
 
 Or [run every scenario and attack yourself](#how-to-run) with three commands; you need only Node.
 
-**Build with it** ([quickstart](docs/QUICKSTART.md)): `npm install github:abhaystellargk/holdcapture`
+**What an agent risks.** The contract enforces what the agent signed: the maximum, the receiver, the token, the fee limit and the deadlines. Before signing, the agent code also refuses a hold that is above its own limit, in another token, on another contract or locked for too long. These limits apply to each hold; there is no total budget across holds.
+
+**What is different from a plain transfer**
+- **One signature** covers both the hold and the token pull. The operator sends the hold, the charges and the return, and pays their network fees.
+- **No admin key** and no upgrade. Held money can go only to the payer, the receiver and the fee receiver the payer signed for.
+- **The payer gets out alone.** If the operator disappears, the payer takes the hold back after a deadline.
+- **x402 `auth-capture` servers** you can run: an agent, a metered API and a facilitator.
+- **An adapter for the other Stellar proposal**, [x402 PR #4124](https://github.com/x402-foundation/x402/pull/4124) (escrow flow only).
+
+**Toward pay per token.** A hold can be captured in parts, so an API can charge in steps while it works. Each charge is a transaction (about 5 s and 0.0014 XLM), so it suits batches of tokens, not single ones, and no token meter is included.
+
+**Fees.** Hold, charge and return cost about 0.12 XLM together with a 30-day refund window ([measured on testnet](docs/evidence/fees.md); storage rent varies), about $0.01 at $0.11 per XLM (30 Dec 2026), whatever the amount. A US card payment at [Stripe's list price](https://stripe.com/pricing), 2.9% + $0.30, costs $2.13 on $63.20. That price also covers processing and disputes, which HoldCapture does not.
+
+> **Status:** Stellar Hacks: Full Orbit entry. **Testnet only, unaudited.** Not the first or only auth-capture proposal for Stellar: see [prior art](#prior-art-no-claim-of-being-first).
+> Every claim is tracked in [docs/VERIFICATION.md](docs/VERIFICATION.md), including what failed or was not tested. CI rebuilt the [v0.2.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.2.0) WASM with the same hash as the deployed one.
+
+## Who it is for
+| Buyer | Problem today | With a hold |
+|---|---|---|
+| **API seller**, billing agents by use | The cost is known only after the job ran, so someone takes the risk | Hold 0.50, do the job, charge 0.137, return 0.363 ([paid API in the quickstart](docs/QUICKSTART.md#bill-any-api-by-usage-x402)) |
+| **Hotel**, rental or fuel | A plain stablecoin transfer has no hold, partial charge or release | Hold 100, charge 63.20 at checkout, return 36.80 |
+| **Marketplace** or payment provider | The buyer has to trust the platform with the money | Seller and fee limit are signed by the buyer, refunds have a window, one hold per seller |
+
+Demand on Stellar is unproven. The pattern is proven elsewhere: the same authorize and capture flow [powers Shopify's USDC checkout on Base](https://www.base.org/blog/commerce-payments-protocol).
+
+## Build with it
+`npm install github:abhaystellargk/holdcapture` ([quickstart](docs/QUICKSTART.md))
 ```js
 const holds = await connectHolds({ operator, token });              // shared testnet contract, nothing to deploy
 const request = await holds.request({ payer, receiver, amount: '100' });
@@ -17,21 +43,6 @@ const authorization = await signHold(request, wallet, { token, maxAmount: '100' 
 const hold = await holds.place(request, authorization);
 await holds.settle(hold, '63.20');                                  // charge 63.20, return 36.80
 ```
-
-- **One signature.** The payer signs once for both the hold and the token transfer. The operator submits everything and pays every fee.
-- **Funds can't be redirected.** Held money can go only to the payer, the receiver and the fee receiver the payer signed for. There is no admin key and no upgrade.
-- **An exit for the payer.** If the operator disappears, the payer takes the hold back after a deadline.
-- **Works for AI agents.** A runnable x402 `auth-capture` server holds 0.50, captures the 0.137 a job cost and voids the rest. Pick "An AI agent pays by use" on the live page.
-- **Checkable.** The [v0.2.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.2.0) WASM was rebuilt by CI with the same hash as the deployed one. Every claim is tracked in [docs/VERIFICATION.md](docs/VERIFICATION.md), including what failed or was not tested.
-
-> **Status:** Stellar Hacks: Full Orbit entry. **Testnet only, unaudited.** Not the first or only auth-capture proposal for Stellar: see [prior art](#prior-art-no-claim-of-being-first).
-
-## Who it is for
-- **APIs billed by use, and the AI agents that call them.** The cost of a model or tool call is known only after it ran. The agent holds up to 0.50, the API does the job, charges 0.137 and returns 0.363. Nobody works unpaid and nobody overpays.
-- **Hotels, rentals, fuel and deliveries.** They hold an amount on a card today. A plain stablecoin transfer on Stellar has no hold, partial charge or release.
-- **Marketplaces and payment providers.** Terms and fee limits are signed by the payer, refunds have a window, and the payer can always get an abandoned hold back.
-
-Demand on Stellar is unproven. The pattern is proven elsewhere: the same authorize and capture flow [powers Shopify's USDC checkout on Base](https://www.base.org/blog/commerce-payments-protocol).
 
 ## How it works
 ```mermaid
@@ -68,7 +79,7 @@ You need **Node.js 22.12 or newer** and internet access to Stellar testnet. No R
 ```
 git clone https://github.com/abhaystellargk/holdcapture && cd holdcapture
 npm ci
-node demo.mjs
+node demo.mjs        # 3 to 4 minutes
 ```
 
 It runs five scenes on testnet: a hotel hold, a refund, an abandoned hold, attacks that must fail, and an AI agent paying a metered API over x402.
@@ -76,14 +87,19 @@ It ends with expected and actual balances and `RESULT: PASS`. Exit code **0** me
 
 | Also | Command |
 |---|---|
-| Tests only, no network | `node demo.mjs --offline` |
+| Tests only, no network. Runs the Rust tests too if you have Rust; they need `cargo fetch` once first | `node demo.mjs --offline` |
 | x402 agent, API and facilitator as separate servers | `npm run x402:check` |
 | The same against the other Stellar proposal's contract | `npm run x402:pr4124` |
 | Developer kit against testnet | `npm run sdk:check` |
 
+`package.json` overrides `axios` to 1.22.0 because Stellar SDK 17.5.0 pins 1.20.0, which `npm audit` flags as a high-severity risk.
+
 Options, server settings, official testnet USDC, fees and Rust checks: [docs/RUNNING.md](docs/RUNNING.md).
 
-### Verify on testnet (latest verified run)
+### Verify on testnet
+**Shared contract**, used by the live page and the developer kit: [`CCZI6U6XRTBA5PE4N64EDEQ5JWMWROWGFALOQ5S3DIPKPUUUBZ5LTBLV`](https://stellar.expert/explorer/testnet/contract/CCZI6U6XRTBA5PE4N64EDEQ5JWMWROWGFALOQ5S3DIPKPUUUBZ5LTBLV).
+It runs the same WASM; the kit checks the hash before using it.
+
 From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/demo-run-14.txt), WASM sha256 `7dbd2d5e…4624`):
 - **HoldCapture contract:** [`CCDN4GEQITUZQWJDF2CLPIVNJMPIFAF37UE4UJGJWUILH3DDHCKGQ4BM`](https://stellar.expert/explorer/testnet/contract/CCDN4GEQITUZQWJDF2CLPIVNJMPIFAF37UE4UJGJWUILH3DDHCKGQ4BM)
 - **Scene A — authorize (100.00 hold):** [`e48fcecf…aabe5a`](https://stellar.expert/explorer/testnet/tx/e48fcecfed188733d51b8272661299d25ba0831c3a39a8c313931681b1aabe5a)
@@ -100,7 +116,7 @@ From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/dem
 | Working product | `node demo.mjs` from a clean clone with only Node; standalone `npm run facilitator` + `npm run meter-api`; official testnet USDC SAC check; balances asserted; exit codes; explorer links; offline mode; explorer | VERIFICATION #12, #21; docs/evidence/demo-run-14.txt, x402-standalone-testnet.txt, testnet-usdc-check.txt, independent-run*.md; e2e-run-3.txt |
 | Innovation | A Soroban auth-capture lifecycle where one payer signature covers both the intent and the token pull; runnable Stellar x402 `auth-capture` services (`paymentFlow: "escrow"`), contrasted transparently against upstream open PR #4124, Rail402 `upto`, and Stellar `exact` | docs/x402-auth-capture-stellar.md; Scene E + standalone HTTP servers; docs/evidence/prior-art-check.md, day1-auth-gate.txt |
 | Market fit | Same authorize/capture pattern powering Shopify USDC checkout on Base; usage-billed AI APIs, travel/hospitality holds, marketplace escrow; verified official testnet USDC SAC compatibility; Varial (formerly Freighter) integration via `@stellar/freighter-api` | docs/evidence/prior-art-check.md, testnet-usdc-check.txt |
-| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 62 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
+| Code quality | Immutable intent, typed errors 1–21, 67 Rust tests + 64 Node tests, property tests, 30-min fuzzing (47,668 runs / 0 crashes), 98.71% coverage, 0 missed mutants, Scout clean, WASM budget | VERIFICATION #1–11, #22–25; docs/evidence/test-v2.txt, proptest.txt, fuzz-1800s.txt, coverage-v2.txt, mutants-v4.txt, scout-report-v2.md, budget-v2.txt, check-v5.txt |
 
 ## Limitations
 - **Testnet only and unaudited.** Do not use it with real money.
@@ -108,6 +124,7 @@ From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/dem
 - The x402 binding is an unofficial draft. HoldCapture's own format is **not interoperable** with the open upstream proposal; an adapter supports that proposal's escrow flow only.
 - A paid job takes about 15 s: hold, charge and return are three transactions.
 - The payer needs a small XLM balance and a token trustline. A token issuer can freeze or claw back funds.
+- The generated TypeScript bindings in `web/bindings` pin `@stellar/stellar-sdk` ^16.0.1, while the client and the live page use 17.5.0.
 - The real Varial (formerly Freighter) extension passed a [manual test](docs/freighter-manual-test.md) in Edge on Windows only.
 - **Not tested:** VoiceOver, and use by a blind person.
 
@@ -146,7 +163,7 @@ Sources, dates and other projects: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
 ## Disclosure
 - **AI assistance:** this entry was built with substantial help from AI coding assistants, directed and reviewed by Abhay R.
   Grok Bot wrote most of the code, tests and docs to his specification. From 23 Dec 2026, Claude (Claude Code, by Anthropic)
-  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README. The evidence files record what was actually run.
+  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README, and on 30 Dec the retries on a busy network, the live page's result view and the README's opening. The evidence files record what was actually run.
 - **Pre-window work and reuse.** Design research, throwaway feasibility spikes and an independent review of the spike
   were done before 14 Dec 2026 and are not part of this repo. All files in this repo were typed during the submission period.
   However, some of that typing **ported or adapted pre-window code**, and that code was re-typed and adapted rather than written from scratch:
@@ -165,7 +182,7 @@ Sources, dates and other projects: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
 - The build itself was done in **AI-assisted sessions** (see the AI-assistance note above), working from that spec and QA plan.
   That is why the history is compressed: initial build commits landed on 16–17 Dec 2026 MUT,
   followed by the 30-minute fuzz run on 18 Dec 2026 and the x402 standalone servers, testnet USDC support and prior-art updates on 19 Dec 2026, then x402 payment-rule fixes, CI fixes and Windows offline mode on 23 Dec 2026,
-  the reproducible release and audit fixes on 24 Dec 2026, and the live page's redesign and AI agent scenario on 26 Dec 2026.
+  the reproducible release and audit fixes on 24 Dec 2026, the live page's redesign and AI agent scenario on 26 Dec 2026, and retries on a busy network on 30 Dec 2026.
 - The commits were made as the work happened, with real timestamps. Nothing was backdated, amended or squashed.
 - The dated evidence files in [docs/evidence/](docs/evidence/) (each records its run time in MUT) and
   [docs/evidence/commit-dates.txt](docs/evidence/commit-dates.txt) show when each check ran.

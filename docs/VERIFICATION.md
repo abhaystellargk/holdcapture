@@ -65,6 +65,8 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 | D21 | Other machines and screen readers | `platforms.yml` on GitHub | clean clone passes; the screen reader announces title, sections, choices, slider and button | PASS on Windows Server 2025 (clean clone; NVDA with Chromium). PASS on macOS 15 Intel: clean clone, and a demo payment on the live page in Safari 27.2. **NO RESULT for VoiceOver**: the script never reached the page | docs/evidence/platforms-24dec.txt, platforms-25dec.txt | 24 Dec, 25 Dec |
 | D22 | Live page with a long history | `npm run web:e2e:all` | a payment can start while the list loads or when it cannot load; 10 payments at a time; the visitor's own payment first | PASS after a fix: the button waited for every payment on the shared contract to load (139 on 26 Dec) and a new payment appeared last | docs/evidence/recheck-26dec.txt | 26 Dec |
 | D23 | AI agent on the live page | `npm run web:e2e:all` | the repo's x402 agent, API and facilitator run in the tab; exact balances; a used payment is refused; no other host is contacted | PASS in Chromium, Firefox and WebKit. The HTTP transport is replaced by in-memory calls; `x402:check` covers real HTTP | docs/evidence/live-page-26dec.txt | 26 Dec |
+| D24 | Busy network | `npm test`, `npm run web:e2e:all` | "queue full" and TRY_AGAIN_LATER are waited out; a transaction is never sent twice when it may have been taken | PASS after a fix: on 29 Dec a full RPC queue stopped one WebKit test. 64/64 Node tests; a payment finishes in all three browsers with 6 refusals injected | docs/evidence/busy-network-30dec.txt | 30 Dec |
+| D25 | Result in view | `npm run web:e2e:all` | after Run, the money bar and the log are in the window at 1366x900 and 375x812; no axe violations | PASS in Chromium, Firefox and WebKit | docs/evidence/busy-network-30dec.txt | 30 Dec |
 
 ## Notes
 - Evidence lives in `docs/evidence/` (the QA plan said `evidence/`; the stage-1 brief put it under docs/).
@@ -86,3 +88,4 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 - 26 Dec: every Node and testnet check rerun from a fresh clone; row D22 added.
 - 26 Dec: row D23 added, live page redesigned. README detail moved to RUNNING.md, SECURITY.md and PRIOR-ART.md.
 - 29 Dec: row 17 filled, real Varial wallet test passed.
+- 30 Dec: rows D24 and D25 added; clean clone rerun, including `cargo test --release`; README opening rewritten.

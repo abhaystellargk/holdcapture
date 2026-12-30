@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // HoldCapture one-command demo. Needs only Node >= 22.12 and internet access to Stellar testnet.
-//   node demo.mjs            full testnet demo (about 3 minutes)
+//   node demo.mjs            full testnet demo (about 3-4 minutes)
 //   node demo.mjs --fast     shorter Scene C countdown (20 s)
 //   node demo.mjs --offline        (or DEMO_OFFLINE=1) no network: Node tests (+ Rust tests if cargo is installed)
 const [maj, min] = process.versions.node.split('.').map(Number);

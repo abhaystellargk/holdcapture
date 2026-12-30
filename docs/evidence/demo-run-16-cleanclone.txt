@@ -1,0 +1,185 @@
+HoldCapture demo on Stellar testnet  (2026-12-30T16:48:19.815Z)
+node v24.22.3 | rpc https://soroban-testnet.stellar.org
+wasm/hold_capture.wasm sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (matches wasm/SHA256SUMS)
+
+== Setup: 5 new accounts via Friendbot (keys live only in this process)
+  issuer       GCSOBQ4IJ5BQBXEAYYIX3F6VHNUA3UJBF3WHK6QRXBHSAREC4K4JPKF3
+  payer        GBXURIKWZDEMGLDTFRDKR6T6XPXVPRYLM4NVPAJGVOY2EXWIIZOKPV5V
+  operator     GCOQSUXXBT3CB3QESCZKT732VYYQCRG56STZCZFB5IFL4TB7TAXS2M5K
+  receiver     GAEQ5PRPTKLQ76KEVF3NTR3YXA5S4UM475FSTYLLI7NPJFGWJRAGKQUZ
+  fee receiver GCM5P2BWZHBE5DGCO3Y5YEBXUBS3XHNEYLIUI34UN6OOJBHJWWS6SCH4
+
+== Setup: test dollar (TUSDC, 7 decimals) and its token contract
+  deploy TUSDC SAC  https://stellar.expert/explorer/testnet/tx/8933cfd65828da1983ec9964450c848804f1163b092c591d1680202e6cbc4e83  fee 0.0092988 XLM
+  trustlines + mint 500 TUSDC  https://stellar.expert/explorer/testnet/tx/489ef585a0f34f807e3844889f4793614421619dfda1a69a61154e1a4d02ff45  fee 0.00004 XLM
+  token CCYRFFMQ4Y4QFEM5KSTA56CUJVUCLG5LWDXTMECRT4PDLWFPQ7EBZYZI
+
+== Setup: deploy the committed WASM (JS SDK only)
+  code entry for 7dbd2d5eab87…: live (live until ledger 7060765, latest 6525130, 31.0 days)
+  deploy plan: create -> extend; spending cap 100.0000000 XLM
+  create contract  https://stellar.expert/explorer/testnet/tx/27b220d66b58007f36071716e4cbff37cfb9867d00951e27d63d3bcb6b2fd140  fee 0.0023712 XLM (simulated 0.0031457 XLM)
+  extend code+instance TTL to 535680 ledgers  https://stellar.expert/explorer/testnet/tx/6f6408bdea33370198d924e5a29a171a5091a7d5a871fa3ae8c2f4d919910320  fee 0.0075687 XLM (simulated 0.0091374 XLM)
+  deploy cost: 0.0099399 XLM (code entry was live; reported separately from the payment fees)
+  contract CD74E4CGSE27JV2ZCNKLJ3AV5AQEUQCFXDCKHZQW4ZO7SQRC6M5NMQIX  https://stellar.expert/explorer/testnet/contract/CD74E4CGSE27JV2ZCNKLJ3AV5AQEUQCFXDCKHZQW4ZO7SQRC6M5NMQIX
+
+== Scene A: hotel hold (authorize 100.00, capture 63.20 at 1%, void the rest)
+  ok   payer authorizes 100.00 (payer signs only its own entry; operator submits and pays)
+       https://stellar.expert/explorer/testnet/tx/5280954bb25ffdb629fe24b06d5fec4f147fc56672a29aa4c0254a2f4a678339  fee 0.048317 XLM
+  ok   payer entry = authorize(info, amount) -> token.transfer(payer, contract, 100.00)
+  ok   payer balance 400.00  [expected 400.00]
+  ok   contract balance 100.00  [expected 100.00]
+  ok   operator captures 63.20 at 100 bps
+       https://stellar.expert/explorer/testnet/tx/232b2c8cf42c0f1b7e047ba1bba92326e9bb8cf2233b2b8d357238b0a34db5a8  fee 0.0014113 XLM
+  ok   receiver balance 62.568  [expected 62.568]
+  ok   fee receiver balance 0.632  [expected 0.632]
+  ok   operator voids: 36.80 back to the payer
+       https://stellar.expert/explorer/testnet/tx/410d26756c5815b377b2bd795a73a504a8d77ecea51616b4e6586139e6d576f3  fee 0.0011003 XLM
+  ok   payer balance 436.80  [expected 436.80]
+  ok   contract balance 0.00  [expected 0.00]
+  ok   one-shot charge 1.00 at 1% (authorize + capture in one call)
+       https://stellar.expert/explorer/testnet/tx/b0e9cfce35d56ab039221fd7ca5047da3f7de3fbd631c8dc73535cc27d6dd86e  fee 0.0312955 XLM
+  ok   payer balance 435.80  [expected 435.80]
+  ok   receiver balance 63.558  [expected 63.558]
+  ok   fee receiver balance 0.642  [expected 0.642]
+  ok   contract balance 0.00  [expected 0.00]
+
+== Scene B: refund (receiver refunds 20.00 directly to the payer)
+  ok   receiver refunds 20.00 (receiver signs its own entry)
+       https://stellar.expert/explorer/testnet/tx/445680be5ad633db057ce9815104f1f3c7a8ad892b0ad3b11a4951f6216694be  fee 0.0016599 XLM
+  ok   payer balance 455.80  [expected 455.80]
+  ok   receiver balance 43.558  [expected 43.558]
+  ok   contract balance 0.00  [expected 0.00]
+  ok   attack: refund 50.00 more than is left refundable (43.20) -> ExceedsRefundable (10)
+
+== Scene C: abandoned hold (authorize 50.00, capture deadline 45 s away, payer reclaims)
+  ok   payer authorizes 50.00
+       https://stellar.expert/explorer/testnet/tx/758dd85538dd08c2c44de3437329efee98b9ad5822464f67be1ef1899fe6ec23  fee 0.0070848 XLM
+  ok   payer balance 405.80  [expected 405.80]
+  ok   contract balance 50.00  [expected 50.00]
+  ok   attack: payer reclaims before the deadline -> NotYetExpired (5)
+  capturable 50.00, deadline in 40 s (ledger time)
+  capturable 50.00, deadline in 30 s (ledger time)
+  capturable 50.00, deadline in 25 s (ledger time)
+  capturable 50.00, deadline in 20 s (ledger time)
+  capturable 50.00, deadline in 10 s (ledger time)
+  capturable 50.00, deadline in 5 s (ledger time)
+  capturable 50.00, deadline in 0 s (ledger time)
+  ok   attack: operator captures after the deadline -> AuthorizationExpired (4)
+  ok   payer reclaims 50.00 with no operator action
+       https://stellar.expert/explorer/testnet/tx/79d73ad818ed5a46b306e7858c7d8c8893352896832240956fb4c16fc64e99a2  fee 0.0015386 XLM
+  ok   payer balance 455.80  [expected 455.80]
+  ok   contract balance 0.00  [expected 0.00]
+
+== Scene D: attacks (each must fail with its error)
+  ok   setup: payer authorizes 100.00
+       https://stellar.expert/explorer/testnet/tx/ed91a938af152874e15853615c6b8521cc1611144cfc4c564155be8c822f3e3d  fee 0.0070848 XLM
+  ok   attack: operator captures to a different receiver -> NotFound (2)
+  ok   attack: capture 120.00 on a 100.00 hold -> ExceedsCapturable (9)
+  ok   attack: literal replay of the identical signed authorization -> HostAuthError: Error(Auth, ExistingValue)
+  ok   attack: payer signs a NEW authorization for the same payment -> AlreadyCollected (1)
+  ok   attack: hold that names the contract itself as receiver -> InvalidParty (21)
+  ok   setup: operator captures 10.00 at 1%
+       https://stellar.expert/explorer/testnet/tx/1b85e8a1238120b0185232746247b7b972ed598a0edee8c2501ddc0ffcfd87f0  fee 0.0014113 XLM
+  ok   attack: refund 10.01 when 10.00 was captured -> ExceedsRefundable (10)
+  ok   attack: payer reclaims before the deadline -> NotYetExpired (5)
+  ok   attack: fee of 5% when the payer allowed at most 1% -> FeeOutOfBounds (11)
+  ok   cleanup: operator voids the remaining 90.00
+       https://stellar.expert/explorer/testnet/tx/1f0ea69cc87aa5e74121a6839116f8b9b15436c332d7d46c1fb76b4f360378fa  fee 0.0011003 XLM
+
+== Scene E: x402 auth-capture (agent holds 0.50, metered job costs 0.137, rest voided)
+  ok   facilitator /supported lists auth-capture on stellar:testnet
+  ok   agent: 402 + PAYMENT-REQUIRED, signs only its own entry, retries with PAYMENT-SIGNATURE -> 200 (hold 0.50)  [status 200]
+       https://stellar.expert/explorer/testnet/tx/b88fc303d57dab436600aadcf27d4af90111159c8abd6d9c5952a3bf92ce1773  fee 0.007085 XLM
+  ok   meter API captured the actual cost 0.137 at 1% and voided 0.363
+  ok   capture 0.137 (x402)
+       https://stellar.expert/explorer/testnet/tx/a497717d0582b6e96d2e70a81743369bcc0117a700e111aca4da12b3611ffb95  fee 0.0014113 XLM
+  ok   void 0.363 (x402)
+       https://stellar.expert/explorer/testnet/tx/4fea283c91d7db4ac886e100724702cb95a2627d2e044b90c498d47ee25e6568  fee 0.0011003 XLM
+  ok   payer balance 445.663  [expected 445.663]
+  ok   receiver balance 53.59363  [expected 53.59363]
+  ok   fee receiver balance 0.74337  [expected 0.74337]
+  ok   contract balance 0.00  [expected 0.00]
+  ok   attack: tampered PAYMENT-SIGNATURE (paymentInfo changed after signing) -> 402 payment invalid: authorizationEntry does not authorize exactly authorize(paymentInfo, amount) with its token transfer (tampered payload?)
+  ok   attack: tampered PAYMENT-SIGNATURE (receiver swapped) -> 402 payment invalid: paymentInfo.receiver differs from payTo
+  ok   attack: replay of the settled PAYMENT-SIGNATURE -> 402 payment invalid: authorize would fail: AlreadyCollected (1)
+  ok   attack: job priced above the maximum hold (50 units = 0.685) -> 400
+  ok   setup: second 0.50 hold settled through the facilitator
+       https://stellar.expert/explorer/testnet/tx/a8ed9fd71de4c4649685d03e1bb70bdf9acffd424664867fb1fd788ebfaebaaa  fee 0.007085 XLM
+  ok   attack: capture 0.60 on a 0.50 hold (over cap) -> ExceedsCapturable (9)
+  ok   cleanup: void the second hold through /settle, payload.type "void" (0.50 back to the agent)
+       https://stellar.expert/explorer/testnet/tx/21373c5bd519d566442b6ff601a3c86c76c4c6b63bc064fb48ee7d385ab89e28  fee 0.0011003 XLM
+  ok   payer balance 445.663  [expected 445.663]
+  ok   contract balance 0.00  [expected 0.00]
+
+== Final balances (TUSDC): expected vs actual
+account       expected  actual      
+------------  --------  --------  --
+payer         445.663   445.663   ok
+receiver      53.59363  53.59363  ok
+fee receiver  0.74337   0.74337   ok
+contract      0.00      0.00      ok
+
+payer XLM 10000.00 XLM -> 10000.00 XLM  ok: the payer paid no fees
+
+== Attacks
+attempt                                                         expected                got                                                                                                                                              
+--------------------------------------------------------------  ----------------------  ---------------------------------------------------------------------------------------------------------------------------------------------  --
+refund 50.00 more than is left refundable (43.20)               #10                     ExceedsRefundable (10)                                                                                                                         ok
+payer reclaims before the deadline                              #5                      NotYetExpired (5)                                                                                                                              ok
+operator captures after the deadline                            #4                      AuthorizationExpired (4)                                                                                                                       ok
+operator captures to a different receiver                       #2                      NotFound (2)                                                                                                                                   ok
+capture 120.00 on a 100.00 hold                                 #9                      ExceedsCapturable (9)                                                                                                                          ok
+literal replay of the identical signed authorization            HostAuthError           HostAuthError: Error(Auth, ExistingValue)                                                                                                      ok
+payer signs a NEW authorization for the same payment            #1                      AlreadyCollected (1)                                                                                                                           ok
+hold that names the contract itself as receiver                 #21                     InvalidParty (21)                                                                                                                              ok
+refund 10.01 when 10.00 was captured                            #10                     ExceedsRefundable (10)                                                                                                                         ok
+payer reclaims before the deadline                              #5                      NotYetExpired (5)                                                                                                                              ok
+fee of 5% when the payer allowed at most 1%                     #11                     FeeOutOfBounds (11)                                                                                                                            ok
+tampered PAYMENT-SIGNATURE (paymentInfo changed after signing)  402, entry mismatch     402 payment invalid: authorizationEntry does not authorize exactly authorize(paymentInfo, amount) with its token transfer (tampered payload?)  ok
+tampered PAYMENT-SIGNATURE (receiver swapped)                   402, receiver differs   402 payment invalid: paymentInfo.receiver differs from payTo                                                                                   ok
+replay of the settled PAYMENT-SIGNATURE                         402, rejected on chain  402 payment invalid: authorize would fail: AlreadyCollected (1)                                                                                ok
+job priced above the maximum hold (50 units = 0.685)            400 before any hold     400                                                                                                                                            ok
+capture 0.60 on a 0.50 hold (over cap)                          ExceedsCapturable (9)   ExceedsCapturable (9)                                                                                                                          ok
+
+== Fees paid by the operator (testnet, this run)
+fee = execution (CPU, I/O, size, inclusion) + storage rent. Rent pays to keep the hold record live until
+its refund deadline (+1 day), so it scales with that window; it is shown separately.
+scene  operation  fee            of which rent  execution      tx                                                                                                         
+-----  ---------  -------------  -------------  -------------  -----------------------------------------------------------------------------------------------------------
+A      authorize  0.048317 XLM   0.0466368 XLM  0.0016802 XLM  https://stellar.expert/explorer/testnet/tx/5280954bb25ffdb629fe24b06d5fec4f147fc56672a29aa4c0254a2f4a678339
+A      capture    0.0014113 XLM  0.00 XLM       0.0014113 XLM  https://stellar.expert/explorer/testnet/tx/232b2c8cf42c0f1b7e047ba1bba92326e9bb8cf2233b2b8d357238b0a34db5a8
+A      void_hold  0.0011003 XLM  0.00 XLM       0.0011003 XLM  https://stellar.expert/explorer/testnet/tx/410d26756c5815b377b2bd795a73a504a8d77ecea51616b4e6586139e6d576f3
+A      charge     0.0312955 XLM  0.029056 XLM   0.0022395 XLM  https://stellar.expert/explorer/testnet/tx/b0e9cfce35d56ab039221fd7ca5047da3f7de3fbd631c8dc73535cc27d6dd86e
+B      refund     0.0016599 XLM  0.0001313 XLM  0.0015286 XLM  https://stellar.expert/explorer/testnet/tx/445680be5ad633db057ce9815104f1f3c7a8ad892b0ad3b11a4951f6216694be
+C      authorize  0.0070848 XLM  0.0054943 XLM  0.0015905 XLM  https://stellar.expert/explorer/testnet/tx/758dd85538dd08c2c44de3437329efee98b9ad5822464f67be1ef1899fe6ec23
+C      reclaim    0.0015386 XLM  0.0001313 XLM  0.0014073 XLM  https://stellar.expert/explorer/testnet/tx/79d73ad818ed5a46b306e7858c7d8c8893352896832240956fb4c16fc64e99a2
+D      authorize  0.0070848 XLM  0.0054943 XLM  0.0015905 XLM  https://stellar.expert/explorer/testnet/tx/ed91a938af152874e15853615c6b8521cc1611144cfc4c564155be8c822f3e3d
+D      capture    0.0014113 XLM  0.00 XLM       0.0014113 XLM  https://stellar.expert/explorer/testnet/tx/1b85e8a1238120b0185232746247b7b972ed598a0edee8c2501ddc0ffcfd87f0
+D      void_hold  0.0011003 XLM  0.00 XLM       0.0011003 XLM  https://stellar.expert/explorer/testnet/tx/1f0ea69cc87aa5e74121a6839116f8b9b15436c332d7d46c1fb76b4f360378fa
+E      authorize  0.007085 XLM   0.0054943 XLM  0.0015907 XLM  https://stellar.expert/explorer/testnet/tx/b88fc303d57dab436600aadcf27d4af90111159c8abd6d9c5952a3bf92ce1773
+E      capture    0.0014113 XLM  0.00 XLM       0.0014113 XLM  https://stellar.expert/explorer/testnet/tx/a497717d0582b6e96d2e70a81743369bcc0117a700e111aca4da12b3611ffb95
+E      void_hold  0.0011003 XLM  0.00 XLM       0.0011003 XLM  https://stellar.expert/explorer/testnet/tx/4fea283c91d7db4ac886e100724702cb95a2627d2e044b90c498d47ee25e6568
+E      authorize  0.007085 XLM   0.0054943 XLM  0.0015907 XLM  https://stellar.expert/explorer/testnet/tx/a8ed9fd71de4c4649685d03e1bb70bdf9acffd424664867fb1fd788ebfaebaaa
+E      void_hold  0.0011003 XLM  0.00 XLM       0.0011003 XLM  https://stellar.expert/explorer/testnet/tx/21373c5bd519d566442b6ff601a3c86c76c4c6b63bc064fb48ee7d385ab89e28
+
+Deploy cost (one-off, paid by the deployer; includes rent to keep code + instance live ~31 days): 0.0099399 XLM
+deploy step                                 fee            of which rent  tx                                                                                                         
+------------------------------------------  -------------  -------------  -----------------------------------------------------------------------------------------------------------
+create contract                             0.0023712 XLM  0.0020179 XLM  https://stellar.expert/explorer/testnet/tx/27b220d66b58007f36071716e4cbff37cfb9867d00951e27d63d3bcb6b2fd140
+extend code+instance TTL to 535680 ledgers  0.0075687 XLM  0.0074355 XLM  https://stellar.expert/explorer/testnet/tx/6f6408bdea33370198d924e5a29a171a5091a7d5a871fa3ae8c2f4d919910320
+
+Fee bars on the EXECUTION fee (pass/fail): authorize < 0.01 XLM, every other operation < 0.005 XLM.
+Rent is set by the network: each new ledger entry prepays at least 7 days, and a hold is kept until its
+refund deadline + 1 day. It is reported, not barred. Totals = execution + rent.
+operation  max execution  bar              max rent       max total    
+---------  -------------  -----------  --  -------------  -------------
+authorize  0.0016802 XLM  < 0.01 XLM   ok  0.0466368 XLM  0.048317 XLM 
+capture    0.0014113 XLM  < 0.005 XLM  ok  0.00 XLM       0.0014113 XLM
+void_hold  0.0011003 XLM  < 0.005 XLM  ok  0.00 XLM       0.0011003 XLM
+charge     0.0022395 XLM  < 0.005 XLM  ok  0.029056 XLM   0.0312955 XLM
+refund     0.0015286 XLM  < 0.005 XLM  ok  0.0001313 XLM  0.0016599 XLM
+reclaim    0.0014073 XLM  < 0.005 XLM  ok  0.0001313 XLM  0.0015386 XLM
+
+wrote deployments/latest.json
+
+RESULT: PASS (all balances, attacks, fee bars and invariants as expected)

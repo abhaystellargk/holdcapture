@@ -18,7 +18,7 @@ Every transaction prints a stellar.expert link. The run ends with:
 - the fees per operation and the one-off deploy cost;
 - `RESULT: PASS`.
 
-The demo has passed on 15 runs on testnet (runs 1–8 scenes A–D; runs 9–15 scenes A–E, including the clean-clone run `demo-run-15-cleanclone.txt`).
+It takes 3 to 4 minutes. 16 passing runs on testnet are logged (runs 1–8 scenes A–D; runs 9–16 scenes A–E, 15 and 16 from a clean clone).
 Logs: [docs/evidence/demo-run-*.txt](evidence/).
 
 Exit code: **0** all checks passed; **1** a balance, attack or fee-bar check failed; **2** a setup or network problem,
@@ -26,7 +26,7 @@ including the deploy spending cap below.
 
 Options:
 - `node demo.mjs --fast` uses a 20-second countdown in scene C. `--no-agent` skips Scene E.
-- `node demo.mjs --offline` (or `DEMO_OFFLINE=1 node demo.mjs`) runs without network: the Node tests, plus the Rust tests if `cargo` is installed.
+- `node demo.mjs --offline` (or `DEMO_OFFLINE=1 node demo.mjs`) runs without network: the Node tests, plus the Rust tests if `cargo` is installed (run `cargo fetch` once first).
 - **Official Stellar testnet USDC option:**
   - Zero-setup SEP-41 verification of Stellar's official testnet USDC SAC (`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`):
     `node demo.mjs --token usdc --check-token` (evidence: [docs/evidence/testnet-usdc-check.txt](evidence/testnet-usdc-check.txt)).
@@ -95,6 +95,7 @@ Evidence:
 - 24 Dec: 31 passed and 2 skipped in Chromium, Firefox and WebKit, including the wallet path with a stand-in wallet ([docs/evidence/audit-24dec.txt](evidence/audit-24dec.txt));
 - 26 Dec: every check rerun, and a slow start on the live page fixed ([docs/evidence/recheck-26dec.txt](evidence/recheck-26dec.txt));
 - 26 Dec: redesign and AI agent story, 23 tests per browser ([docs/evidence/live-page-26dec.txt](evidence/live-page-26dec.txt));
+- 30 Dec: retries on a busy network and the result brought into view, 25 tests per browser ([docs/evidence/busy-network-30dec.txt](evidence/busy-network-30dec.txt));
 - [docs/evidence/a11y.md](evidence/a11y.md).
 
 ## Fees
