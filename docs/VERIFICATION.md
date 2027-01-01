@@ -70,6 +70,7 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 | D26 | Agent over-limit tries on the live page | `npm run web:e2e:all` | a charge above the hold is refused by the contract; a hold above the agent's limit is refused by the agent before it signs; balances unchanged | PASS in Chromium, Firefox and WebKit (73 passed, 2 skipped). The second refusal is the agent's code, not the contract | docs/evidence/agent-limits-01jan.txt | 1 Jan |
 | D27 | Testnet EURC on the shared contract | `node scripts/eurc-payment.mjs` | hold 5.00, charge 3.00, return 2.00 in Circle's testnet EURC; a later charge is refused | PASS: payer 20.00 to 17.00, merchant 0.00 to 3.00 | docs/evidence/eurc-01jan.txt | 1 Jan |
 | D28 | Review before submission | `npm run sdk:check`, `x402:check`, `x402:pr4124`, `x402:parallel`, both examples, quickstart code from the packed package; `npm test` | all pass; links resolve | FOUND and fixed: `signHold` converted the customer's limit with decimals sent by the server. After the fix all pass. Relative links in the two raw Scout reports stay broken | docs/evidence/final-sweep-01jan.txt | 1 Jan |
+| D29 | Customer lock-time limit and agent budget | `node --test client/*.test.mjs`; budget of 1.00 with 0.50 holds on testnet; `npm run sdk:check`, `x402:check`, `x402:pr4124`, `x402:parallel`, both examples | over-limit lock and over-budget hold are refused before signing; all pass | PASS: 64/64; third paid call refused with 0 left. The budget is kept by the client code, not by the contract, and counts each signed hold in full | docs/evidence/limits-budget-01jan.txt | 1 Jan |
 
 ## Notes
 - Evidence lives in `docs/evidence/` (the QA plan said `evidence/`; the stage-1 brief put it under docs/).
@@ -94,3 +95,4 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 - 30 Dec: rows D24 and D25 added; clean clone rerun, including `cargo test --release`; README opening rewritten.
 - 1 Jan: rows D26 and D27 added.
 - 1 Jan: review before submission; row D28 added, rows 19 and 23 updated.
+- 1 Jan: row D29 added (lock-time limit in the developer kit, optional agent budget).

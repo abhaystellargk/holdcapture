@@ -30,6 +30,11 @@ test('signHold refuses a request outside the limits before any network call', as
   await assert.rejects(sign({ decimals: 9, amount: '5000000000' }), /9 decimals/);
   await assert.rejects(sign({ network: 'stellar:pubnet' }), /stellar:pubnet/);
   await assert.rejects(signHold(request, Keypair.random(), limits, null), /another account/);
+  // the server must not decide how long the money stays locked either: 31 days unless the customer says otherwise
+  const at = { ledgerTime: async () => 1_000 };
+  const until = (s) => ({ ...request, info: { ...info, authorization_expiry: String(1_000 + s) } });
+  await assert.rejects(signHold(until(32 * 86_400), payer, limits, at), /locked for 2764800 s/);
+  await assert.rejects(signHold(until(7_200), payer, { ...limits, maxLockSeconds: 3_600 }, at), /locked/);
 });
 
 /** Buys one custom job from a meter API whose facilitator always says yes; returns the answer and the facilitator calls. */

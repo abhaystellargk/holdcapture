@@ -16,3 +16,7 @@ The 4 uncovered lines (from `cargo llvm-cov report --show-missing-lines`) are li
 the `#[contracttype]` attribute lines of PaymentInfo, PaymentState, FeeAcc and DataKey. They are macro-generated
 code, not contract logic. The 13 uncovered regions also include defensive `.ok_or(Error::Overflow)` arms that earlier guards make
 unreachable (for example `capturable - amount` after `amount <= capturable`). They are kept as checked maths on purpose (SPEC §5, Scout).
+
+## About the raw Scout reports
+scout-report.md and scout-report-v2.md are the tool's output, left as it was written. Their relative links point into Scout's own
+layout and do not open from this repository.

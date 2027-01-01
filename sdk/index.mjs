@@ -155,8 +155,9 @@ export function describeRequest(request) {
  * signer: a Keypair, or a wallet { address, signAuthEntry(preimageXdr) -> { signedAuthEntry } } such as Varial/Freighter.
  * limits: { token, maxAmount } are required, so a server cannot ask for more than the customer agreed to.
  * decimals is the customer's own knowledge of the token (7 for every Stellar asset); give it for a token that differs.
+ * maxLockSeconds is how long the money may stay held before the customer can take it back (default 31 days).
  */
-export async function signHold(request, signer, { token, maxAmount, receiver, decimals = 7, contractId = TESTNET_CONTRACT } = {}, chain = new Chain(TESTNET)) {
+export async function signHold(request, signer, { token, maxAmount, receiver, decimals = 7, maxLockSeconds = 31 * 86_400, contractId = TESTNET_CONTRACT } = {}, chain = new Chain(TESTNET)) {
   if (!token || maxAmount === undefined) throw new Error('signHold: set limits { token, maxAmount }');
   const info = infoFromJson(request.info);
   const payer = signer instanceof Keypair ? signer.publicKey() : signer.address;
@@ -169,6 +170,9 @@ export async function signHold(request, signer, { token, maxAmount, receiver, de
   if (receiver && info.receiver !== receiver) no('the request pays another receiver');
   if (request.decimals !== decimals) no('the request says the token has ' + request.decimals + ' decimals, not ' + decimals);
   if (amount > toUnits(maxAmount, decimals)) no('it asks for ' + fromUnits(amount, decimals) + ', above your limit of ' + maxAmount);
+  const now = await chain.ledgerTime();
+  const lock = Number(info.authorization_expiry) - now;
+  if (!(lock <= maxLockSeconds)) no('your money could stay locked for ' + lock + ' s, above the limit of ' + maxLockSeconds + ' s');
   const entry = xdr.SorobanAuthorizationEntry.fromXDR(request.entry, 'base64');
   const problems = checkPayerEntry(entry, { payer, contractId, fn: 'authorize', token, amount });
   if (problems.length) no(problems.join('; '));
@@ -178,7 +182,7 @@ export async function signHold(request, signer, { token, maxAmount, receiver, de
   const signed = infoToJson({ ...signedInfo, fee_receiver: signedInfo.fee_receiver ?? null });
   if (JSON.stringify(signed, Object.keys(signed).sort()) !== shown || signedAmount !== amount) no('the signed terms differ from the terms shown');
   const latest = (await chain.server.getLatestLedger()).sequence;
-  const left = Number(info.pre_approval_expiry) - (await chain.ledgerTime());
+  const left = Number(info.pre_approval_expiry) - now;
   if (left <= 0) no('the request has expired');
   const sign = signer instanceof Keypair ? signer : async (preimage) => {
     const r = await signer.signAuthEntry(preimage.toXDR('base64'));

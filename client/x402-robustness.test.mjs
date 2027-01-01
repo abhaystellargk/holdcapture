@@ -8,7 +8,7 @@ import { Keypair, StrKey, rpc } from '@stellar/stellar-sdk';
 import { Chain, PatientServer, isTransient, retryRead } from './chain.mjs';
 import { createFacilitator } from '../x402/facilitator.mjs';
 import { createMeterApi } from '../x402/meter-api.mjs';
-import { checkLimits } from '../x402/agent.mjs';
+import { checkLimits, createBudget, signPayment } from '../x402/agent.mjs';
 import { HEADERS, encodeHeader, decodeHeader, infoToJson } from '../x402/encoding.mjs';
 import { listen, postJson, MAX_BODY_BYTES } from '../x402/http.mjs';
 
@@ -55,7 +55,7 @@ test('an oversized request body is refused with 413 and the server keeps working
   }
 });
 
-test('agent limits: refuses an unlimited, oversized, wrong-token, wrong-contract or long-locked hold', () => {
+test('agent limits: refuses an unlimited, oversized, wrong-token, wrong-contract or long-locked hold', async () => {
   const now = 1_750_000_000;
   const req = { asset: TOKEN_ID, amount: '5000000', extra: { contractId: CONTRACT_ID, captureDeadline: String(now + 3600) } };
   const limits = { asset: TOKEN_ID, maxAmount: 5_000_000n };
@@ -66,6 +66,14 @@ test('agent limits: refuses an unlimited, oversized, wrong-token, wrong-contract
   assert.throws(() => checkLimits(req, limits, TOKEN_ID, now), /another contract/);
   assert.throws(() => checkLimits({ ...req, extra: { ...req.extra, captureDeadline: String(now + 90 * 86_400) } }, limits, CONTRACT_ID, now), /locked/);
   assert.throws(() => checkLimits({ ...req, extra: { contractId: CONTRACT_ID } }, limits, CONTRACT_ID, now), /locked/);
+  // a budget across payments: over what is left, nothing is signed; when signing fails, the money counts as unspent
+  const budget = createBudget(8_000_000n);
+  const pay = (hold) => signPayment({ chain: { ledgerTime: async () => now }, hold: { client: { options: { contractId: CONTRACT_ID }, ...hold } }, payer: Keypair.random(), requirements: { ...req, scheme: 'auth-capture', network: 'stellar:testnet', payTo: pub(), extra: { ...req.extra, operator: operator.publicKey(), preApprovalDeadline: '1', refundDeadline: '2', minFeeBps: 0, maxFeeBps: 0 } }, limits: { ...limits, budget } });
+  await assert.rejects(pay({ authorize: async () => { throw new Error('offline'); } }), /offline/);
+  assert.equal(budget.left, 8_000_000n);
+  budget.take(5_000_000n);
+  await assert.rejects(pay({}), /above the 3000000 left in the budget/);
+  assert.throws(() => budget.take(-1n), /hold of -1/);
 });
 
 /** One paid request against a stub facilitator; answers maps a path to its reply, or to null to drop the connection. */

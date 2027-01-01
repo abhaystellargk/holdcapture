@@ -1,0 +1,40 @@
+Lock-time limit and agent budget, 1 Jan 2027, Windows, Node v24.22.3
+
+## node --test client/*.test.mjs
+ℹ tests 64
+ℹ pass 64
+ℹ fail 0
+
+## Budget of 1.00 with 0.50 holds on testnet (servePaidApi + payAndFetch)
+call 1 status 200 tx 71ef1e633c3f556d85d1d598db77ab8f8bad0547d7c92428261e4f1ff484351e budget left 5000000n
+call 2 status 200 tx f36965ce2ffbef3593ee6a13e0b9c0f070507dcc7eccf0179419a4fdb085a84f budget left 0n
+call 3 refused: agent: the server asks for a hold of 5000000, above the 0 left in the budget | budget left 0n
+
+## sdk-check (last lines)
+  ok   balances add up
+  ok   a contract with other code is refused
+SDK RESULT: PASS
+
+## x402-check (last lines)
+  PASS 3/3 consecutive paid runs passed
+Checks: 10/10 passed
+STANDALONE X402 PAID-FLOW RESULT: PASS
+
+## x402-pr4124 (last lines)
+  ok   void returns the hold
+  ok   the same server still takes HoldCapture payments
+PR #4124 RESULT: PASS
+
+## x402-parallel (last lines)
+  HTTP 200 paid 1370000
+4/4 paid in 31 s; still held 0; receiver got 5425200
+PARALLEL X402 RESULT: PASS
+
+## example-hotel (last lines)
+Charged: 63.20  https://stellar.expert/explorer/testnet/tx/23b292325f357d0e58c7002a22940e8fd6cf549594d70175859dfd2f6ef2c707
+Returned the rest: https://stellar.expert/explorer/testnet/tx/c078d0bc41a14fea84c81fea7d954bd2daed0099b73a01b05144407e568e1235
+Held:    0.00
+
+## example-paid-api (last lines)
+HTTP 200 { words: 6 }
+Held 0.50, charged 0.06  https://stellar.expert/explorer/testnet/tx/55d390d24a974d2a40b1067ea97a0d3cca5b1e3df50a46ecefc7b5bd4c0514d0

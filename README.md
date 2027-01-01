@@ -9,7 +9,7 @@ Escrow with partial capture, refunds and an exit for the payer, for stablecoins 
 
 Or [run every scenario and attack yourself](#how-to-run) with three commands; you need only Node.
 
-**What an agent risks.** The contract enforces what the agent signed: the maximum, the receiver, the token, the fee limit and the deadlines. Before signing, the agent code also refuses a hold that is above its own limit, in another token, on another contract or locked for too long. These limits apply to each hold; there is no total budget across holds. The live page's agent story shows both: the contract refuses a charge above the hold, and the agent refuses to sign a bigger one.
+**What an agent risks.** The contract enforces what the agent signed: the maximum, the receiver, the token, the fee limit and the deadlines. Before signing, the agent code also refuses a hold that is above its own limit, in another token, on another contract or locked for too long. The contract applies its limits to each hold and has no total budget across holds; the agent code can keep one itself (`createBudget`), which binds only an agent that uses it. The live page's agent story shows both: the contract refuses a charge above the hold, and the agent refuses to sign a bigger one.
 
 **What is different from a plain transfer**
 - **One signature** covers both the hold and the token pull. The operator sends the hold, the charges and the return, and pays their network fees.

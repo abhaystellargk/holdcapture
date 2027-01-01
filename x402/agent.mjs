@@ -22,16 +22,43 @@ export function checkLimits(requirements, limits, contractId, now) {
   if (!(lock <= maxLock)) throw new Error('agent: the hold could stay locked for ' + lock + ' s, above the limit of ' + maxLock + ' s');
 }
 
+/**
+ * A total across payments, kept by the payer's own code: pass it as limits.budget. The contract knows nothing of it.
+ * Every signed hold counts in full, even when less is charged, because the server's word on what it charged is not proof.
+ */
+export function createBudget(total) {
+  let left = BigInt(total);
+  return {
+    get left() { return left; },
+    /** Reserves amount and returns a function that gives it back, for when nothing got signed. */
+    take(amount) {
+      const a = BigInt(amount);
+      if (a <= 0n) throw new Error('agent: the server asks for a hold of ' + a);
+      if (a > left) throw new Error('agent: the server asks for a hold of ' + a + ', above the ' + left + ' left in the budget');
+      left -= a;
+      return () => { left += a; };
+    },
+  };
+}
+
 /** Builds the payment payload for one requirements object. hold is a HoldClient whose invoker is the operator. */
 export async function signPayment({ chain, hold, payer, requirements, limits }) {
   if (requirements.scheme !== SCHEME || requirements.network !== NETWORK) throw new Error('agent: unsupported scheme/network');
-  if (isPr4124(requirements)) {
-    const now = await chain.ledgerTime();
-    checkLimits(requirements, limits, PR4124_ESCROW, now);
-    return signPr4124({ chain, payer, requirements, now });
+  const theirs = isPr4124(requirements);
+  const contractId = theirs ? PR4124_ESCROW : hold.client.options.contractId;
+  const now = await chain.ledgerTime();
+  checkLimits(requirements, limits, contractId, now);
+  // reserved before signing, so that payments made at the same time cannot both use the same money
+  const giveBack = limits.budget && limits.budget.take(requirements.amount);
+  try {
+    return theirs ? await signPr4124({ chain, payer, requirements, now }) : await signOwn({ chain, hold, payer, requirements, contractId });
+  } catch (e) {
+    if (giveBack) giveBack();
+    throw e;
   }
-  const contractId = hold.client.options.contractId;
-  checkLimits(requirements, limits, contractId, await chain.ledgerTime());
+}
+
+async function signOwn({ chain, hold, payer, requirements, contractId }) {
   const ex = requirements.extra;
   const amount = BigInt(requirements.amount);
   const info = {

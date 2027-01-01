@@ -28,6 +28,6 @@ export class Holds {
 }
 export function connectHolds(o: { operator: Keypair; token: string; contractId?: string; wasm?: Uint8Array; parallel?: number; chain?: Chain }): Promise<Holds>;
 export function describeRequest(r: HoldRequest): { amount: string; token: string; receiver: string; maxFeePercent: number; signBy: Date; captureBy: Date; refundBy: Date };
-export function signHold(r: HoldRequest, signer: Keypair | Wallet, limits: { token: string; maxAmount: string; receiver?: string; decimals?: number; contractId?: string }, chain?: Chain): Promise<string>;
+export function signHold(r: HoldRequest, signer: Keypair | Wallet, limits: { token: string; maxAmount: string; receiver?: string; decimals?: number; maxLockSeconds?: number; contractId?: string }, chain?: Chain): Promise<string>;
 export function reclaimHold(hold: Hold, payer: Keypair, o?: { wasm?: Uint8Array; chain?: Chain }): Promise<Tx>;
 export function testnetSandbox(chain?: Chain): Promise<{ operator: Keypair; customer: Keypair; merchant: Keypair; token: string }>;

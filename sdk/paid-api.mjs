@@ -5,7 +5,7 @@ import { contract } from '@stellar/stellar-sdk';
 import { TESTNET_CONTRACT, Chain, TESTNET } from './index.mjs';
 import { createFacilitator } from '../x402/facilitator.mjs';
 import { createMeterApi } from '../x402/meter-api.mjs';
-import { payForJob } from '../x402/agent.mjs';
+import { createBudget as unitBudget, payForJob } from '../x402/agent.mjs';
 import { toUnits } from '../client/format.mjs';
 
 /**
@@ -29,11 +29,14 @@ export async function servePaidApi({ holds, payTo, maxHold, run, path = '/', des
   }
 }
 
+/** A total across calls, e.g. createBudget('5'). Kept by your code, not by the contract; every signed hold counts in full. */
+export const createBudget = (total, decimals = 7) => unitBudget(toUnits(total, decimals));
+
 /** Calls a paid API as the payer. limits { token, maxAmount } are the payer's own, whatever the server asks for. */
-export async function payAndFetch(url, { payer, token, maxAmount, decimals = 7, contractId = TESTNET_CONTRACT, chain = new Chain(TESTNET) }) {
+export async function payAndFetch(url, { payer, token, maxAmount, budget, maxLockSeconds, decimals = 7, contractId = TESTNET_CONTRACT, chain = new Chain(TESTNET) }) {
   const wasm = await readFile(new URL('../wasm/hold_capture.wasm', import.meta.url));
   // simulated with the operator as the invoker; only its public key is needed
   const hold = async (requirements) => ({ client: await contract.Client.fromWasm(wasm, { contractId, networkPassphrase: chain.passphrase, rpcUrl: chain.cfg.rpcUrl, server: chain.server, publicKey: requirements.extra.operator }) });
-  const r = await payForJob({ chain, hold, payer, url, limits: { asset: token, maxAmount: toUnits(maxAmount, decimals) } });
+  const r = await payForJob({ chain, hold, payer, url, limits: { asset: token, maxAmount: toUnits(maxAmount, decimals), maxLockSeconds, budget } });
   return { status: r.status, body: r.body, payment: r.paymentResponse };
 }

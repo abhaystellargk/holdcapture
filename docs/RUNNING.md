@@ -76,7 +76,7 @@ Agents that pay at the same moment are served in parallel: the facilitator sends
 `npm run x402:parallel` has 4 agents pay at once: 26 s in total with 4 sending accounts, 69 s with one ([docs/evidence/limits-24dec.txt](evidence/limits-24dec.txt)).
 
 The facilitator, the meter API (demo mode) and the agent also speak the format of the other Stellar proposal, [x402 PR #4124](https://github.com/x402-foundation/x402/pull/4124), through that proposal's own testnet contract: `npm run x402:pr4124`.
-The agent signs only within its own limits (`{ asset, maxAmount, maxLockSeconds }`), whatever the 402 answer asks for.
+The agent signs only within its own limits (`{ asset, maxAmount, maxLockSeconds, budget }`), whatever the 402 answer asks for. `budget` (optional) is a total across payments kept by the agent itself, not by the contract.
 
 ## Live page and explorer
 Published at https://abhaystellargk.github.io/holdcapture/ (built from `main` by [pages.yml](../.github/workflows/pages.yml)). To run it locally:
