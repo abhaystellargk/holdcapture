@@ -1,26 +1,21 @@
 # HoldCapture
 
 **An AI agent signs for at most $0.50, the job costs $0.137, and the other $0.363 comes back in seconds.**
-Escrow with partial capture, refunds and an exit for the payer, for stablecoins on Stellar (Soroban). It is not a paywall with a price per request: the payer approves a maximum and pays only what the work cost.
+Card-style holds for stablecoins on Stellar: a customer approves a maximum, pays only what is owed and gets the rest back. The money waits in escrow in a smart contract, with partial charges, refunds and a way out for the payer.
 
 ### ▶ [Run a live payment in your browser](https://abhaystellargk.github.io/holdcapture/) (testnet, one click, about 45 seconds, nothing to install)
+The page opens on a hotel story. To see the agent payment above, choose **An AI agent pays by use**, then **Run demo payment**.
 
 [<img src="docs/images/live-payment.png" width="640" alt="The live page after a payment: an AI agent's hold of 0.50, of which 0.137 is paid to the API and 0.363 is back with the agent, with balances read from the chain after each step">](https://abhaystellargk.github.io/holdcapture/)
 
 Or [run every scenario and attack yourself](#how-to-run) with three commands; you need only Node.
 
-**What an agent risks.** The contract enforces what the agent signed: the maximum, the receiver, the token, the fee limit and the deadlines. Before signing, the agent code also refuses a hold that is above its own limit, in another token, on another contract or locked for too long. The contract applies its limits to each hold and has no total budget across holds; the agent code can keep one itself (`createBudget`), which binds only an agent that uses it. The live page's agent story shows both: the contract refuses a charge above the hold, and the agent refuses to sign a bigger one.
-
 **What is different from a plain transfer**
 - **One signature** covers both the hold and the token pull. The operator sends the hold, the charges and the return, and pays their network fees.
 - **No admin key** and no upgrade. Held money can go only to the payer, the receiver and the fee receiver the payer signed for.
 - **The payer gets out alone.** If the operator disappears, the payer takes the hold back after a deadline.
-- **x402 `auth-capture` servers** you can run: an agent, a metered API and a facilitator.
+- **Payments for APIs over x402** (a standard for paying over the web), in its hold-first, charge-later form (`auth-capture`). You can run the agent, the metered API and the payment service (facilitator).
 - **An adapter for the other Stellar proposal**, [x402 PR #4124](https://github.com/x402-foundation/x402/pull/4124) (escrow flow only).
-
-**Toward pay per token.** A hold can be captured in parts, so an API can charge in steps while it works. Each charge is a transaction (about 5 s and 0.0014 XLM), so it suits batches of tokens, not single ones, and no token meter is included.
-
-**Fees.** Hold, charge and return cost 0.06 to 0.12 XLM together with a 30-day refund window, measured on testnet ([16 Dec](docs/evidence/fees.md), [1 Jan](docs/evidence/demo-run-17-cleanclone.txt); storage rent varies). That is about one US cent or less at $0.11 per XLM (30 Dec 2026), whatever the amount. A US card payment at [Stripe's list price](https://stripe.com/pricing), 2.9% + $0.30, costs $2.13 on $63.20. That price also covers processing and disputes, which HoldCapture does not.
 
 > **Status:** Stellar Hacks: Full Orbit entry. **Testnet only, unaudited.** Not the first or only auth-capture proposal for Stellar: see [prior art](#prior-art-no-claim-of-being-first).
 > Every claim is tracked in [docs/VERIFICATION.md](docs/VERIFICATION.md), including what failed or was not tested. CI rebuilt the [v0.2.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.2.0) WASM with the same hash as the deployed one.
@@ -33,6 +28,13 @@ Or [run every scenario and attack yourself](#how-to-run) with three commands; yo
 | **Marketplace** or payment provider | The buyer has to trust the platform with the money | Seller and fee limit are signed by the buyer, refunds have a window, one hold per seller |
 
 Demand on Stellar is unproven. The pattern is proven elsewhere: the same authorize and capture flow [powers Shopify's USDC checkout on Base](https://www.base.org/blog/commerce-payments-protocol).
+
+## Risk and cost
+**What an agent risks.** The contract enforces what the agent signed: the maximum, the receiver, the token, the fee limit and the deadlines. Before signing, the agent code also refuses a hold that is above its own limit, in another token, on another contract or locked for too long. The contract applies its limits to each hold and has no total budget across holds; the agent code can keep one itself (`createBudget`), which binds only an agent that uses it. The live page's agent story shows both: the contract refuses a charge above the hold, and the agent refuses to sign a bigger one.
+
+**Toward pay per token.** A hold can be captured in parts, so an API can charge in steps while it works. Each charge is a transaction (about 5 s and 0.0014 XLM), so it suits batches of tokens, not single ones, and no token meter is included.
+
+**Fees.** Hold, charge and return cost 0.06 to 0.12 XLM together with a 30-day refund window, measured on testnet ([16 Dec](docs/evidence/fees.md), [1 Jan](docs/evidence/demo-run-17-cleanclone.txt); storage rent varies). That is about one US cent or less at $0.11 per XLM (30 Dec 2026), whatever the amount. A US card payment at [Stripe's list price](https://stripe.com/pricing), 2.9% + $0.30, costs $2.13 on $63.20. That price also covers processing and disputes, which HoldCapture does not.
 
 ## Build with it
 `npm install github:abhaystellargk/holdcapture` ([quickstart](docs/QUICKSTART.md))
@@ -165,7 +167,7 @@ Sources, dates and other projects: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
 ## Disclosure
 - **AI assistance:** this entry was built with substantial help from AI coding assistants, directed and reviewed by Abhay R.
   Grok Bot wrote most of the code, tests and docs to his specification. From 23 Dec 2026, Claude (Claude Code, by Anthropic)
-  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README, and on 30 Dec the retries on a busy network, the live page's result view and the README's opening, and on 1 Jan the live page's over-limit tries for the agent, the EURC payment script and a review that fixed how the developer kit reads the customer's limit. The evidence files record what was actually run.
+  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README, and on 30 Dec the retries on a busy network, the live page's result view and the README's opening, and on 1 Jan the live page's over-limit tries for the agent, the EURC payment script, a review that fixed how the developer kit reads the customer's limit, the customer's lock-time limit, the optional agent budget, the live page's dark design, drawing and logo, and README wording. The evidence files record what was actually run.
 - **Pre-window work and reuse.** Design research, throwaway feasibility spikes and an independent review of the spike
   were done before 14 Dec 2026 and are not part of this repo. All files in this repo were typed during the submission period.
   However, some of that typing **ported or adapted pre-window code**, and that code was re-typed and adapted rather than written from scratch:
@@ -184,7 +186,7 @@ Sources, dates and other projects: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
 - The build itself was done in **AI-assisted sessions** (see the AI-assistance note above), working from that spec and QA plan.
   That is why the history is compressed: initial build commits landed on 16–17 Dec 2026 MUT,
   followed by the 30-minute fuzz run on 18 Dec 2026 and the x402 standalone servers, testnet USDC support and prior-art updates on 19 Dec 2026, then x402 payment-rule fixes, CI fixes and Windows offline mode on 23 Dec 2026,
-  the reproducible release and audit fixes on 24 Dec 2026, the live page's redesign and AI agent scenario on 26 Dec 2026, retries on a busy network on 30 Dec 2026, and the agent's over-limit tries and an EURC payment on 1 Jan 2027.
+  the reproducible release and audit fixes on 24 Dec 2026, the live page's redesign and AI agent scenario on 26 Dec 2026, retries on a busy network on 30 Dec 2026, and the agent's over-limit tries, an EURC payment, the lock-time limit, the agent budget and the dark design on 1 Jan 2027.
 - The commits were made as the work happened, with real timestamps. Nothing was backdated, amended or squashed.
 - The dated evidence files in [docs/evidence/](docs/evidence/) (each records its run time in MUT) and
   [docs/evidence/commit-dates.txt](docs/evidence/commit-dates.txt) show when each check ran.
