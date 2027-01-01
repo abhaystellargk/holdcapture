@@ -211,7 +211,7 @@ test('demo mode: cheating is blocked four times, then a second run with another 
   await expect(log).toContainText('Same throwaway accounts');
 });
 
-test('demo mode: an AI agent pays by use through the real x402 code, and a used payment is refused', async ({ page }) => {
+test('demo mode: an AI agent pays by use through the real x402 code, and over-limit tries and a used payment are refused', async ({ page }) => {
   test.setTimeout(240_000);
   const hosts = new Set<string>();
   page.on('request', (r) => hosts.add(new URL(r.url()).host));
@@ -223,6 +223,8 @@ test('demo mode: an AI agent pays by use through the real x402 code, and a used 
   await expect(log).toContainText('402 Payment Required');
   await expect(log).toContainText('The API delivered the result');
   await expect(log).toContainText('Blocked: the same payment sent a second time (AlreadyCollected)');
+  await expect(log).toContainText('Blocked: the API tries to charge 0.60 from the 0.50 hold (ExceedsCapturable)');
+  await expect(log).toContainText('Blocked: a pricier API asks to hold 2.00');
   await expect(page.locator('#demo-balances thead')).toContainText('Agent');
   const rows = await page.locator('#demo-balances tbody tr').allInnerTexts();
   expect(rows.map((r) => r.split(/\s*\t\s*/))).toEqual([

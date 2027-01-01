@@ -1,0 +1,10 @@
+AI agent over-limit tries on the live page, 1 Jan 2027, about 10:11 MUT (Windows 11, Node 24.22.3), local build against Stellar testnet.
+
+npm run web:e2e:all   Chromium, Firefox and WebKit: 73 passed, 2 skipped, 6.5m
+npm test              64 tests, 64 passed
+secret scan           clean
+
+The agent test checks these lines on the page:
+  Blocked: the API tries to charge 0.60 from the 0.50 hold (ExceedsCapturable)   refused by the contract (simulation, nothing is sent)
+  Blocked: a pricier API asks to hold 2.00                                       refused by the agent's own code before it signs
+and that the balances are the same as before: 0.137 paid to the API, 0.363 back to the agent.

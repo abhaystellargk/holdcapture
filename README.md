@@ -9,7 +9,7 @@ Escrow with partial capture, refunds and an exit for the payer, for stablecoins 
 
 Or [run every scenario and attack yourself](#how-to-run) with three commands; you need only Node.
 
-**What an agent risks.** The contract enforces what the agent signed: the maximum, the receiver, the token, the fee limit and the deadlines. Before signing, the agent code also refuses a hold that is above its own limit, in another token, on another contract or locked for too long. These limits apply to each hold; there is no total budget across holds.
+**What an agent risks.** The contract enforces what the agent signed: the maximum, the receiver, the token, the fee limit and the deadlines. Before signing, the agent code also refuses a hold that is above its own limit, in another token, on another contract or locked for too long. These limits apply to each hold; there is no total budget across holds. The live page's agent story shows both: the contract refuses a charge above the hold, and the agent refuses to sign a bigger one.
 
 **What is different from a plain transfer**
 - **One signature** covers both the hold and the token pull. The operator sends the hold, the charges and the return, and pays their network fees.
@@ -100,6 +100,8 @@ Options, server settings, official testnet USDC, fees and Rust checks: [docs/RUN
 **Shared contract**, used by the live page and the developer kit: [`CCZI6U6XRTBA5PE4N64EDEQ5JWMWROWGFALOQ5S3DIPKPUUUBZ5LTBLV`](https://stellar.expert/explorer/testnet/contract/CCZI6U6XRTBA5PE4N64EDEQ5JWMWROWGFALOQ5S3DIPKPUUUBZ5LTBLV).
 It runs the same WASM; the kit checks the hash before using it.
 
+**With Circle's testnet EURC** on the shared contract (1 Jan 2027, `node scripts/eurc-payment.mjs`, [evidence](docs/evidence/eurc-01jan.txt)): [5.00 held](https://stellar.expert/explorer/testnet/tx/e4a50e5ec5cb5eaf078bee147beb31886f229f0653e6df252949245c4eecdafe), [3.00 charged](https://stellar.expert/explorer/testnet/tx/def9374dfae9f8f6a5c810c318e387026315755ded3abaa1b775d9f55cf09c66), [2.00 returned](https://stellar.expert/explorer/testnet/tx/f77cbec8ef68478a37a98364eb9730cc241e964bcc4310a69f3b4e66cb64c9df).
+
 From demo run 14 (19 Dec 2026, [docs/evidence/demo-run-14.txt](docs/evidence/demo-run-14.txt), WASM sha256 `7dbd2d5e…4624`):
 - **HoldCapture contract:** [`CCDN4GEQITUZQWJDF2CLPIVNJMPIFAF37UE4UJGJWUILH3DDHCKGQ4BM`](https://stellar.expert/explorer/testnet/contract/CCDN4GEQITUZQWJDF2CLPIVNJMPIFAF37UE4UJGJWUILH3DDHCKGQ4BM)
 - **Scene A — authorize (100.00 hold):** [`e48fcecf…aabe5a`](https://stellar.expert/explorer/testnet/tx/e48fcecfed188733d51b8272661299d25ba0831c3a39a8c313931681b1aabe5a)
@@ -157,13 +159,13 @@ Sources, dates and other projects: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
 | `x402/` | x402 headers and encoding, facilitator + metered API libraries and standalone HTTP servers (`npm run facilitator`, `npm run meter-api`), agent |
 | `web/` | the live page: four demo stories and a read-only explorer (Vite + TS), Playwright e2e, generated TS bindings in `web/bindings/` |
 | `fuzz/` | cargo-fuzz harness (nightly) asserting the conservation invariants |
-| `scripts/` | check, wasm-check, bindings, qa-long, deploy-paths, archive-restore and parallel-payment checks, hosted-page snapshot, secret scan |
+| `scripts/` | check, wasm-check, bindings, qa-long, deploy-paths, archive-restore and parallel-payment checks, hosted-page snapshot, EURC payment, secret scan |
 | `docs/` | quickstart, running, security, prior art, VERIFICATION, x402 Stellar draft binding, Varial (formerly Freighter) manual test, evidence |
 
 ## Disclosure
 - **AI assistance:** this entry was built with substantial help from AI coding assistants, directed and reviewed by Abhay R.
   Grok Bot wrote most of the code, tests and docs to his specification. From 23 Dec 2026, Claude (Claude Code, by Anthropic)
-  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README, and on 30 Dec the retries on a busy network, the live page's result view and the README's opening. The evidence files record what was actually run.
+  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README, and on 30 Dec the retries on a busy network, the live page's result view and the README's opening, and on 1 Jan the live page's over-limit tries for the agent and the EURC payment script. The evidence files record what was actually run.
 - **Pre-window work and reuse.** Design research, throwaway feasibility spikes and an independent review of the spike
   were done before 14 Dec 2026 and are not part of this repo. All files in this repo were typed during the submission period.
   However, some of that typing **ported or adapted pre-window code**, and that code was re-typed and adapted rather than written from scratch:
@@ -182,7 +184,7 @@ Sources, dates and other projects: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
 - The build itself was done in **AI-assisted sessions** (see the AI-assistance note above), working from that spec and QA plan.
   That is why the history is compressed: initial build commits landed on 16–17 Dec 2026 MUT,
   followed by the 30-minute fuzz run on 18 Dec 2026 and the x402 standalone servers, testnet USDC support and prior-art updates on 19 Dec 2026, then x402 payment-rule fixes, CI fixes and Windows offline mode on 23 Dec 2026,
-  the reproducible release and audit fixes on 24 Dec 2026, the live page's redesign and AI agent scenario on 26 Dec 2026, and retries on a busy network on 30 Dec 2026.
+  the reproducible release and audit fixes on 24 Dec 2026, the live page's redesign and AI agent scenario on 26 Dec 2026, retries on a busy network on 30 Dec 2026, and the agent's over-limit tries and an EURC payment on 1 Jan 2027.
 - The commits were made as the work happened, with real timestamps. Nothing was backdated, amended or squashed.
 - The dated evidence files in [docs/evidence/](docs/evidence/) (each records its run time in MUT) and
   [docs/evidence/commit-dates.txt](docs/evidence/commit-dates.txt) show when each check ran.

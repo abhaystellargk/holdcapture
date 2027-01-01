@@ -1,0 +1,12 @@
+Testnet EURC payment, 1 Jan 2027, 10:10 MUT (Windows 11, Node 24.22.3). Command: node scripts/eurc-payment.mjs
+Token: Circle's testnet EURC, issuer GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO. The payer's 20 EURC came from https://faucet.circle.com/.
+Throwaway testnet accounts. All three transactions read back from Horizon as successful (ledgers 6552037 to 6552039).
+
+token     EURC CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ
+contract  CCZI6U6XRTBA5PE4N64EDEQ5JWMWROWGFALOQ5S3DIPKPUUUBZ5LTBLV
+hold 5.00    https://stellar.expert/explorer/testnet/tx/e4a50e5ec5cb5eaf078bee147beb31886f229f0653e6df252949245c4eecdafe
+charge 3.00  https://stellar.expert/explorer/testnet/tx/def9374dfae9f8f6a5c810c318e387026315755ded3abaa1b775d9f55cf09c66
+return 2.00  https://stellar.expert/explorer/testnet/tx/f77cbec8ef68478a37a98364eb9730cc241e964bcc4310a69f3b4e66cb64c9df
+payer 20.00 -> 17.00, merchant 0.00 -> 3.00
+a second charge was refused: ExceedsCapturable
+EURC RESULT: PASS

@@ -67,6 +67,8 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 | D23 | AI agent on the live page | `npm run web:e2e:all` | the repo's x402 agent, API and facilitator run in the tab; exact balances; a used payment is refused; no other host is contacted | PASS in Chromium, Firefox and WebKit. The HTTP transport is replaced by in-memory calls; `x402:check` covers real HTTP | docs/evidence/live-page-26dec.txt | 26 Dec |
 | D24 | Busy network | `npm test`, `npm run web:e2e:all` | "queue full" and TRY_AGAIN_LATER are waited out; a transaction is never sent twice when it may have been taken | PASS after a fix: on 29 Dec a full RPC queue stopped one WebKit test. 64/64 Node tests; a payment finishes in all three browsers with 6 refusals injected | docs/evidence/busy-network-30dec.txt | 30 Dec |
 | D25 | Result in view | `npm run web:e2e:all` | after Run, the money bar and the log are in the window at 1366x900 and 375x812; no axe violations | PASS in Chromium, Firefox and WebKit | docs/evidence/busy-network-30dec.txt | 30 Dec |
+| D26 | Agent over-limit tries on the live page | `npm run web:e2e:all` | a charge above the hold is refused by the contract; a hold above the agent's limit is refused by the agent before it signs; balances unchanged | PASS in Chromium, Firefox and WebKit (73 passed, 2 skipped). The second refusal is the agent's code, not the contract | docs/evidence/agent-limits-01jan.txt | 1 Jan |
+| D27 | Testnet EURC on the shared contract | `node scripts/eurc-payment.mjs` | hold 5.00, charge 3.00, return 2.00 in Circle's testnet EURC; a later charge is refused | PASS: payer 20.00 to 17.00, merchant 0.00 to 3.00 | docs/evidence/eurc-01jan.txt | 1 Jan |
 
 ## Notes
 - Evidence lives in `docs/evidence/` (the QA plan said `evidence/`; the stage-1 brief put it under docs/).
@@ -89,3 +91,4 @@ About reuse of pre-window code in the contract and reviewer tests, see README "D
 - 26 Dec: row D23 added, live page redesigned. README detail moved to RUNNING.md, SECURITY.md and PRIOR-ART.md.
 - 29 Dec: row 17 filled, real Varial wallet test passed.
 - 30 Dec: rows D24 and D25 added; clean clone rerun, including `cargo test --release`; README opening rewritten.
+- 1 Jan: rows D26 and D27 added.
