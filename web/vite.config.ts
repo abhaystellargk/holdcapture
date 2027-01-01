@@ -30,6 +30,7 @@ function repoFiles(): Plugin {
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'latest.json', source: readFileSync(HOSTED) });
       this.emitFile({ type: 'asset', fileName: 'hold_capture.wasm', source: readFileSync(WASM) });
+      this.emitFile({ type: 'asset', fileName: 'demo.mp4', source: readFileSync(resolve(ROOT, 'docs/holdcapture-demo.mp4')) });
     },
   };
 }
