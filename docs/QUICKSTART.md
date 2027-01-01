@@ -46,9 +46,9 @@ await holds.settle(hold, '63.20');
 | Your server is gone and the deadline has passed (customer) | `reclaimHold(hold, customerKeypair)` |
 
 Deadlines are set in `request`: `captureWithin` (default 7 days), `refundWithin` (30 days), `signWithin` (10 minutes), all in seconds. The customer has the last word on how long money may stay held: `signHold` refuses more than 31 days unless their limits say otherwise (`maxLockSeconds`).
+A refused call throws a `HoldError` whose `name` says why, for example `ExceedsCapturable`, `AuthorizationExpired` or `FeeOutOfBounds`.
 
 A caller of paid APIs can also cap what it spends in total: `const budget = createBudget('5')` from `hold-capture/paid-api`, then `payAndFetch(url, { payer, token, maxAmount, budget })`. It counts every signed hold in full, and it lives in the caller's code: the contract has no total budget.
-A refused call throws a `HoldError` whose `name` says why, for example `ExceedsCapturable`, `AuthorizationExpired` or `FeeOutOfBounds`.
 
 **Browser wallet.** Instead of a keypair, `signHold` takes `{ address, signAuthEntry(preimage) }`, the shape Varial (formerly Freighter) uses.
 The real extension passed a manual test on the live page (Edge on Windows only); see [freighter-manual-test.md](freighter-manual-test.md).

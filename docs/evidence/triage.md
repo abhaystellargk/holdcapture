@@ -18,5 +18,5 @@ code, not contract logic. The 13 uncovered regions also include defensive `.ok_o
 unreachable (for example `capturable - amount` after `amount <= capturable`). They are kept as checked maths on purpose (SPEC §5, Scout).
 
 ## About the raw Scout reports
-scout-report.md and scout-report-v2.md are the tool's output, left as it was written. Their relative links point into Scout's own
-layout and do not open from this repository.
+scout-report.md and scout-report-v2.md are the tool's output, left as it was written. Their links to source files are written from the
+repository root, so they do not open from this folder.
