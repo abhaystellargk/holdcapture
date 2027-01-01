@@ -6,21 +6,38 @@
     <meta name="referrer" content="no-referrer">
     <title>HoldCapture: card-style holds on Stellar (testnet)</title>
     <meta name="description" content="Card-style authorize, capture and void for stablecoins on Stellar. Run a live testnet payment in the browser.">
+    <link rel="icon" type="image/svg+xml" href="/src/logo.svg">
     <link rel="stylesheet" href="/src/style.css">
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="bar">
-        <h1>HoldCapture</h1>
+        <h1><img src="/src/logo.svg" alt="" width="32" height="32">HoldCapture</h1>
         <nav aria-label="Project links">
           <a href="https://github.com/abhaystellargk/holdcapture">Source code</a>
           <a href="https://github.com/abhaystellargk/holdcapture/blob/main/docs/QUICKSTART.md">Quickstart</a>
         </nav>
       </div>
-      <p class="lead">Hold the most it could cost. Charge what is owed. Return the rest in seconds.</p>
-      <p class="sub">Card-style holds for stablecoins on Stellar, for hotels, rentals and AI agents that pay by use.
-        <strong>Testnet only, unaudited.</strong> No tracking.</p>
+      <div class="hero">
+        <div>
+          <p class="lead"><span>Hold the most it could cost.</span> <span>Charge what is owed.</span> <span>Return the rest in seconds.</span></p>
+          <p class="sub">Card-style holds for stablecoins on Stellar, for hotels, rentals and AI agents that pay by use.
+            <strong>Testnet only, unaudited.</strong> No tracking.</p>
+        </div>
+        <svg class="art" viewBox="0 0 520 250" role="img" aria-label="5.00 is held by a contract; 2.00 is charged to the hotel and 3.00 returns to the guest">
+          <path class="wire w-held" d="M106 90H196"/><path class="head held" d="M208 90l-14-8v16z"/>
+          <path class="wire w-paid" d="M312 90H406"/><path class="head paid" d="M418 90l-14-8v16z"/>
+          <path class="wire w-back" d="M232 142C215 222 100 222 64 180"/><path class="head back" d="M57 171l15 5-12 11z"/>
+          <g class="node"><circle cx="56" cy="90" r="46"/><circle class="ink" cx="56" cy="79" r="11"/><path class="ink" d="M36 110c2-14 10-19 20-19s18 5 20 19z"/></g>
+          <g class="node"><circle cx="464" cy="90" r="46"/><path class="ink" d="M444 112V72h28v40h-9v-12h-10v12zm6-33v7h6v-7zm10 0v7h6v-7zm-10 11v6h6v-6zm10 0v6h6v-6zm14-2h10v24h-10z"/></g>
+          <g class="vault"><rect x="210" y="40" width="100" height="100" rx="20"/><path class="shackle" d="M241 84v-10a19 19 0 0 1 38 0v10"/><rect class="lock" x="233" y="82" width="54" height="40" rx="8"/></g>
+          <g class="tag t-held"><rect x="113" y="48" width="86" height="30" rx="15"/><text x="156" y="68">hold 5.00</text></g>
+          <g class="tag t-paid"><rect x="316" y="48" width="104" height="30" rx="15"/><text x="368" y="68">charge 2.00</text></g>
+          <g class="tag t-back"><rect x="103" y="195" width="104" height="30" rx="15"/><text x="155" y="215">return 3.00</text></g>
+          <text class="name" x="56" y="158">Guest</text><text class="name" x="464" y="158">Hotel</text><text class="name" x="260" y="22">Contract, no owner</text>
+        </svg>
+      </div>
     </header>
     <main id="main" tabindex="-1">
       <section class="panel" aria-labelledby="demo-h">
@@ -78,9 +95,9 @@
       <section aria-labelledby="how-h">
         <h2 id="how-h">How it works</h2>
         <ol class="steps">
-          <li><strong>Hold.</strong> The payer signs once. The money moves into a contract that has no owner, not to the merchant.</li>
-          <li><strong>Charge.</strong> The merchant takes what is owed, once or in parts. Never more than the hold, and never to anyone the payer did not sign for.</li>
-          <li><strong>Return.</strong> The rest goes back at once. If the merchant disappears, the payer takes it back alone after a deadline.</li>
+          <li><svg class="icon held" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="21" width="28" height="20" rx="5"/><path d="M16 21v-5a8 8 0 0 1 16 0v5"/></svg><strong>Hold.</strong> The payer signs once. The money moves into a contract that has no owner, not to the merchant.</li>
+          <li><svg class="icon paid" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z"/><path d="M18 18h12M18 26h8"/></svg><strong>Charge.</strong> The merchant takes what is owed, once or in parts. Never more than the hold, and never to anyone the payer did not sign for.</li>
+          <li><svg class="icon back" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 12l-8 8 8 8"/><path d="M10 20h18a10 10 0 0 1 0 20h-9"/></svg><strong>Return.</strong> The rest goes back at once. If the merchant disappears, the payer takes it back alone after a deadline.</li>
         </ol>
       </section>
       <section aria-labelledby="dev-h">

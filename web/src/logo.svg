@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#0b1220"/>
+  <g fill="none" stroke-width="58" stroke-linecap="round">
+    <!-- one ring, three parts of a hold: held, paid, returned -->
+    <path d="M122.8 179.1A154 154 0 0 1 346.4 131" stroke="#ffb020"/>
+    <path d="M400.8 198.9A154 154 0 0 1 313 400.7" stroke="#4c8dff"/>
+    <path d="M225 407.1A154 154 0 0 1 104.6 271" stroke="#2fd179"/>
+  </g>
+  <path d="M196 262l44 44 84-96" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
