@@ -18,7 +18,7 @@ Every transaction prints a stellar.expert link. The run ends with:
 - the fees per operation and the one-off deploy cost;
 - `RESULT: PASS`.
 
-It takes 3 to 4 minutes. 16 passing runs on testnet are logged (runs 1–8 scenes A–D; runs 9–16 scenes A–E, 15 and 16 from a clean clone).
+It takes 3 to 4 minutes. 17 passing runs on testnet are logged (runs 1–8 scenes A–D; runs 9–17 scenes A–E, 15 to 17 from a clean clone).
 Logs: [docs/evidence/demo-run-*.txt](evidence/).
 
 Exit code: **0** all checks passed; **1** a balance, attack or fee-bar check failed; **2** a setup or network problem,
@@ -96,6 +96,7 @@ Evidence:
 - 26 Dec: every check rerun, and a slow start on the live page fixed ([docs/evidence/recheck-26dec.txt](evidence/recheck-26dec.txt));
 - 26 Dec: redesign and AI agent story, 23 tests per browser ([docs/evidence/live-page-26dec.txt](evidence/live-page-26dec.txt));
 - 30 Dec: retries on a busy network and the result brought into view, 25 tests per browser ([docs/evidence/busy-network-30dec.txt](evidence/busy-network-30dec.txt));
+- 1 Jan: the agent's over-limit tries, 73 passed and 2 skipped over the three browsers ([docs/evidence/agent-limits-01jan.txt](evidence/agent-limits-01jan.txt));
 - [docs/evidence/a11y.md](evidence/a11y.md).
 
 ## Fees
@@ -103,7 +104,7 @@ The operator pays every fee and the payer pays none: the demo checks that the pa
 A Soroban fee is execution plus **storage rent**.
 - **Execution:** about 0.0011–0.0023 XLM per operation (charge is the highest, 0.00224). The demo fails if it goes over 0.01 XLM (authorize) or 0.005 XLM (any other operation).
 - **Rent:** set by the network. Each new ledger entry prepays at least 7 days, and a hold is kept until its refund deadline plus one day.
-  - An authorize with a 30-day refund window costs about 0.12–0.17 XLM in total; a short one about 0.015–0.02 XLM.
+  - An authorize with a 30-day refund window costs about 0.06–0.17 XLM in total; a short one about 0.015–0.02 XLM.
   - Captures, voids, refunds and reclaims create no new entry and cost about 0.0011–0.0017 XLM.
 - **Deploy:** this step pays, once, the rent that keeps the contract code and instance alive for 31 days, and the demo shows it separately.
   - About 0.027–0.031 XLM when runs follow each other.
@@ -113,8 +114,8 @@ A Soroban fee is execution plus **storage rent**.
 Measured numbers are in [docs/evidence/fees.md](evidence/fees.md) and [fee-investigation.md](evidence/fee-investigation.md).
 
 ## Optional checks (need Rust)
-CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) passed on GitHub at commit `ed212f0` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/51637571682)): format,
-clippy, 67 Rust tests, 61 Node tests, secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
+CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) passed on GitHub on 1 Jan 2027 at commit `6e87b15` ([run](https://github.com/abhaystellargk/holdcapture/actions/runs/53099030265)): format,
+clippy, 67 Rust tests, 64 Node tests, secret scan, offline demo, web build, and a WASM rebuild identical to `wasm/SHA256SUMS`.
 The [v0.2.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.2.0) carries a WASM rebuilt from its tag with the same hash.
 
 ```
@@ -123,5 +124,6 @@ npm run wasm-check       # rebuild with stellar CLI 30.0.1 and compare with wasm
 npm run qa-long -- v4    # 600 s fuzz + cargo-mutants, exit codes recorded in docs/evidence/
 npm run web:e2e          # Playwright against the built explorer (needs Playwright's Chromium and a finished demo run)
 npm run web:e2e:all      # the same in Chromium, Firefox and WebKit
+node scripts/eurc-payment.mjs   # one hold in testnet EURC; the first run prints the address to fund at faucet.circle.com
 ```
 Toolchain used: Rust 1.100.1 (pinned by rust-toolchain.toml), target wasm32v1-none, stellar CLI 30.0.1, Node 24.

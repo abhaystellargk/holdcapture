@@ -1,7 +1,7 @@
 # x402 "auth-capture" scheme: Stellar (Soroban) binding (DRAFT)
 
 > **Status: unofficial draft.** It has not been reviewed by the x402 maintainers and HoldCapture's own format has not been interop-tested with any other implementation (for the PR #4124 format, see §6).
-> **Upstream context:** `specs/schemes/auth-capture/scheme_auth_capture_stellar.md` on `x402-foundation/x402` `main` still returns 404 (checked 18 Dec 2026),
+> **Upstream context:** `specs/schemes/auth-capture/scheme_auth_capture_stellar.md` on `x402-foundation/x402` `main` still returns 404 (checked 1 Jan 2027),
 > but an open, unmerged upstream proposal exists: [issue #4122](https://github.com/x402-foundation/x402/issues/4122) and
 > [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, reviewed 17 Nov 2026). See §6 below for the exact differences.
 >

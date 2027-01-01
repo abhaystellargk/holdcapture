@@ -154,8 +154,9 @@ export function describeRequest(request) {
  * Step 2, customer: checks the request against the customer's own limits, then signs that one hold and nothing else.
  * signer: a Keypair, or a wallet { address, signAuthEntry(preimageXdr) -> { signedAuthEntry } } such as Varial/Freighter.
  * limits: { token, maxAmount } are required, so a server cannot ask for more than the customer agreed to.
+ * decimals is the customer's own knowledge of the token (7 for every Stellar asset); give it for a token that differs.
  */
-export async function signHold(request, signer, { token, maxAmount, receiver, contractId = TESTNET_CONTRACT } = {}, chain = new Chain(TESTNET)) {
+export async function signHold(request, signer, { token, maxAmount, receiver, decimals = 7, contractId = TESTNET_CONTRACT } = {}, chain = new Chain(TESTNET)) {
   if (!token || maxAmount === undefined) throw new Error('signHold: set limits { token, maxAmount }');
   const info = infoFromJson(request.info);
   const payer = signer instanceof Keypair ? signer.publicKey() : signer.address;
@@ -166,7 +167,8 @@ export async function signHold(request, signer, { token, maxAmount, receiver, co
   if (info.payer !== payer) no('the request is for another account');
   if (info.token !== token) no('the request is for another token');
   if (receiver && info.receiver !== receiver) no('the request pays another receiver');
-  if (amount > toUnits(maxAmount, request.decimals)) no('it asks for ' + fromUnits(amount, request.decimals) + ', above your limit of ' + maxAmount);
+  if (request.decimals !== decimals) no('the request says the token has ' + request.decimals + ' decimals, not ' + decimals);
+  if (amount > toUnits(maxAmount, decimals)) no('it asks for ' + fromUnits(amount, decimals) + ', above your limit of ' + maxAmount);
   const entry = xdr.SorobanAuthorizationEntry.fromXDR(request.entry, 'base64');
   const problems = checkPayerEntry(entry, { payer, contractId, fn: 'authorize', token, amount });
   if (problems.length) no(problems.join('; '));

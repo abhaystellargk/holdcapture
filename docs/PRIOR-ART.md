@@ -7,10 +7,10 @@ HoldCapture does not claim to be first.
     [powers Shopify's USDC checkout](https://www.base.org/blog/commerce-payments-protocol). HoldCapture's operation names follow it.
   - Circle [Refund Protocol](https://github.com/circlefin/refund-protocol).
 - **x402 & Stellar:**
-  - Upstream `x402-foundation/x402` `main` has an EVM binding of `auth-capture` only (`scheme_auth_capture_stellar.md` on `main` returns 404 as of 26 Dec 2026),
+  - Upstream `x402-foundation/x402` `main` has an EVM binding of `auth-capture` only (`scheme_auth_capture_stellar.md` on `main` returns 404 as of 1 Jan 2027),
     and supports Stellar today via the [`exact` scheme](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_stellar.md).
   - An **open, unmerged upstream proposal** for Stellar `auth-capture` exists: [issue #4122](https://github.com/x402-foundation/x402/issues/4122) and
-    [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, still open on 26 Dec 2026; testnet escrow `CCB3W554…HCCI`). Its author also has a TypeScript client, server and
+    [PR #4124](https://github.com/x402-foundation/x402/pull/4124) (opened 3 Nov 2026, still open on 1 Jan 2027; testnet escrow `CCB3W554…HCCI`). Its author also has a TypeScript client, server and
     facilitator on a [branch](https://github.com/enliven17/x402/tree/feat/stellar-auth-capture).
   - [Rail402 `x402-upto-stellar`](https://docs.rail402.dev/reference/upto-contract) settles capped one-shot charges on Stellar without holding funds.
   - [Trustless Work](https://docs.trustlesswork.com/trustless-work) offers milestone and dispute escrows on Soroban.

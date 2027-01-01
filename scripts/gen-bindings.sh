@@ -8,7 +8,7 @@ stellar contract bindings typescript --wasm wasm/hold_capture.wasm --output-dir 
 mkdir -p web/bindings
 rm -rf web/bindings/src
 cp -r "$tmp/bindings/src" web/bindings/src
-cp "$tmp/bindings/package.json" "$tmp/bindings/tsconfig.json" "$tmp/bindings/README.md" web/bindings/
+cp "$tmp/bindings/package.json" "$tmp/bindings/tsconfig.json" web/bindings/
 [ -f "$tmp/bindings/.gitignore" ] && cp "$tmp/bindings/.gitignore" web/bindings/.gitignore
 rm -rf "$tmp"
 cd web/bindings

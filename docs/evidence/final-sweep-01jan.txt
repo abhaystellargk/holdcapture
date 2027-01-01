@@ -1,0 +1,23 @@
+Review before submission, 1 Jan 2027, about 10:30 to 11:00 MUT. Windows 11, Node 24.22.3, Stellar testnet.
+
+Found and fixed
+- sdk/index.mjs, signHold: the customer's limit was converted with the token decimals sent in the request. A server stating
+  9 decimals for a 7-decimal token could get up to 100 times the limit signed. signHold now uses the customer's own decimals (7
+  unless given) and refuses a request that differs. The new assertion in client/sdk.test.mjs failed before the change and passes after.
+  The live page does not use signHold. The x402 agent takes its limit in base units and was not affected.
+- Out-of-date or incomplete statements in README, docs/RUNNING.md, SECURITY.md, VERIFICATION.md, PRIOR-ART.md and the x402 draft.
+
+Run, all exit 0
+  npm run sdk:check          PASS
+  npm run x402:check         PASS
+  npm run x402:pr4124        PASS
+  npm run x402:parallel      PASS
+  npm run example:hotel      100.00 held, 63.20 charged, 0.00 held after
+  npm run example:paid-api   0.50 held, 0.06 charged
+  quickstart code from docs/QUICKSTART.md, installed from `npm pack` in an empty project: 0 vulnerabilities, exit 0
+External links in the Markdown files and the page: 46, all answered 200.
+x402 PR #4124: still open and unmerged. x402 main has no Stellar auth-capture file.
+Not fixed: relative links inside the two generated Scout reports (docs/evidence/scout-report*.md) do not resolve; they are raw tool output.
+
+Live page (published build of 6e87b15), all four stories run in Chromium, one of them at phone size: each finished, with no console errors.
+Fixed after looking: the log said "payer" where the stories say "guest" and "agent"; the README picture showed the page before the over-limit tries.

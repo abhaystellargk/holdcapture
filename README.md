@@ -20,7 +20,7 @@ Or [run every scenario and attack yourself](#how-to-run) with three commands; yo
 
 **Toward pay per token.** A hold can be captured in parts, so an API can charge in steps while it works. Each charge is a transaction (about 5 s and 0.0014 XLM), so it suits batches of tokens, not single ones, and no token meter is included.
 
-**Fees.** Hold, charge and return cost about 0.12 XLM together with a 30-day refund window ([measured on testnet](docs/evidence/fees.md); storage rent varies), about $0.01 at $0.11 per XLM (30 Dec 2026), whatever the amount. A US card payment at [Stripe's list price](https://stripe.com/pricing), 2.9% + $0.30, costs $2.13 on $63.20. That price also covers processing and disputes, which HoldCapture does not.
+**Fees.** Hold, charge and return cost 0.06 to 0.12 XLM together with a 30-day refund window, measured on testnet ([16 Dec](docs/evidence/fees.md), [1 Jan](docs/evidence/demo-run-17-cleanclone.txt); storage rent varies). That is about one US cent or less at $0.11 per XLM (30 Dec 2026), whatever the amount. A US card payment at [Stripe's list price](https://stripe.com/pricing), 2.9% + $0.30, costs $2.13 on $63.20. That price also covers processing and disputes, which HoldCapture does not.
 
 > **Status:** Stellar Hacks: Full Orbit entry. **Testnet only, unaudited.** Not the first or only auth-capture proposal for Stellar: see [prior art](#prior-art-no-claim-of-being-first).
 > Every claim is tracked in [docs/VERIFICATION.md](docs/VERIFICATION.md), including what failed or was not tested. CI rebuilt the [v0.2.0 release](https://github.com/abhaystellargk/holdcapture/releases/tag/v0.2.0) WASM with the same hash as the deployed one.
@@ -134,7 +134,7 @@ The full list, the attack table and the security checks: [docs/SECURITY.md](docs
 
 ## Prior art (no claim of being first)
 The lifecycle follows Base's [Commerce Payments Protocol](https://github.com/base/commerce-payments) and Circle's [Refund Protocol](https://github.com/circlefin/refund-protocol), both on EVM.
-On Stellar, an open upstream proposal by another developer, [x402 PR #4124](https://github.com/x402-foundation/x402/pull/4124) (unmerged on 26 Dec 2026), also brings `auth-capture` to Soroban, with its own contract on testnet.
+On Stellar, an open upstream proposal by another developer, [x402 PR #4124](https://github.com/x402-foundation/x402/pull/4124) (unmerged on 1 Jan 2027), also brings `auth-capture` to Soroban, with its own contract on testnet.
 
 | Capability | HoldCapture (this repo) | Upstream x402 PR #4124 (open) | Rail402 Stellar `upto` | Stellar x402 `exact` |
 |---|---|---|---|---|
@@ -165,7 +165,7 @@ Sources, dates and other projects: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
 ## Disclosure
 - **AI assistance:** this entry was built with substantial help from AI coding assistants, directed and reviewed by Abhay R.
   Grok Bot wrote most of the code, tests and docs to his specification. From 23 Dec 2026, Claude (Claude Code, by Anthropic)
-  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README, and on 30 Dec the retries on a busy network, the live page's result view and the README's opening, and on 1 Jan the live page's over-limit tries for the agent and the EURC payment script. The evidence files record what was actually run.
+  also contributed: the x402 payment-rule fixes and their tests, CI and release workflows, Windows offline mode, and on 24 Dec an audit with its fixes, tests and doc updates, and on 26 Dec the live page's redesign, its AI agent scenario and the shorter README, and on 30 Dec the retries on a busy network, the live page's result view and the README's opening, and on 1 Jan the live page's over-limit tries for the agent, the EURC payment script and a review that fixed how the developer kit reads the customer's limit. The evidence files record what was actually run.
 - **Pre-window work and reuse.** Design research, throwaway feasibility spikes and an independent review of the spike
   were done before 14 Dec 2026 and are not part of this repo. All files in this repo were typed during the submission period.
   However, some of that typing **ported or adapted pre-window code**, and that code was re-typed and adapted rather than written from scratch:

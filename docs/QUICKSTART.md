@@ -52,6 +52,9 @@ A refused call throws a `HoldError` whose `name` says why, for example `ExceedsC
 The real extension passed a manual test on the live page (Edge on Windows only); see [freighter-manual-test.md](freighter-manual-test.md).
 
 **Your own token.** Pass any SEP-41 contract ID as `token`. The customer and the merchant need a trustline if it is a classic asset.
+Stellar assets have 7 decimals. For a token with another number, the customer's side passes it: `signHold(request, wallet, { token, maxAmount, decimals: 18 })`.
+
+**Before signing, show the customer the terms** from `describeRequest(request)`, including `captureBy`: until then the money stays held unless you release it.
 
 ## Bill any API by usage (x402)
 

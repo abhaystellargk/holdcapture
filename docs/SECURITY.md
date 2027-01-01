@@ -36,6 +36,8 @@ More checks:
 ## Limitations
 - The payer trusts the operator up to the signed maximum: the contract limits how much can be captured and who receives it, but cannot judge
   whether the goods or the job were delivered. Refunds need the operator or the receiver to act.
+- The customer's own limit in `signHold` is read with the customer's own token decimals (7 unless given). Until 1 Jan 2027 it used the decimals sent in the request; fixed, with a test in `client/sdk.test.mjs`.
+- A hold stays locked until its capture deadline unless the operator releases it. The x402 agent refuses locks over a day; `signHold` leaves this to the customer, who sees `captureBy` in `describeRequest`.
 - A paid job takes about 15 s, because hold, capture and void are three transactions one ledger (about 5 s) apart. Several jobs run at the same time, one per sending account (`FACILITATOR_LANES`).
 - Testnet only and unaudited. Stellar merchant demand is unproven; the commercial checkout precedent above is from EVM.
 - The x402 binding is an unofficial draft. It follows the v1.0 `fee_bps` style. It accepts capture and void through `POST /settle` with `payload.type`, as upstream v1.1 and PR #4124 do, but HoldCapture's own format and contract are **not interoperable** with PR #4124:

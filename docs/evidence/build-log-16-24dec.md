@@ -1,4 +1,4 @@
-# Build status (stage 3 done; last updated 24 Dec 2026)
+# Build log, 16 to 24 Dec 2026 (historical: for the current state see README and docs/VERIFICATION.md)
 
 ## Done
 - **Contract:** the full SPEC §5 contract. WASM 14,432 B, sha256 7dbd2d5eab87f0286f3cba96fd855cd9ee9887a358725d6d4f982ff448b04624 (unchanged in stage 3).

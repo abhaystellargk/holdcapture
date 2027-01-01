@@ -9,7 +9,8 @@ Design references:
 
 Third-party dependencies keep their own licences:
 - soroban-sdk (Apache-2.0), proptest (MIT OR Apache-2.0),
-  @stellar/stellar-sdk (Apache-2.0).
+  @stellar/stellar-sdk (Apache-2.0), @stellar/freighter-api (Apache-2.0),
+  buffer (MIT).
 
 Design research, throwaway feasibility spikes and an independent review of
 the spike were done before 14 Dec 2026 and are not part of this repo. All

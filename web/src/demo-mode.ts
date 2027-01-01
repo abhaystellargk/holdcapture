@@ -46,11 +46,11 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, st
   if (payerKp) {
     const t = await issueTestToken(chain, issuer, [payerKp, receiver], payerKp, '10');
     tokenId = t.tokenId;
-    logSetup(t.txs, log);
+    logSetup(t.txs, log, choice.scenario === 'agent' ? 'agent' : 'guest');
   } else {
     const t = await issueTestToken(chain, issuer, [receiver], null, '');
     tokenId = t.tokenId;
-    logSetup(t.txs, log);
+    logSetup(t.txs, log, choice.scenario === 'agent' ? 'agent' : 'guest');
     // Varial signs the payer's trustline; the issuer then mints 10 to it
     const acct = await chain.server.getAccount(payerPub);
     const tl = new TransactionBuilder(acct, { fee: '1000', networkPassphrase: Networks.TESTNET })
@@ -68,8 +68,8 @@ export async function runDemo(contractId: string, wasm: Uint8Array, log: Log, st
 }
 
 /** The token setup in plain words, in the order issueTestToken sends it. */
-function logSetup(txs: { label: string; hash: string }[], log: Log) {
-  for (const x of txs) log(x.label.startsWith('deploy') ? 'Created a test dollar for this demo' : 'Set up the accounts to hold it' + (/mint/.test(x.label) ? ' and gave the payer 10.00' : ''), x.hash);
+function logSetup(txs: { label: string; hash: string }[], log: Log, payer: string) {
+  for (const x of txs) log(x.label.startsWith('deploy') ? 'Created a test dollar for this demo' : 'Set up the accounts to hold it' + (/mint/.test(x.label) ? ' and gave the ' + payer + ' 10.00' : ''), x.hash);
 }
 
 async function payment(chain: any, contractId: string, wasm: Uint8Array, log: Log, step: Step, operator: Keypair, receiver: Keypair,

@@ -26,6 +26,8 @@ test('signHold refuses a request outside the limits before any network call', as
   await assert.rejects(sign({}, {}), /set limits/);
   await assert.rejects(sign({}, { ...limits, maxAmount: '4.99' }), /above your limit/);
   await assert.rejects(sign({ contractId: TOKEN }), /another contract/);
+  // the server must not decide how the customer's own limit is read: 9 decimals would turn a limit of 5 into 500
+  await assert.rejects(sign({ decimals: 9, amount: '5000000000' }), /9 decimals/);
   await assert.rejects(sign({ network: 'stellar:pubnet' }), /stellar:pubnet/);
   await assert.rejects(signHold(request, Keypair.random(), limits, null), /another account/);
 });
